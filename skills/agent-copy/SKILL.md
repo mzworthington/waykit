@@ -63,6 +63,7 @@ These apply in every format. They are not optional.
 3. **Proof over promises.** Backup within reading distance, or soften/cut the claim.
 4. **The reader is skipping.** Front-load the payoff. If the first sentence can be deleted without losing meaning, delete it.
 5. **Practitioner, not pitch deck.** Name the concrete job or failure. Wit is welcome; jokes that hide the point are not.
+6. **A homepage lead does not recite the section under it.** When the docs are teachings and the product is screens, write the screens. Name a framework only when the reader came for it. If a list below already names the features, the lead does not preview them. After "this feels AI", the next draft is shorter, not more explained. Put the CTA after the block that earns the click. Use the words from a correction when they differ from the docs.
 
 ## Voice Pillars
 

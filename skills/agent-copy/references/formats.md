@@ -6,8 +6,9 @@ Length is a ceiling, not a target. Cut first. Front-load the payoff in every for
 
 - Brand (or product name) first on branded surfaces.
 - One problem, one promise, one primary CTA. Optional secondary CTA that is a different verb, not a synonym.
-- Support line adds a mechanism or constraint, not a second slogan.
-- Features: name the job, the mechanism, and (if real) the proof. No icon-row of adjectives.
+- Support line adds a mechanism or constraint, not a second slogan, and does not preview a feature list that follows.
+- Features: name the job, the mechanism, and (if real) the proof. No icon-row of adjectives. Screen and artifact names over a framework verb triad, unless the reader came for the framework.
+- Primary CTA sits after that list when the list is why you would click. The headline stays above the list.
 - Typical hero: headline ≤ 12 words, support ≤ 2 sentences, CTA 2–5 words, sentence case.
 
 ## Release notes / changelog blurb

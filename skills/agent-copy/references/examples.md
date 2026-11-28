@@ -15,6 +15,7 @@ Use when the brief is vague or you need a register check. Prefer the user's prod
 | *"Why EDD?"* / *"Explore EDD →"* | *"How EDD works"* / *"Read the EDD guide →"* | Specific verb |
 | *"Blazing-fast deployments"* | *"Deploy in under 90 seconds, no YAML"* or `[METRIC: avg deploy time]` | Fact or flagged gap |
 | *"structure, update workflows, and remove files"* | *"structure, update workflows and remove files"* | Drop the serial comma unless the last two items would merge |
+| *"EDGE holds the value tree, Domain-Driven Design names the problem-space fences and Team Topologies shapes how work flows across them."* | A short tagline, then the features as a list: value tree, team design, product briefs, evidence, decisions, board pack | The triad was true and still a template. The list is where those facts belong. Prefer the words from the correction ("team design", "board pack") over the docs' labels |
 
 ## UI / errors
 

@@ -8,7 +8,7 @@ Waykit-owned prose also follows [CODING_PHILOSOPHY.md](../../../CODING_PHILOSOPH
 
 | Pattern | Fine when |
 |---------|-----------|
-| Short parallel clauses | The items are real and distinct, not padded to three |
+| Short parallel clauses | The items are real, distinct, and written as a list. Not three "Proper noun + verb + metaphor" clauses in one sentence |
 | "Unlock" as a literal product verb | The UI actually unlocks a resource |
 | Urgency | A real deadline, expiry, or incident exists |
 | Emoji | The design system uses them as icons, not as section titles |
@@ -28,6 +28,7 @@ Waykit-owned prose also follows [CODING_PHILOSOPHY.md](../../../CODING_PHILOSOPH
 - **Slogan stacks:** three interchangeable taglines in title, H1, and support line
 - **Fake systems chrome:** "KIT MESH · ONLINE", "SYSTEM READY", ALL-CAPS status theater
 - **Gradient-speak:** a headline that still works if you swap the product name
+- **Framework verb triad:** "EDGE holds the value tree, Domain-Driven Design names the fences and Team Topologies shapes the flow." Each clause can be true and the sentence is still a template. Put the facts in a list
 
 ## Tier 2 (usually cut; keep if the product uses the word literally)
 
@@ -40,6 +41,8 @@ Waykit-owned prose also follows [CODING_PHILOSOPHY.md](../../../CODING_PHILOSOPH
 - Em-dash overuse in kit-owned prose (product UI may match the project's punctuation)
 - Copula-adjacent: "enables you to", "allows users to" when a verb would do
 - Emoji as headings
+- **Parenthetical gloss:** "Domain-Driven Design (the domains)". Use the plain word, or explain it once in the list under the lead
+- **Replacement slogan:** after cutting a slogan, do not fill the hole with a new claim the line was not asked to carry ("No account. The file stays on this machine.")
 
 ## Waykit-specific tells
 
@@ -59,3 +62,4 @@ Waykit-owned prose also follows [CODING_PHILOSOPHY.md](../../../CODING_PHILOSOPH
 3. If a long draft had several Tier 1 hits, rewrite the structure; do not spot-patch.
 4. If you calibrated to a voice sample, confirm the cleaned copy still sounds like that person.
 5. On touched prose only, drop habitual Oxford commas. Do not run a workspace-wide `, and` replace: skip code, generated files, commit subjects and lists that need the comma for clarity.
+6. If the reader said the draft feels generated, the next draft is shorter. Do not explain your way out of the tell.
