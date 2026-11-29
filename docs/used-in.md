@@ -20,7 +20,7 @@ Cloudflare stays on a named profile. For live Worker or Pages work: `wk mcp clou
 | Personal site | [mzworthington/mzworthington](https://github.com/mzworthington/mzworthington) | Jekyll + `infra/cloudflare`. Commit-msg lives in `.githooks/`. |
 | edge-dns | [mzworthington/edge-dns](https://github.com/mzworthington/edge-dns) | Zones, GitHub Pages origin DNS, shared Cloudflare CI. |
 
-## Kit on ArchLens and SteerCo
+## Status for ArchLens and SteerCo
 
 Last align, open quality-loop tickets and whether the AdviceLens gate is on.
 
