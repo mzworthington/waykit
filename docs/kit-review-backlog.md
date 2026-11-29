@@ -4,7 +4,7 @@ Open findings from [kit-value-and-model-agnostic-review.md](./kit-value-and-mode
 
 ## P0: honesty / prove-what-you-claim
 
-No open P0 items. R1 (rename) and R2 (host writers, not Cursor-only copy) are in **Done** below. Remaining skill-trigger work is asserting `required_patterns` (product, not copy).
+No open P0 items. R1 (rename) and R2 (host writers, not Cursor-only copy) are in **Done** below. Skill-trigger `required_patterns` are asserted against the skill text.
 
 ## P1: eval / CI proof
 
@@ -25,7 +25,7 @@ No open P0 items. R1 (rename) and R2 (host writers, not Cursor-only copy) are in
 |----|---------|------------|
 | D1 | Architecture stack felt non-optional / blocks adoption | Applicability & opt-out + seed ADRs (#36) |
 | D2 | EDD closed-loop entirely aspirational | Suites/depth (#23), shadow/OTel path (#28–#30), skill coverage (#31), nightly live workflow |
-| R1 | “Live trigger” language for a non-model skill-registration check | Renamed CLI help + harness banner to skill-trigger / prompt hygiene. Harness still ignores `required_patterns`. |
+| R1 | “Live trigger” language for a non-model skill-registration check | Renamed CLI help + harness banner to skill-trigger / prompt hygiene. A missing `required_patterns` entry fails the case and is named. Live model grading stays out of scope. |
 | R2 | Multi-IDE peer-depth oversold | MCP/model/rules writers for Cursor, Claude, Copilot, Antigravity; Windsurf is rules-only forever ([docs/hosts.md](./hosts.md)). |
 | R5 | Role skills over ~150-line kit-review budget | Verify gate remains. `agent-copy` / `agent-debug` / `agent-prune` / `agent-orchestrator` thinned via SOPs + `references/` (2026-09-06). Allowlist empty. |
 | R7 | Full lifecycle ceremony is heavy for day-to-day coding | Minimal path on [start](./start.md), [jobs](./jobs.md), `wk help`, and [kit commands](./kit.md): debug + light XFN vs feature lifecycle. |

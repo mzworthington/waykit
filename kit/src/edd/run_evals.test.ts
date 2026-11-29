@@ -94,7 +94,7 @@ describe('runEvals', () => {
     assert.equal(runEvals(root), false);
   });
 
-  it('fails when required_patterns are missing from the skill body', () => {
+  it('fails and names a required pattern missing from the skill text', () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'kit-eval-'));
     writeSkill(root, 'agent-tdd', ['tdd']);
     fs.mkdirSync(path.join(root, 'evals', 'suites'), { recursive: true });
@@ -114,7 +114,24 @@ describe('runEvals', () => {
       }),
       'utf8'
     );
-    assert.equal(runEvals(root), false);
+    const lines: string[] = [];
+    const log = console.log;
+    const error = console.error;
+    console.log = (...args: unknown[]) => {
+      lines.push(args.map(String).join(' '));
+    };
+    console.error = (...args: unknown[]) => {
+      lines.push(args.map(String).join(' '));
+    };
+    let ok = true;
+    try {
+      ok = runEvals(root);
+    } finally {
+      console.log = log;
+      console.error = error;
+    }
+    assert.equal(ok, false);
+    assert.match(stripAnsi(lines.join('\n')), /missing required pattern "Red-Green-Refactor Plan"/);
   });
 
   it('passes when required_patterns and required_output_sections are in the skill body', () => {
