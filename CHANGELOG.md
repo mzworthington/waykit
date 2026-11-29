@@ -17,6 +17,8 @@
 - *(infra)* Give Pulumi install wrappers for pnpm and npm (#165)
 - *(infra)* Keep pulumi tool wrappers owner-only
 - *(site)* Name the Used-in status section without calling the product Kit (MZW-209)
+- *(docs)* Restore the homepage release-bar line
+- *(loops)* Restore the comma in the work-picker merge ban
 
 ### 🧪 Testing
 
