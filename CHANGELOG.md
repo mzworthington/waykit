@@ -13,6 +13,7 @@
 - Close Sonar PATH, regex, and assertion findings
 - *(tdd-guard)* Install the hook with a [[ executable test
 - *(infra)* Give Pulumi install wrappers for pnpm and npm (#165)
+- *(infra)* Keep pulumi tool wrappers owner-only
 
 ## 2026-11-28
 
