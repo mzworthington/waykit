@@ -1,0 +1,7 @@
+{
+  "name": "cloudflare",
+  "kind": "pack",
+  "label": "Cloudflare",
+  "description": "Cloudflare diagnosis. Adds onto the core profile the same way an MCP profile is installed.",
+  "skills": ["agent-cloudflare-ops"]
+}

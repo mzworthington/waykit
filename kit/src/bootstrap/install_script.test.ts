@@ -34,6 +34,70 @@ describe('install.sh', () => {
       /curl -fsSL https:\/\/raw\.githubusercontent\.com\/mzworthington\/waykit\/main\/install\.sh \| sh/
     );
     assert.match(result.stdout, /wk init \. --mcp default --hook/);
+    assert.match(result.stdout, /core profile/);
+    assert.match(result.stdout, /debug, spec, TDD, cross-functional quality, review, and pre-commit/);
+    assert.match(result.stdout, /wk skills cloudflare --install/);
+    assert.match(result.stdout, /wk skills full --install/);
+  });
+
+  it('rejects a missing --skills value', () => {
+    const missing = runInstaller('sh', ['--skills']);
+    assert.equal(missing.status, 1);
+    assert.match(missing.stderr, /--skills requires a profile/);
+  });
+
+  it('fresh install names the core profile and links only those roles', () => {
+    const pkg = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8')) as {
+      packageManager: string;
+    };
+    const pin = pkg.packageManager.replace(/^pnpm@/, '');
+    const home = mkdtempSync(path.join(tmpdir(), 'waykit-install-'));
+    const bin = mkdtempSync(path.join(tmpdir(), 'waykit-pnpm-'));
+    const stub = path.join(bin, 'pnpm');
+    writeFileSync(
+      stub,
+      `#!/bin/sh\nif [ "$1" = "--version" ]; then printf '%s\\n' '${pin}'; exit 0; fi\nexit 0\n`
+    );
+    chmodSync(stub, 0o755);
+    const result = spawnSync('sh', [installer], {
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        HOME: home,
+        INSTALL_MCP: '0',
+        PATH: `${bin}${path.delimiter}${process.env.PATH ?? ''}`,
+      },
+    });
+    assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+    assert.match(result.stdout, /Core profile: debug, spec, TDD, cross-functional quality, review, and pre-commit/);
+    const agents = path.join(home, '.agents');
+    assert.equal(lstatSync(agents).isSymbolicLink(), false);
+    assert.equal(lstatSync(path.join(agents, 'AGENTS.md')).isSymbolicLink(), true);
+    assert.equal(lstatSync(path.join(agents, 'skills')).isSymbolicLink(), false);
+    assert.equal(lstatSync(path.join(agents, 'skills', 'agent-debug')).isSymbolicLink(), true);
+    assert.equal(existsSync(path.join(agents, 'skills', 'agent-spec', 'SKILL.md')), true);
+    assert.equal(existsSync(path.join(agents, 'skills', 'agent-tdd', 'SKILL.md')), true);
+    assert.equal(existsSync(path.join(agents, 'skills', 'agent-xfn', 'SKILL.md')), true);
+    assert.equal(existsSync(path.join(agents, 'skills', 'agent-review', 'SKILL.md')), true);
+    assert.equal(existsSync(path.join(agents, 'skills', 'agent-pre-commit', 'SKILL.md')), true);
+    assert.equal(existsSync(path.join(agents, 'skills', 'agent-cloudflare-ops')), false);
+    assert.equal(existsSync(path.join(agents, 'skills', 'agent-posthog')), false);
+    assert.equal(existsSync(path.join(agents, 'skills', 'profile-iac')), false);
+    assert.equal(existsSync(path.join(agents, 'skills', 'agent-orchestrator')), false);
+
+    const again = spawnSync('sh', [installer], {
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        HOME: home,
+        INSTALL_MCP: '0',
+        PATH: `${bin}${path.delimiter}${process.env.PATH ?? ''}`,
+      },
+    });
+    assert.equal(again.status, 0, `${again.stdout}\n${again.stderr}`);
+    assert.doesNotMatch(again.stdout, /leaving .*\/\.agents in place/);
+    assert.equal(lstatSync(path.join(agents, 'skills', 'agent-debug')).isSymbolicLink(), true);
+    assert.equal(existsSync(path.join(agents, 'skills', 'agent-cloudflare-ops')), false);
   });
 
   it('rejects unknown options and missing --dir values', () => {

@@ -6,6 +6,21 @@ The kit enforces **hexagonal architecture**, **domain-driven design**, **vertica
 
 We keep **one `skills/` tree** for playbooks. Cursor still discovers skills from that path. Thin **host subagent stubs** are generated into [agents/](../agents/) and installed to the user home (`wk agents install`); they are not a second playbook tree. Taxonomy is expressed via frontmatter (`kind`, `phase`, `triggers`) and naming prefixes.
 
+## Default install
+
+`./install.sh` installs the **core profile**: debug, spec, TDD, cross-functional quality, review, and pre-commit. The catalog stays in this repo. Optional packs install like MCP profiles and add onto that core:
+
+| Pack | Install |
+|------|---------|
+| Cloudflare | `wk skills cloudflare --install` |
+| PostHog | `wk skills posthog --install` |
+| infrastructure-as-code | `wk skills iac --install` |
+| evals | `wk skills evals --install` |
+
+The evals pack adds no lifecycle role. The harness is `wk eval`, and it stays off the default install. The full set is explicit: `wk skills full --install`. List the installed profile with `wk skills`. Profiles live in [skill-profiles/](../skill-profiles/).
+
+`--force-link` points `~/.agents` at the checkout, so that path shows the whole catalog. `wk skills` still lists the installed profile.
+
 ## Naming convention
 
 | Prefix | `kind` | When to use |

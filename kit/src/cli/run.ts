@@ -45,6 +45,15 @@ import {
 } from '../skills/generate_subagent_stubs.js';
 import { installUserSubagentStubs } from '../skills/install_subagent_stubs.js';
 import {
+  formatInstalled,
+  installSkillProfile,
+  listSkillProfileNames,
+  loadInstalledView,
+  planSkillProfile,
+  printSkillProfileVerifyResult,
+  verifySkillProfiles
+} from '../skills/skill_profile.js';
+import {
   buildLaunchPrompt,
   defaultProjectName,
   formatSubagentStatus,
@@ -205,6 +214,30 @@ export async function runKitCommand(command: KitCommand, ctx: RunKitContext): Pr
       return 0;
     }
 
+    case 'skills': {
+      const home = ctx.homedir ?? os.homedir();
+      try {
+        if (!command.install) {
+          const view = command.profile
+            ? planSkillProfile(repoDir, home, command.profile)
+            : loadInstalledView(repoDir, home);
+          console.log(formatInstalled(view));
+          return 0;
+        }
+        const result = installSkillProfile({
+          repoDir,
+          homedir: home,
+          profile: command.profile ?? 'core'
+        });
+        printCliOutcome('ok', 'skills', `installed ${result.view.base}`);
+        console.log(formatInstalled(result.view));
+        return 0;
+      } catch (err: unknown) {
+        console.error(`ERROR: ${errorMessage(err)}`);
+        return 1;
+      }
+    }
+
     case 'audit':
       return status(scanSkillSecurity(repoDir).ok);
 
@@ -232,13 +265,15 @@ export async function runKitCommand(command: KitCommand, ctx: RunKitContext): Pr
     case 'verify': {
       const layout = verifySkillsLayout(repoDir);
       printSkillsLayoutResult(layout);
+      const skillProfiles = verifySkillProfiles(repoDir);
+      printSkillProfileVerifyResult(skillProfiles);
       const budget = verifyRoleSkillLineBudget(repoDir);
       printRoleSkillLineBudgetResult(budget);
       const subagents = verifySubagentAllowlist(repoDir);
       printSubagentAllowlistResult(subagents);
       const stubs = verifySubagentStubs(repoDir);
       printSubagentStubResult(stubs);
-      const ok = layout.ok && budget.ok && subagents.ok && stubs.ok;
+      const ok = layout.ok && skillProfiles.ok && budget.ok && subagents.ok && stubs.ok;
       printCliOutcome(
         cliOutcomeFromOk(ok),
         'verify',
@@ -377,7 +412,10 @@ export async function runKitCommand(command: KitCommand, ctx: RunKitContext): Pr
     }
 
     case 'complete': {
-      const replies = completeKitLine(command.words, { mcpProfiles: listMcpProfileNames(repoDir) });
+      const replies = completeKitLine(command.words, {
+        mcpProfiles: listMcpProfileNames(repoDir),
+        skillProfiles: listSkillProfileNames(repoDir)
+      });
       if (replies.length > 0) process.stdout.write(`${replies.join('\n')}\n`);
       return 0;
     }

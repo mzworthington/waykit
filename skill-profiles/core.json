@@ -1,0 +1,14 @@
+{
+  "name": "core",
+  "kind": "base",
+  "label": "core",
+  "description": "Default install. The short path: debug, spec, TDD, cross-functional quality, review, and pre-commit.",
+  "roles": [
+    { "id": "agent-debug", "label": "debug" },
+    { "id": "agent-spec", "label": "spec" },
+    { "id": "agent-tdd", "label": "TDD" },
+    { "id": "agent-xfn", "label": "cross-functional quality" },
+    { "id": "agent-review", "label": "review" },
+    { "id": "agent-pre-commit", "label": "pre-commit" }
+  ]
+}

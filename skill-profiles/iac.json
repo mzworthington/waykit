@@ -1,0 +1,7 @@
+{
+  "name": "iac",
+  "kind": "pack",
+  "label": "infrastructure-as-code",
+  "description": "Secure infrastructure-as-code: the IaC profile plus HCL, Terraform, and Pulumi.",
+  "skills": ["profile-iac", "lang-hcl", "framework-terraform", "framework-pulumi"]
+}
