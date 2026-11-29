@@ -98,7 +98,9 @@ describe('installTddGuardHooks', () => {
     assert.equal(cursor.hooks.preToolUse[0]?.command, '.cursor/hooks/waykit-tdd-guard.sh');
     assert.equal(cursor.hooks.stop[0]?.command, '.cursor/hooks/waykit-tdd-guard.sh');
     assert.equal(cursor.hooks.stop[0]?.loop_limit, 1);
-    assert.match(fs.readFileSync(result.hookScript, 'utf8'), /tdd-guard/);
+    const hookScript = fs.readFileSync(result.hookScript, 'utf8');
+    assert.match(hookScript, /tdd-guard/);
+    assert.match(hookScript, /if \[\[ -x "\$HOME\/\.agents\/bin\/kit" \]\]/);
     const claude = JSON.parse(fs.readFileSync(result.claudeSettings, 'utf8')) as {
       hooks: { PreToolUse: unknown[]; Stop: unknown[] };
     };
