@@ -5,6 +5,7 @@
 ### 🚀 Features
 
 - Copy improvements
+- *(skills)* Keep copy edits out of the functional test loop
 
 ## 2026-11-28
 
