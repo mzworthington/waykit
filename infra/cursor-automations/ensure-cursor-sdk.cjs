@@ -5,6 +5,12 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const SDK_RELATIVE = path.join('infra', 'cursor-automations', 'sdks', 'cursor', 'package.json');
+const FIXED_PATH = '/usr/bin:/bin';
+
+function fixedEnv(base) {
+  return { ...(base ?? {}), PATH: FIXED_PATH };
+}
+
 const PULUMI_VERSION = '3.255.0';
 const PULUMI_SHA256 = {
   'darwin-arm64': 'adc6ae338ec877307869a26f74e5d3acc5fb2f590bfb19d00d50c3c8ed2e91b7',
@@ -14,8 +20,15 @@ const PULUMI_SHA256 = {
 };
 
 function findPulumi(env) {
-  const result = spawnSync('pulumi', ['version'], { env, stdio: 'ignore' });
-  if (result.status === 0) return 'pulumi';
+  const safe = fixedEnv(env);
+  if (fs.existsSync('/usr/bin/pulumi')) {
+    const result = spawnSync('/usr/bin/pulumi', ['version'], { env: safe, stdio: 'ignore' });
+    if (result.status === 0) return '/usr/bin/pulumi';
+  }
+  if (fs.existsSync('/bin/pulumi')) {
+    const result = spawnSync('/bin/pulumi', ['version'], { env: safe, stdio: 'ignore' });
+    if (result.status === 0) return '/bin/pulumi';
+  }
   return null;
 }
 
@@ -32,11 +45,11 @@ function defaultInstallPulumi() {
   const archive = path.join(root, 'pulumi.tar.gz');
   const name = `pulumi-v${PULUMI_VERSION}-${platformKey}.tar.gz`;
   const url = `https://github.com/pulumi/pulumi/releases/download/v${PULUMI_VERSION}/${name}`;
-  const download = spawnSync(
-    'curl',
-    ['--proto', '=https', '--tlsv1.2', '-fsSL', url, '-o', archive],
-    { stdio: 'inherit' }
-  );
+  const downloadArgs = ['--proto', '=https', '--tlsv1.2', '-fsSL', url, '-o', archive];
+  const downloadEnv = { env: fixedEnv(process.env), stdio: 'inherit' };
+  const download = fs.existsSync('/usr/bin/curl')
+    ? spawnSync('/usr/bin/curl', downloadArgs, downloadEnv)
+    : spawnSync('/bin/curl', downloadArgs, downloadEnv);
   if (download.status !== 0) {
     throw new Error(`failed to download ${url}`);
   }
@@ -44,7 +57,11 @@ function defaultInstallPulumi() {
   if (digest !== sha256) {
     throw new Error(`Pulumi checksum mismatch for ${name}`);
   }
-  const extract = spawnSync('tar', ['-xzf', archive, '-C', root], { stdio: 'inherit' });
+  const extractArgs = ['-xzf', archive, '-C', root];
+  const extractEnv = { env: fixedEnv(process.env), stdio: 'inherit' };
+  const extract = fs.existsSync('/usr/bin/tar')
+    ? spawnSync('/usr/bin/tar', extractArgs, extractEnv)
+    : spawnSync('/bin/tar', extractArgs, extractEnv);
   fs.unlinkSync(archive);
   if (extract.status !== 0 || !fs.existsSync(bin)) {
     throw new Error(`failed to extract Pulumi CLI from ${name}`);
@@ -114,7 +131,7 @@ function ensureCursorSdk(options = {}) {
   const pulumiBin = options.pulumiBin ?? findPulumi(env) ?? (options.installPulumi ?? defaultInstallPulumi)();
   const result = spawnSync(pulumiBin, ['install', '--no-dependencies', '--non-interactive'], {
     cwd: projectDir,
-    env,
+    env: fixedEnv(env),
     stdio: 'inherit'
   });
   if (result.error) {

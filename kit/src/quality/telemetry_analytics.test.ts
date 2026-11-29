@@ -40,12 +40,25 @@ describe('handover analytics', () => {
     assert.equal(loadAnalytics(home).history.length, 100);
   });
 
-  it('renders a summary without throwing', () => {
+  it('renders a summary of the recorded handover', () => {
     const home = fs.mkdtempSync(path.join(os.tmpdir(), 'kit-home-'));
     recordHandoverEvent(
       { phase: 'tdd', status: 'passed', project: 'kit', timestamp: '2026-08-31T00:00:00.000Z' },
       home
     );
-    renderAnalyticsSummary(home);
+    const lines: string[] = [];
+    const original = console.log;
+    console.log = (...args: Parameters<typeof console.log>) => {
+      lines.push(args.map((arg) => String(arg)).join(' '));
+    };
+    try {
+      renderAnalyticsSummary(home);
+    } finally {
+      console.log = original;
+    }
+    const summary = lines.join('\n');
+    assert.match(summary, /Total Handover Events Recorded: 1/);
+    assert.match(summary, /Phase \[tdd\s+\]: 1 passed, 0 failed/);
+    assert.match(summary, /\[kit\] tdd - PASSED \(2026-08-31T00:00:00\.000Z\)/);
   });
 });

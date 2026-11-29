@@ -201,6 +201,31 @@ describe('quality-loops backlog hygiene', () => {
     assert.deepEqual(actions, [{ type: 'skip', ticketId: 'MZW-58', reason: 'gated-posthog-bet' }]);
   });
 
+  it('rewrites the title capability, the first Then clause, and the Evidence section', () => {
+    const actions = planBacklogHygiene([
+      ticket({
+        id: 'MZW-70',
+        title: 'Ship the worker...',
+        body: [
+          'ReferenceError while the layout worker boots.',
+          'Then the process exits 0...',
+          '## Evidence',
+          'stack from the worker',
+          '## Notes',
+          'not evidence'
+        ].join('\n')
+      })
+    ]);
+
+    const rewrite = actions.find((action) => action.type === 'rewrite' && action.ticketId === 'MZW-70');
+    assert.ok(rewrite);
+    if (rewrite?.type !== 'rewrite') throw new Error('expected rewrite');
+    assert.match(rewrite.body, /I want ship the worker,/);
+    assert.match(rewrite.body, /then the process exits 0\./);
+    assert.match(rewrite.body, /Evidence:\nstack from the worker/);
+    assert.equal(rewrite.body.includes('not evidence'), false);
+  });
+
   it('names the SOP and prompt contract: group, rewrite INVEST, Duplicate, leave Done, comment when unsure', () => {
     const sop = fs.readFileSync(path.join(kitRoot, 'SOPs/quality-loops.md'), 'utf8');
     const prompt = fs.readFileSync(path.join(kitRoot, 'templates/quality-loops.md'), 'utf8');

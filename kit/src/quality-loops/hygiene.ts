@@ -290,17 +290,115 @@ function jaccard(left: string[], right: string[]): number {
   return inter / (a.size + b.size - inter);
 }
 
+function stripTrailingDots(value: string): string {
+  let end = value.length;
+  while (end > 0 && value.charCodeAt(end - 1) === 46) end -= 1;
+  return value.slice(0, end);
+}
+
+function isAsciiWord(char: string): boolean {
+  if (char.length !== 1) return false;
+  const code = char.charCodeAt(0);
+  return (code >= 48 && code <= 57) || (code >= 65 && code <= 90) || (code >= 97 && code <= 122) || code === 95;
+}
+
+function isLineTerminator(char: string): boolean {
+  return char === '\n' || char === '\r' || char === '\u2028' || char === '\u2029';
+}
+
+function isJsWhitespace(char: string): boolean {
+  if (char.length !== 1) return false;
+  const code = char.charCodeAt(0);
+  if (code === 0x09 || code === 0x0a || code === 0x0b || code === 0x0c || code === 0x0d || code === 0x20) return true;
+  if (
+    code === 0x00a0 ||
+    code === 0x1680 ||
+    code === 0x2028 ||
+    code === 0x2029 ||
+    code === 0x202f ||
+    code === 0x205f ||
+    code === 0x3000 ||
+    code === 0xfeff
+  ) {
+    return true;
+  }
+  return code >= 0x2000 && code <= 0x200a;
+}
+
 function capabilityFromTitle(title: string): string {
-  const trimmed = title.trim().replace(/[.]+$/, '');
+  const trimmed = stripTrailingDots(title.trim());
   return trimmed.charAt(0).toLowerCase() + trimmed.slice(1);
 }
 
 function firstThen(body: string): string | undefined {
-  const match = body.match(/\bthen\s+(.+)/i);
-  return match?.[1]?.replace(/[.]+$/, '').trim();
+  const lower = body.toLowerCase();
+  let from = 0;
+  while (from < lower.length) {
+    const at = lower.indexOf('then', from);
+    if (at < 0) return undefined;
+    const before = at === 0 ? '' : lower.charAt(at - 1);
+    if (!isAsciiWord(before)) {
+      const capture = captureThenRest(body.slice(at + 4));
+      if (capture !== undefined) return stripTrailingDots(capture).trim();
+    }
+    from = at + 1;
+  }
+  return undefined;
+}
+
+function captureThenRest(after: string): string | undefined {
+  if (after.length === 0 || !isJsWhitespace(after.charAt(0))) return undefined;
+  let i = 0;
+  while (i < after.length && isJsWhitespace(after.charAt(i))) i += 1;
+  if (i < after.length && !isLineTerminator(after.charAt(i))) {
+    return after.slice(i, lineEnd(after, i));
+  }
+  let ws = 0;
+  for (let j = 0; j < after.length; j += 1) {
+    const char = after.charAt(j);
+    if (isLineTerminator(char)) {
+      ws = 0;
+      continue;
+    }
+    if (!isJsWhitespace(char)) break;
+    ws += 1;
+    if (ws >= 2) return char;
+  }
+  return undefined;
+}
+
+function lineEnd(text: string, start: number): number {
+  let i = start;
+  while (i < text.length && !isLineTerminator(text.charAt(i))) i += 1;
+  return i;
 }
 
 function extractEvidence(body: string): string | undefined {
-  const match = body.match(/## Evidence\n+([\s\S]+?)(?:\n## |\n*$)/i);
-  return match?.[1]?.trim();
+  const lower = body.toLowerCase();
+  const marker = '## evidence';
+  let from = 0;
+  while (from < lower.length) {
+    const at = lower.indexOf(marker, from);
+    if (at < 0) return undefined;
+    let i = at + marker.length;
+    let newlines = 0;
+    while (body.charAt(i) === '\n') {
+      newlines += 1;
+      i += 1;
+    }
+    if (newlines === 0) {
+      from = at + 1;
+      continue;
+    }
+    const rest = body.slice(i);
+    if (rest.length === 0) {
+      if (newlines >= 2) return '';
+      from = at + 1;
+      continue;
+    }
+    const next = rest.indexOf('\n## ');
+    const section = next === -1 ? rest : rest.slice(0, next);
+    return section.trim();
+  }
+  return undefined;
 }

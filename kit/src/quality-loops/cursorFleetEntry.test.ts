@@ -94,7 +94,7 @@ describe('cursor automation pulumi entry', () => {
     const fake = path.join(tmp, 'pulumi');
     fs.writeFileSync(
       fake,
-      `#!/usr/bin/env node
+      `#!${process.execPath}
 const fs = require('node:fs');
 fs.writeFileSync(${JSON.stringify(log)}, process.argv.slice(2).join('\\n'));
 fs.mkdirSync('sdks/cursor', { recursive: true });
@@ -141,7 +141,7 @@ fs.writeFileSync('sdks/cursor/package.json', '{"name":"@pulumi/cursor","main":"b
     const fake = path.join(tmp, 'pulumi-bin');
     fs.writeFileSync(
       fake,
-      `#!/usr/bin/env node
+      `#!${process.execPath}
 const fs = require('node:fs');
 fs.writeFileSync(${JSON.stringify(log)}, process.argv.slice(2).join('\\n'));
 fs.mkdirSync('sdks/cursor', { recursive: true });
@@ -161,6 +161,43 @@ fs.writeFileSync('sdks/cursor/package.json', '{"name":"@pulumi/cursor"}\\n');
     assert.equal(installed, 1);
     assert.equal(result.generated, true);
     assert.equal(fs.readFileSync(log, 'utf8'), 'install\n--no-dependencies\n--non-interactive');
+  });
+
+  it('spawns child processes with a fixed PATH instead of the caller PATH', () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cursor-sdk-path-'));
+    const project = path.join(tmp, 'infra', 'cursor-automations');
+    fs.mkdirSync(project, { recursive: true });
+    fs.copyFileSync(path.join(projectDir, 'Pulumi.yaml'), path.join(project, 'Pulumi.yaml'));
+    const decoyBin = path.join(tmp, 'decoy-bin');
+    fs.mkdirSync(decoyBin);
+    const hit = path.join(tmp, 'decoy-hit');
+    for (const name of ['pulumi', 'curl', 'tar']) {
+      const file = path.join(decoyBin, name);
+      fs.writeFileSync(file, `#!/bin/sh\necho ${name} >> ${JSON.stringify(hit)}\nexit 0\n`);
+      fs.chmodSync(file, 0o755);
+    }
+    const pathLog = path.join(tmp, 'path.txt');
+    const fake = path.join(tmp, 'pulumi-bin');
+    fs.writeFileSync(
+      fake,
+      `#!${process.execPath}
+const fs = require('node:fs');
+fs.writeFileSync(${JSON.stringify(pathLog)}, process.env.PATH ?? '');
+fs.mkdirSync('sdks/cursor', { recursive: true });
+fs.writeFileSync('sdks/cursor/package.json', '{"name":"@pulumi/cursor"}\\n');
+`
+    );
+    fs.chmodSync(fake, 0o755);
+
+    const result = ensureCursorSdk({
+      root: tmp,
+      env: { ...process.env, PATH: `${decoyBin}${path.delimiter}/usr/bin:/bin` },
+      installPulumi: () => fake
+    });
+
+    assert.equal(result.generated, true);
+    assert.equal(fs.existsSync(hit), false);
+    assert.equal(fs.readFileSync(pathLog, 'utf8'), '/usr/bin:/bin');
   });
 
   it('loads under the Node args Pulumi is configured to pass', () => {
