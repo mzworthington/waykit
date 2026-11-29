@@ -6,6 +6,7 @@
 
 - Copy improvements
 - *(skills)* Keep copy edits out of the functional test loop
+- *(skills)* Always suggest a conventional commit subject
 
 ## 2026-11-28
 
