@@ -15,6 +15,10 @@
 - *(infra)* Give Pulumi install wrappers for pnpm and npm (#165)
 - *(infra)* Keep pulumi tool wrappers owner-only
 
+### 🧪 Testing
+
+- *(eval)* Name a missing required pattern (MZW-208)
+
 ## 2026-11-28
 
 ### 🚀 Features
