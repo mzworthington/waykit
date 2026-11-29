@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-29
+
+### 🚀 Features
+
+- Copy improvements
+
 ## 2026-11-28
 
 ### 🚀 Features
