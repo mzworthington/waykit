@@ -182,6 +182,7 @@ fs.writeFileSync('sdks/cursor/package.json', '{"name":"@pulumi/cursor"}\\n');
     fs.chmodSync(path.join(pnpmHome, 'pnpm'), 0o755);
     const pathLog = path.join(tmp, 'path.txt');
     const pnpmLog = path.join(tmp, 'pnpm-wrapper.txt');
+    const modeLog = path.join(tmp, 'pnpm-mode.txt');
     const fake = path.join(tmp, 'pulumi-bin');
     fs.writeFileSync(
       fake,
@@ -192,7 +193,9 @@ const childPath = process.env.PATH ?? '';
 fs.writeFileSync(${JSON.stringify(pathLog)}, childPath);
 const privateBin = childPath.split(path.delimiter)[0];
 try {
-  fs.writeFileSync(${JSON.stringify(pnpmLog)}, fs.readFileSync(path.join(privateBin, 'pnpm'), 'utf8'));
+  const wrapper = path.join(privateBin, 'pnpm');
+  fs.writeFileSync(${JSON.stringify(pnpmLog)}, fs.readFileSync(wrapper, 'utf8'));
+  fs.writeFileSync(${JSON.stringify(modeLog)}, String(fs.statSync(wrapper).mode & 0o777));
 } catch (error) {
   fs.writeFileSync(${JSON.stringify(pnpmLog)}, String(error));
 }
@@ -227,6 +230,9 @@ fs.writeFileSync('sdks/cursor/package.json', '{"name":"@pulumi/cursor"}\\n');
       fs.readFileSync(pnpmLog, 'utf8').includes(`exec '${path.join(pnpmHome, 'pnpm')}'`),
       true
     );
+    const wrapperMode = Number(fs.readFileSync(modeLog, 'utf8'));
+    assert.equal(wrapperMode & 0o027, 0);
+    assert.equal(wrapperMode & 0o100, 0o100);
   });
 
   it('loads under the Node args Pulumi is configured to pass', () => {

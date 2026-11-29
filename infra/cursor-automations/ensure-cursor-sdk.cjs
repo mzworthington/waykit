@@ -57,8 +57,9 @@ function writeToolWrapper(binDir, name, target) {
   // their sibling node via $0, without putting caller PATH dirs on PATH.
   const escaped = target.replaceAll("'", "'\\''");
   const dest = path.join(binDir, name);
-  fs.writeFileSync(dest, `#!/bin/sh\nexec '${escaped}' "$@"\n`);
-  fs.chmodSync(dest, 0o755);
+  // Same-user Pulumi child only. Create owner-readable, then owner-executable.
+  fs.writeFileSync(dest, `#!/bin/sh\nexec '${escaped}' "$@"\n`, { mode: 0o600 });
+  fs.chmodSync(dest, 0o700);
 }
 
 // Pulumi is spawned by absolute path, but `pulumi install` still shells out to
