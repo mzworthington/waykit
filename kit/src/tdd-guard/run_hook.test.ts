@@ -43,6 +43,18 @@ describe('runTddGuardHook', () => {
     assert.match(allow.stdout, /"permission":"allow"/);
   });
 
+  it('asks for one conventional commit subject of at most 100 characters on stop', () => {
+    fs.mkdirSync(path.join(repoDir, 'out'), { recursive: true });
+    const cwd = fs.mkdtempSync(path.join(repoDir, 'out', 'wk-tdd-subject-'));
+    saveTddGuardState(cwd, { disabled: false, lastTestOutcome: 'pass' });
+    const result = runTddGuardHook({
+      cwd,
+      stdin: JSON.stringify({ hook_event_name: 'stop', status: 'completed', loop_count: 0 })
+    });
+    assert.match(result.stdout, /conventional commit subject/i);
+    assert.match(result.stdout, /100 characters/);
+  });
+
   it('reminds agent-pre-commit on stop after a test run, once', () => {
     fs.mkdirSync(path.join(repoDir, 'out'), { recursive: true });
     const cwd = fs.mkdtempSync(path.join(repoDir, 'out', 'wk-tdd-stop-'));

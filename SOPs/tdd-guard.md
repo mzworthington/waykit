@@ -43,7 +43,7 @@ Test runs are inferred from `afterShellExecution` / `postToolUse` when the comma
 
 ## Stop reminder
 
-Cursor `stop` and Claude `Stop` fire when the agent loop ends. After a recorded test run, the hook sends **one** follow-up: run [agent-pre-commit](../skills/agent-pre-commit/SKILL.md) (the repo hook, not a path-filtered test) before marking COMPLETE. Grill/docs sessions with no test run get no follow-up. `loop_limit` is 1.
+Cursor `stop` and Claude `Stop` fire when the agent loop ends. After a recorded test run, the hook sends **one** follow-up: run [agent-pre-commit](../skills/agent-pre-commit/SKILL.md) (the repo hook, not a path-filtered test) before marking COMPLETE, and end the reply with one conventional commit subject of at most 100 characters. Do not commit. Grill/docs sessions with no test run get no follow-up. `loop_limit` is 1.
 
 ## Session control
 

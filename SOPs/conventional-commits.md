@@ -59,7 +59,7 @@ A `.md` skill or SOP is still agent behavior. `docs` is for humans reading a gui
 
 ## Rules
 
-1. **Output** a conventional subject at the end of ticket work. Do not `git commit` unless the user asks. Stay on **main**.
+1. **Always output** one conventional subject when a change is ready and the tree is dirty, including copy-only edits. The whole subject is at most 100 characters. Do not `git commit` unless the user asks. Stay on **main**.
 2. Include the Linear identifier in the subject suffix and body when a ticket was in play ([linear-ticket-workflow.md](./linear-ticket-workflow.md)).
 3. If the user later opens a PR, that title uses the same format.
 4. Prefer one clear type from the table above. Never pick `docs` only because the path ends in `.md`.

@@ -116,7 +116,7 @@ Prefer the **exact commands** named in the hook over guessing.
 4. If auto-fixers run (`prettier --write`, `lint-staged`), re-run checks to confirm clean.
 5. Hold the change to SonarCloud's **default quality profile** ([sonarqube-findings](../../SOPs/sonarqube-findings.md) § Default profile gate). Open issues at BLOCKER, HIGH, or MEDIUM on touched files fail this gate. `typescript:S9383` (floating promises) and `typescript:S8786` (super-linear regex) are fixed in the change. Policy skips stay skipped. No `NOSONAR`. If `set-secrets` has loaded `SONARQUBE_TOKEN`, query the project issues; otherwise inspect the changed TypeScript.
 
-Report to the user: which hook/commands ran and what was fixed.
+Report to the user: which hook/commands ran, what was fixed, and one conventional commit subject when the worktree has changes. The subject is at most 100 characters. Do not commit.
 
 ## 5. Handover note
 
@@ -137,8 +137,8 @@ Do not mark **COMPLETE** while hook checks are failing. Mirror the Goal table af
 
 ## 6. Commit messages
 
-When work is ready (or the user is about to commit), follow [SOPs/conventional-commits.md](../../SOPs/conventional-commits.md) and [SOPs/linear-ticket-workflow.md](../../SOPs/linear-ticket-workflow.md).
+When the worktree has changes, follow [SOPs/conventional-commits.md](../../SOPs/conventional-commits.md) and [SOPs/linear-ticket-workflow.md](../../SOPs/linear-ticket-workflow.md). Do this on every completion reply, including when the user only asked to run this gate.
 
-- **Output** a commit subject `type(optional-scope): description`. Include `(WAY-123)` when a Linear issue was in play, and repeat the id in the body.
+- **Always output** one commit subject `type(optional-scope): description`. The whole subject is at most 100 characters, imperative, lowercase start, no trailing period. Include `(WAY-123)` when a Linear issue was in play, and repeat the id in the body.
 - Stay on **main**. Leave the tree **uncommitted**. Do not `git commit`, push, or open a PR unless the user explicitly asks.
 - Type follows **behavior**, not file extension. Changes under `skills/`, `SOPs/`, `models/`, or `AGENTS.md` routing are `feat(skills):` / `feat(sops):` / `fix`, never `docs` just because they are Markdown.
