@@ -4,6 +4,8 @@ import SiteChrome from '../components/SiteChrome.astro';
 import { MarkdownView } from '../components/MarkdownView.tsx';
 import { DocsFrontmatterMeta } from '../components/DocsFrontmatterMeta.tsx';
 import { DocsWidget } from '../components/DocsWidget.tsx';
+import { UsedInSuite } from '../components/UsedInSuite.tsx';
+import { readSuiteFacts } from '../used-in/readSuiteFacts.ts';
 import { OntologyExplorer } from '../components/OntologyExplorer.tsx';
 import { MermaidPreview } from '../components/MermaidPreview.tsx';
 import { docsStaticPaths } from '../docs/staticPaths.ts';
@@ -39,6 +41,10 @@ const stamped = segments.map((segment) => {
   consumeMarkdownHeadings(segment.text, headingUsed);
   return { segment, headingStart };
 });
+const needsSuite = segments.some(
+  (segment) => segment.kind === 'widget' && segment.name === 'used-in-suite'
+);
+const suiteProducts = needsSuite ? await readSuiteFacts() : [];
 const toc = docsToc(page.markdown).filter((item) => item.level === 2);
 const { prev, next } = docsNeighbors(page.path, navPages);
 const wide = page.path === '/docs/map';
@@ -82,6 +88,9 @@ const crumbs = seo.breadcrumbs;
             );
           }
           if (segment.kind === 'widget') {
+            if (segment.name === 'used-in-suite') {
+              return <UsedInSuite products={suiteProducts} />;
+            }
             if (segment.name === 'ontology') {
               return <OntologyExplorer client:load />;
             }
