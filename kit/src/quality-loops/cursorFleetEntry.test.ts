@@ -163,7 +163,7 @@ fs.writeFileSync('sdks/cursor/package.json', '{"name":"@pulumi/cursor"}\\n');
     assert.equal(fs.readFileSync(log, 'utf8'), 'install\n--no-dependencies\n--non-interactive');
   });
 
-  it('spawns child processes with a fixed PATH instead of the caller PATH', () => {
+  it('spawns pulumi with allowlisted bin dirs instead of the caller PATH', () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cursor-sdk-path-'));
     const project = path.join(tmp, 'infra', 'cursor-automations');
     fs.mkdirSync(project, { recursive: true });
@@ -171,33 +171,62 @@ fs.writeFileSync('sdks/cursor/package.json', '{"name":"@pulumi/cursor"}\\n');
     const decoyBin = path.join(tmp, 'decoy-bin');
     fs.mkdirSync(decoyBin);
     const hit = path.join(tmp, 'decoy-hit');
-    for (const name of ['pulumi', 'curl', 'tar']) {
+    for (const name of ['pulumi', 'curl', 'tar', 'pnpm']) {
       const file = path.join(decoyBin, name);
       fs.writeFileSync(file, `#!/bin/sh\necho ${name} >> ${JSON.stringify(hit)}\nexit 0\n`);
       fs.chmodSync(file, 0o755);
     }
+    const pnpmHome = path.join(tmp, 'pnpm-home');
+    fs.mkdirSync(pnpmHome);
+    fs.writeFileSync(path.join(pnpmHome, 'pnpm'), '#!/bin/sh\nexit 0\n');
+    fs.chmodSync(path.join(pnpmHome, 'pnpm'), 0o755);
     const pathLog = path.join(tmp, 'path.txt');
+    const pnpmLog = path.join(tmp, 'pnpm-wrapper.txt');
     const fake = path.join(tmp, 'pulumi-bin');
     fs.writeFileSync(
       fake,
       `#!${process.execPath}
 const fs = require('node:fs');
-fs.writeFileSync(${JSON.stringify(pathLog)}, process.env.PATH ?? '');
+const path = require('node:path');
+const childPath = process.env.PATH ?? '';
+fs.writeFileSync(${JSON.stringify(pathLog)}, childPath);
+const privateBin = childPath.split(path.delimiter)[0];
+try {
+  fs.writeFileSync(${JSON.stringify(pnpmLog)}, fs.readFileSync(path.join(privateBin, 'pnpm'), 'utf8'));
+} catch (error) {
+  fs.writeFileSync(${JSON.stringify(pnpmLog)}, String(error));
+}
 fs.mkdirSync('sdks/cursor', { recursive: true });
 fs.writeFileSync('sdks/cursor/package.json', '{"name":"@pulumi/cursor"}\\n');
 `
     );
     fs.chmodSync(fake, 0o755);
 
+    const childEnv: NodeJS.ProcessEnv = {
+      ...process.env,
+      PATH: `${decoyBin}${path.delimiter}/usr/bin:/bin`,
+      PNPM_HOME: pnpmHome
+    };
+    delete childEnv.npm_execpath;
+
     const result = ensureCursorSdk({
       root: tmp,
-      env: { ...process.env, PATH: `${decoyBin}${path.delimiter}/usr/bin:/bin` },
+      env: childEnv,
       installPulumi: () => fake
     });
 
     assert.equal(result.generated, true);
     assert.equal(fs.existsSync(hit), false);
-    assert.equal(fs.readFileSync(pathLog, 'utf8'), '/usr/bin:/bin');
+    const childPath = fs.readFileSync(pathLog, 'utf8');
+    const childDirs = childPath.split(path.delimiter);
+    assert.equal(childDirs.includes(decoyBin), false);
+    assert.equal(childDirs.includes('/usr/bin'), true);
+    assert.equal(childDirs.includes('/bin'), true);
+    assert.match(childDirs[0] ?? '', /waykit-pulumi-bin-/);
+    assert.equal(
+      fs.readFileSync(pnpmLog, 'utf8').includes(`exec '${path.join(pnpmHome, 'pnpm')}'`),
+      true
+    );
   });
 
   it('loads under the Node args Pulumi is configured to pass', () => {

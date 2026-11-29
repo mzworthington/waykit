@@ -5,10 +5,84 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const SDK_RELATIVE = path.join('infra', 'cursor-automations', 'sdks', 'cursor', 'package.json');
-const FIXED_PATH = '/usr/bin:/bin';
+const FIXED_PATH_DIRS = ['/usr/bin', '/bin'];
+const FIXED_PATH = FIXED_PATH_DIRS.join(':');
 
 function fixedEnv(base) {
   return { ...(base ?? {}), PATH: FIXED_PATH };
+}
+
+function resolveOnPath(name, envPath) {
+  for (const dir of (envPath ?? '').split(path.delimiter)) {
+    if (typeof dir !== 'string' || dir === '') continue;
+    const candidate = path.join(dir, name);
+    try {
+      if (fs.existsSync(candidate)) return fs.realpathSync(candidate);
+    } catch {
+      // ignore unreadable entries
+    }
+  }
+  return null;
+}
+
+function resolveNode(env) {
+  const base = path.basename(process.execPath);
+  if (base === 'node' || base.startsWith('node.')) return process.execPath;
+  return resolveOnPath('node', env.PATH);
+}
+
+function resolvePnpm(env) {
+  if (typeof env.PNPM_HOME === 'string' && env.PNPM_HOME !== '') {
+    const candidate = path.join(env.PNPM_HOME, 'pnpm');
+    if (fs.existsSync(candidate)) return candidate;
+  }
+  if (typeof env.npm_execpath === 'string' && env.npm_execpath !== '') {
+    if (/(^|[/\\])pnpm(\.cjs)?$/u.test(env.npm_execpath)) return env.npm_execpath;
+  }
+  return resolveOnPath('pnpm', env.PATH);
+}
+
+function resolveNpm(env) {
+  const nodeBin = resolveNode(env);
+  if (nodeBin) {
+    const sibling = path.join(path.dirname(nodeBin), 'npm');
+    if (fs.existsSync(sibling)) return sibling;
+  }
+  return resolveOnPath('npm', env.PATH);
+}
+
+function writeToolWrapper(binDir, name, target) {
+  if (typeof target !== 'string' || target === '') return;
+  // Wrapper execs the real absolute path so scripts like npm still resolve
+  // their sibling node via $0, without putting caller PATH dirs on PATH.
+  const escaped = target.replaceAll("'", "'\\''");
+  const dest = path.join(binDir, name);
+  fs.writeFileSync(dest, `#!/bin/sh\nexec '${escaped}' "$@"\n`);
+  fs.chmodSync(dest, 0o755);
+}
+
+// Pulumi is spawned by absolute path, but `pulumi install` still shells out to
+// pnpm/npm/node. Wrap only those tools into a private bin so caller PATH
+// decoys (curl/tar/pulumi) cannot win, while package linking still works.
+function pulumiInstallEnv(base) {
+  const env = { ...(base ?? {}) };
+  const binDir = fs.mkdtempSync(path.join(os.tmpdir(), 'waykit-pulumi-bin-'));
+  writeToolWrapper(binDir, 'node', resolveNode(env));
+  writeToolWrapper(binDir, 'npm', resolveNpm(env));
+  writeToolWrapper(binDir, 'pnpm', resolvePnpm(env));
+  return {
+    env: { ...env, PATH: [binDir, ...FIXED_PATH_DIRS].join(':') },
+    binDir
+  };
+}
+
+function removePulumiBin(binDir) {
+  if (typeof binDir !== 'string' || binDir === '') return;
+  try {
+    fs.rmSync(binDir, { recursive: true, force: true });
+  } catch {
+    // best-effort cleanup
+  }
 }
 
 const PULUMI_VERSION = '3.255.0';
@@ -129,11 +203,17 @@ function ensureCursorSdk(options = {}) {
   };
   const env = options.env ?? process.env;
   const pulumiBin = options.pulumiBin ?? findPulumi(env) ?? (options.installPulumi ?? defaultInstallPulumi)();
-  const result = spawnSync(pulumiBin, ['install', '--no-dependencies', '--non-interactive'], {
-    cwd: projectDir,
-    env: fixedEnv(env),
-    stdio: 'inherit'
-  });
+  const { env: installEnv, binDir } = pulumiInstallEnv(env);
+  let result;
+  try {
+    result = spawnSync(pulumiBin, ['install', '--no-dependencies', '--non-interactive'], {
+      cwd: projectDir,
+      env: installEnv,
+      stdio: 'inherit'
+    });
+  } finally {
+    removePulumiBin(binDir);
+  }
   if (result.error) {
     restoreTracked();
     throw result.error;
