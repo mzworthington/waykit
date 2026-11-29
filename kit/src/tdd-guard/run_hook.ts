@@ -9,7 +9,7 @@ const STOP_REMINDER =
   'Before COMPLETE, run agent-pre-commit: the repo hook (or every command it names for the changed paths), not a path-filtered test.';
 
 const SESSION_CONTEXT =
-  'Waykit TDD Guard is on. Write one failing functional test, run it, confirm red, then the smallest production change. Do not batch production. Toggle with `wk tdd-guard disable` / `enable`. Rules: SOPs/tdd-guard.md.';
+  'Waykit TDD Guard is on for behavior changes. Write one failing functional test, run it, confirm red, then the smallest production change. Do not batch production. Do not add tests that only lock wording, bios, or marketing copy. Toggle with `wk tdd-guard disable` / `enable`. Rules: SOPs/tdd-guard.md.';
 
 export interface RunTddGuardHookOptions {
   stdin: string;

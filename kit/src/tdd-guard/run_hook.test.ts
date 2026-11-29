@@ -10,6 +10,14 @@ import { saveTddGuardState } from './session_store.js';
 const repoDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 
 describe('runTddGuardHook', () => {
+  it('tells a session that wording-only copy is not a catalog case', () => {
+    const result = runTddGuardHook({
+      cwd: repoDir,
+      stdin: JSON.stringify({ hook_event_name: 'sessionStart' })
+    });
+    assert.match(result.stdout, /do not add tests that only lock wording/i);
+  });
+
   it('denies a production Write before red and allows it after a failing test run', () => {
     fs.mkdirSync(path.join(repoDir, 'out'), { recursive: true });
     const cwd = fs.mkdtempSync(path.join(repoDir, 'out', 'wk-tdd-'));

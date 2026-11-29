@@ -59,3 +59,5 @@ wk tdd-guard enable
 ## Agent behavior
 
 Hooks catch skipped red. They do not replace the impact map, gear 1 vs 2, or XFN. If a deny comes back, write or run the missing failing test, then retry the production edit.
+
+Wording-only copy is not a catalog case: marketing, bios, experience entries, side-project blurbs, docs narrative, and UI microcopy with no new branch. Do not add a test that only locks that prose. The session reminder applies to behavior changes. Read the copy instead.

@@ -115,6 +115,7 @@ Read only what the task needs:
 - SEO keyword stuffing (write for humans; note SEO separately if asked)
 - Restyle layout or chrome (`agent-ui`)
 - Invent product behavior (`agent-docs` / the behavior catalog)
+- Add tests that lock the wording. A copy change is checked by reading it, not by asserting the sentence in a unit test. Behavior changes (routing, flags, validation, rendered structure) still follow [agent-tdd](../agent-tdd/SKILL.md).
 
 ## Handover
 
