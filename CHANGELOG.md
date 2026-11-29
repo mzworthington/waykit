@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-28
+
+### 🚀 Features
+
+- *(skills)* Keep homepage leads from reciting the list below
+
 ## 2026-11-27
 
 ### 🚀 Features
