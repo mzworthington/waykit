@@ -9,6 +9,7 @@ KIT_DIR="${KIT_DIR:-}"
 GIT_REF="${KIT_REF:-main}"
 INSTALL_MCP="${INSTALL_MCP:-1}"
 INSTALL_EXTERNAL_SKILLS="${INSTALL_EXTERNAL_SKILLS:-0}"
+SKILL_PROFILE="${SKILL_PROFILE:-core}"
 FORCE_LINK=0
 MIN_NODE_MAJOR=22
 
@@ -22,7 +23,14 @@ Waykit installer
 From a Waykit checkout:
   ./install.sh [options]
 
-Puts wk on PATH (~/.local/bin), links ~/.agents, and installs the default MCP profile.
+Puts wk on PATH (~/.local/bin), links ~/.agents, installs the core profile,
+and installs the default MCP profile.
+
+The core profile is debug, spec, TDD, cross-functional quality, review, and pre-commit.
+Cloudflare, PostHog, infrastructure-as-code, and evals stay off until you add a pack:
+  wk skills cloudflare --install
+Full set (explicit):
+  wk skills full --install
 
 Then, in an app repo:
   wk init . --mcp default --hook
@@ -30,6 +38,7 @@ Then, in an app repo:
 Options:
   --dir <path>     Clone destination (default: $HOME/.local/share/waykit)
   --ref <git-ref>  Branch or tag to clone (default: main)
+  --skills <name>  Skill profile to install (default: core). Use full for every skill.
   --force-link     Move an existing ~/.agents aside and link this checkout
   -h, --help       Show this help
 
@@ -37,6 +46,7 @@ Environment:
   KIT_DIR                    Same as --dir
   KIT_REF                    Same as --ref
   KIT_GITHUB_REPO            GitHub owner/repo (default: mzworthington/waykit)
+  SKILL_PROFILE              Same as --skills (default: core)
   INSTALL_MCP                Set to 0 to skip MCP compose
   INSTALL_EXTERNAL_SKILLS    Set to 1 to sync Cloudflare/Vercel skills
 EOF
@@ -56,6 +66,14 @@ while [ $# -gt 0 ]; do
       GIT_REF="${2:-}"
       if [ -z "${GIT_REF}" ]; then
         echo "error: --ref requires a branch or tag" >&2
+        exit 1
+      fi
+      shift 2
+      ;;
+    --skills)
+      SKILL_PROFILE="${2:-}"
+      if [ -z "${SKILL_PROFILE}" ]; then
+        echo "error: --skills requires a profile" >&2
         exit 1
       fi
       shift 2
@@ -192,6 +210,27 @@ clone_or_update() {
   git clone --depth 1 --branch "${GIT_REF}" "${_url}" "${_dest}"
 }
 
+prepare_profile_view() {
+  _repo_dir="$1"
+  _target="$2"
+  mkdir -p "${_target}/skills"
+  for _name in AGENTS.md CLAUDE.md CODING_PHILOSOPHY.md SOPs docs templates ontology mcps models; do
+    if [ ! -e "${_repo_dir}/${_name}" ] && [ ! -L "${_repo_dir}/${_name}" ]; then
+      continue
+    fi
+    _link="${_target}/${_name}"
+    if [ -L "${_link}" ]; then
+      rm -f "${_link}"
+    elif [ -e "${_link}" ]; then
+      echo "WARN: leaving ${_link} in place"
+      continue
+    fi
+    ln -s "${_repo_dir}/${_name}" "${_link}"
+  done
+  printf '%s\n' "${_repo_dir}" > "${_target}/.waykit-checkout"
+  echo "Prepared ${_target} -> ${_repo_dir} (installed skills live in ${_target}/skills)"
+}
+
 link_agents() {
   _repo_dir="$1"
   _target="${HOME}/.agents"
@@ -214,13 +253,16 @@ link_agents() {
       echo "Linked ${_target} -> ${_repo_dir}"
       return 0
     fi
+    if [ -f "${_target}/.waykit-checkout" ] && [ ! -L "${_target}" ]; then
+      prepare_profile_view "${_repo_dir}" "${_target}"
+      return 0
+    fi
     echo "WARN: leaving ${_target} in place (${_target_real})"
     echo "      checkout is ${_repo_dir} (${_repo_real})"
     return 0
   fi
 
-  ln -s "${_repo_dir}" "${_target}"
-  echo "Linked ${_target} -> ${_repo_dir}"
+  prepare_profile_view "${_repo_dir}" "${_target}"
 }
 
 ensure_system_config() {
@@ -258,6 +300,23 @@ install_mcp_profile() {
   echo "  wk mcp default --install --host claude   # one host only"
   echo "Project-scoped: wk mcp project-example --project"
   echo "Skip later with: INSTALL_MCP=0 ./install.sh"
+}
+
+install_skill_profile() {
+  _repo_dir="$1"
+  _profile="$2"
+  _kit="${_repo_dir}/bin/kit"
+  if [ ! -x "${_kit}" ]; then
+    echo "WARN: ${_kit} missing or not executable; skipping skill profile"
+    return 0
+  fi
+
+  echo ""
+  echo "Installing the ${_profile} skill profile"
+  "${_kit}" skills "${_profile}" --install || {
+    echo "WARN: skill profile install failed; run wk skills ${_profile} --install"
+    return 0
+  }
 }
 
 install_external_skills() {
@@ -336,6 +395,7 @@ bootstrap_checkout() {
   ensure_system_config "${_repo_dir}"
   export_ide_rules "${_repo_dir}"
   install_mcp_profile "${_repo_dir}"
+  install_skill_profile "${_repo_dir}" "${SKILL_PROFILE}"
   install_external_skills "${_repo_dir}"
   install_cli_bin "${_repo_dir}"
   install_shell_completions "${_repo_dir}"
@@ -343,6 +403,12 @@ bootstrap_checkout() {
   echo ""
   echo "Waykit is ready."
   echo "CLI: wk (or pnpm wk from this repo)"
+  echo "Skill profile: ${SKILL_PROFILE}"
+  if [ "${SKILL_PROFILE}" = "core" ]; then
+    echo "Core profile: debug, spec, TDD, cross-functional quality, review, and pre-commit."
+    echo "Add a pack: wk skills cloudflare --install"
+    echo "Full set: wk skills full --install"
+  fi
   echo "In an app repo:"
   echo "  wk init . --mcp default --hook"
   echo "External skills: INSTALL_EXTERNAL_SKILLS=1 ./install.sh  or  wk sync --install"

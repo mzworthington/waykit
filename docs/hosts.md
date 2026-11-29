@@ -17,6 +17,8 @@ Windsurf is **rules-only forever**. `wk export-rules` / `wk align` keep `.windsu
 
 Canonical content is still `AGENTS.md`, `skills/`, and `mcps/`. Host files are adapters: the same pointer, not a symlink to `AGENTS.md` (Cursor loads `AGENTS.md` plus host files in one session).
 
+A fresh `./install.sh` installs the **core profile** (debug, spec, TDD, cross-functional quality, review, and pre-commit) into `~/.cursor/skills`, `~/.claude/skills`, `~/.gemini/skills`, and `~/.agents/skills`. Packs add the same way as an MCP profile: `wk skills cloudflare --install`. The full set is `wk skills full --install`. List what is installed with `wk skills`.
+
 ```bash
 wk init . --mcp default --hook
 wk align .

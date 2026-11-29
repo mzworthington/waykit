@@ -9,6 +9,7 @@ export const KIT_HELP_TOPICS = [
   'align',
   'doctor',
   'mcp',
+  'skills',
   'check',
   'eval',
   'agents',
@@ -45,6 +46,7 @@ Commands:
   version              Print kit version, git describe, and whether ~/.agents is this clone (--check warns if origin is weeks ahead)
   mcp <profile>        Compose a named MCP profile from mcps/profiles/ for Cursor, Claude, Copilot, and Antigravity
   mcp restore          Recompose the previous project profile (or kit default if none)
+  skills [profile]     List the installed skill profile, or install one from skill-profiles/ (--install)
   audit                Run security & supply chain audit across skills and scripts
   scan                 Alias of audit
   validate             Validate evals structure against JSON schemas
@@ -101,6 +103,9 @@ Examples:
   ${CLI_BIN} mcp cloudflare-ops --install
   ${CLI_BIN} mcp warp --install
   ${CLI_BIN} mcp posthog --install
+  ${CLI_BIN} skills
+  ${CLI_BIN} skills cloudflare --install
+  ${CLI_BIN} skills full --install
   ${CLI_BIN} audit
   ${CLI_BIN} eval
   ${CLI_BIN} eval run --suite evals/edd/architecture_routing.yaml --model scripted
@@ -178,6 +183,21 @@ ${CLI_BIN} mcp [profile|restore]
   -o <file>         Print composed JSON to a file
 
   ${CLI_BIN} mcp restore --project
+`;
+    case 'skills':
+      return `
+${CLI_BIN} skills [profile] [--install]
+
+  The default install is the core profile: debug, spec, TDD, cross-functional
+  quality, review, and pre-commit.
+
+  Packs add onto that profile (Cloudflare, PostHog, infrastructure-as-code, evals).
+  The full set is explicit.
+
+  ${CLI_BIN} skills
+  ${CLI_BIN} skills core --install
+  ${CLI_BIN} skills cloudflare --install
+  ${CLI_BIN} skills full --install
 `;
     case 'check':
       return `

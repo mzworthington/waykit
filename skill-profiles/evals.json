@@ -1,0 +1,7 @@
+{
+  "name": "evals",
+  "kind": "pack",
+  "label": "evals",
+  "description": "Eval-driven development stays off the core profile. The harness is wk eval; this pack adds no lifecycle role.",
+  "skills": []
+}

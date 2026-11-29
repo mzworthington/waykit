@@ -1,4 +1,4 @@
-export type CompletionValueKind = 'mcp-profiles' | 'mcp-hosts' | 'repo-classes';
+export type CompletionValueKind = 'mcp-profiles' | 'mcp-hosts' | 'repo-classes' | 'skill-profiles';
 
 export interface KitFlagSpec {
   name: string;
@@ -73,6 +73,10 @@ export const KIT_COMMAND_TREE: Readonly<Record<string, KitCommandNode>> = {
         flags: [{ name: '--install' }, { name: '--project' }, { name: '--reset' }, HOST_FLAG, { name: '-o' }]
       }
     }
+  },
+  skills: {
+    positional: 'skill-profiles',
+    flags: [{ name: '--install' }]
   },
   audit: {},
   scan: {},

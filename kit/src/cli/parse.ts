@@ -34,6 +34,7 @@ export type KitCommand =
       outputFile: string | undefined;
       hosts: McpHostId[];
     }
+  | { kind: 'skills'; profile: string | undefined; install: boolean }
   | { kind: 'audit' }
   | { kind: 'validate' }
   | { kind: 'eval'; rest: string[] }
@@ -115,6 +116,7 @@ const COMPLETION_USAGE = cliUsage('completion <zsh|bash|install>');
 const MCP_USAGE = cliUsage(
   'mcp [profile|restore] [--install] [--project] [--host cursor|claude|copilot|antigravity|all] [-o <file>]'
 );
+const SKILLS_USAGE = cliUsage('skills [profile] [--install]');
 const INIT_USAGE = cliUsage(
   'init [dir] [--mcp <profile>] [--host cursor|claude|copilot|antigravity|all] [--hook] [--skip-mcp] [--skip-ide]'
 );
@@ -199,6 +201,15 @@ export function parseKitArgv(argv: string[], opts: ParseKitArgvOptions): KitComm
       } catch (err: unknown) {
         return { kind: 'usage', message: err instanceof Error ? err.message : MCP_USAGE };
       }
+    }
+
+    case 'skills': {
+      const profile = rest[0] && !rest[0].startsWith('-') ? rest[0] : undefined;
+      const unknown = rest.find((arg) => arg.startsWith('-') && arg !== '--install');
+      if (unknown) {
+        return { kind: 'usage', message: SKILLS_USAGE };
+      }
+      return { kind: 'skills', profile, install: hasFlag(rest, '--install') };
     }
 
     case 'audit':

@@ -179,6 +179,25 @@ describe('parseKitArgv', () => {
     });
   });
 
+  it('parses a skill profile the same way as an MCP profile install', () => {
+    assert.deepEqual(parseKitArgv(['skills', 'cloudflare', '--install'], opts), {
+      kind: 'skills',
+      profile: 'cloudflare',
+      install: true
+    });
+    assert.deepEqual(parseKitArgv(['skills', '--install'], opts), {
+      kind: 'skills',
+      profile: undefined,
+      install: true
+    });
+    assert.deepEqual(parseKitArgv(['skills'], opts), {
+      kind: 'skills',
+      profile: undefined,
+      install: false
+    });
+    assert.equal(parseKitArgv(['skills', 'full', '--bogus'], opts).kind, 'usage');
+  });
+
   it('parses mcp profile, --install, --project, --host, and -o', () => {
     assert.deepEqual(parseKitArgv(['mcp', 'ops', '--install', '-o', 'out.json'], opts), {
       kind: 'mcp',

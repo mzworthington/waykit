@@ -1,0 +1,7 @@
+{
+  "name": "posthog",
+  "kind": "pack",
+  "label": "PostHog",
+  "description": "PostHog product analytics. Adds onto the core profile.",
+  "skills": ["agent-posthog"]
+}

@@ -32,6 +32,7 @@ export function listMcpProfileNames(repoDir: string): string[] {
 
 export interface CompleteContext {
   mcpProfiles: readonly string[];
+  skillProfiles?: readonly string[];
 }
 
 function dropBin(words: readonly string[]): string[] {
@@ -55,6 +56,8 @@ function resolveValues(kind: CompletionValueKind, ctx: CompleteContext): string[
       return [...MCP_HOSTS, 'all'];
     case 'repo-classes':
       return [...REPO_CLASSES];
+    case 'skill-profiles':
+      return [...(ctx.skillProfiles ?? [])];
   }
 }
 

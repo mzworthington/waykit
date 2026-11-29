@@ -1,0 +1,7 @@
+{
+  "name": "full",
+  "kind": "base",
+  "label": "full",
+  "description": "Every kit skill. Install this explicitly when the core profile is not enough.",
+  "allSkills": true
+}

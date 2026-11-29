@@ -2,7 +2,7 @@
 
 Four steps to Waykit on a repo. macOS and Linux; needs git and Node 22+. No API key.
 
-1. **Install Waykit (~2 min)** - Links `~/.agents` and puts `wk` on your PATH via `~/.local/bin`.
+1. **Install Waykit (~2 min)** - Links `~/.agents`, puts `wk` on your PATH via `~/.local/bin`, and installs the core profile (debug, spec, TDD, cross-functional quality, review, and pre-commit).
 2. **Bootstrap this checkout (~2 min)** - `wk` with no arguments opens a guided menu on a TTY, or run `wk init . --mcp default --hook` to write the thin handshake, IDE pointers and a default MCP profile. Already in this repo? `./install.sh` is enough.
 3. **Pick the path (~1 min)** - Typo, bug or failed CI: launch `agent-debug` (host subagent when logs are noisy) plus light XFN if you touched UI, auth or an SLO. New product capability: the [feature lifecycle](/docs/lifecycle) (orchestrator parent launches allowlisted specialists). Day-to-day CLI: `wk align .`, `wk doctor`, `wk check` ([operator guide](/docs/kit)). Cards: [Jobs for today](/docs/jobs).
 4. **Optional: prove a tool call (~3 min, EDD alpha)** - `wk eval run --suite evals/edd/demo.yaml --model scripted`, then `wk eval ci --suite evals/edd/demo.yaml --threshold-routing 95 --out out/reports`.
@@ -14,6 +14,13 @@ If `wk` is missing after install, add `~/.local/bin` to `PATH`.
 ```bash
 curl -fsSL https://raw.githubusercontent.com/mzworthington/waykit/main/install.sh | sh
 wk init . --mcp default --hook
+```
+
+That install is the core profile. Cloudflare, PostHog, infrastructure-as-code, and evals stay off until you add a pack the same way you add an MCP profile. The full set is explicit:
+
+```bash
+wk skills cloudflare --install
+wk skills full --install
 ```
 
 ## Run an eval locally (optional)
