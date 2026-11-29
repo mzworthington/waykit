@@ -8,7 +8,7 @@
 [![Version](https://img.shields.io/github/v/release/mzworthington/waykit?style=for-the-badge&logo=github&label=Version)](https://github.com/mzworthington/waykit/releases)
 
 
-Product lifecycle for coding agents- **Grill, spec, TDD, ship, learn**
+Product lifecycle for coding agents: **Grill, spec, TDD, ship, learn**
 
 Give your coding agents a release bar. Waykit provides the full product and software delivery lifecycle, from Spec to Test to Release, plus the feedback loops that make every session better than the last.
 

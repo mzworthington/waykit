@@ -189,7 +189,7 @@ function evaluate(targetDir: string): AlignFinding[] {
       'handover-home',
       `Handover path uses ${project}`,
       agents === undefined || handoverHomeOk(agents, project),
-      `use ~/.agents/handover/${project}/, not a stale folder name`
+      `use .waykit/handover/${project}/, not a stale folder name`
     )
   );
 

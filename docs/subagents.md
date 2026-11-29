@@ -20,7 +20,7 @@ The parent stays in chat. Allowlisted specialists run in a child window. IPC is 
 
 ```bash
 wk agents status
-wk agents launch-prompt --skill agent-tdd --project my-app --linear MZW-59 --handover ~/.agents/handover/my-app/handover_spec.md --next agent-xfn
+wk agents launch-prompt --skill agent-tdd --project my-app --linear MZW-59 --handover .waykit/handover/my-app/handover_spec.md --next agent-xfn
 ```
 
 `launch_specialist` in EDD is an **eval adapter** for that host Task. Cursor and Claude do not expose that tool. On the map, stubs are `subagent:*` nodes with an `adapts` edge to their skill ([Waykit map](./map.md)). Look them up with kit-knowledge `get_entity` using `subagent:agent-tdd` (same prefix style as `skill:agent-tdd`). `wk ontology check` fails if `sync/ontology-index.json` is missing Subagent after a schema bump — delete that cache and restart kit-knowledge.

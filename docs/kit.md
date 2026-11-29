@@ -76,7 +76,7 @@ wk sync --install
 
 ## TDD Guard hooks
 
-`wk tdd-guard install` writes Cursor `.cursor/hooks.json` and Claude Code `.claude/settings.json` so Write/Edit cannot skip red. The command reads hook JSON on stdin. Procedure: [TDD Guard hooks](../SOPs/tdd-guard.md). Inspired by [TDD Guard](https://github.com/nizos/tdd-guard).
+`wk tdd-guard install` writes `.cursor/hooks.json`, `.cursor/hooks/waykit-tdd-guard.sh` and `.claude/settings.json`. The hook (no subcommand) reads JSON on stdin and denies a production write until a failing test run is recorded. Docs, skills, SOPs, JSON and CSS stay allowed. Procedure: [TDD Guard hooks](../SOPs/tdd-guard.md). Inspired by [TDD Guard](https://github.com/nizos/tdd-guard).
 
 ## Repo doctor
 

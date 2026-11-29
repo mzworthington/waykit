@@ -29,7 +29,7 @@ sequenceDiagram
 ## Parent must pass
 
 1. Linear id when playing a ticket.
-2. Relevant handover paths under `~/.agents/handover/<project>/`.
+2. Relevant handover paths under `<repo>/.waykit/handover/<project>/`. Do not read `~/.agents/handover`.
 3. Definition of Done for this phase.
 4. Next agent (role skill name).
 
@@ -40,13 +40,13 @@ Print the Task body (do not invent it):
 ```bash
 wk agents launch-prompt --skill agent-tdd --project my-app \
   --linear MZW-59 \
-  --handover ~/.agents/handover/my-app/handover_spec.md \
+  --handover .waykit/handover/my-app/handover_spec.md \
   --next agent-xfn
 ```
 
 ## Cursor Task invocation
 
-After `wk agents install`, launch `~/.cursor/agents/<name>.md` as a Cursor **Task** (host subagent). The child does not inherit parent chat. Paste the `launch-prompt` output. Resolve the slug with `wk model resolve --skill <id>`. Do not paste `SKILL.md` into the prompt. When the Task returns, read `COMPLETE` or `BLOCKED` from `~/.agents/handover/<project>/`.
+After `wk agents install`, launch `~/.cursor/agents/<name>.md` as a Cursor **Task** (host subagent). The child does not inherit parent chat. Paste the `launch-prompt` output. Resolve the slug with `wk model resolve --skill <id>`. Do not paste `SKILL.md` into the prompt. When the Task returns, read `COMPLETE` or `BLOCKED` from `<repo>/.waykit/handover/<project>/`.
 
 Claude Code: same contract with `~/.claude/agents/<name>.md`.
 

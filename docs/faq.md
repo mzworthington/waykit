@@ -67,7 +67,7 @@ Install host TDD hooks in the app repo:
 wk tdd-guard install
 ```
 
-Cursor and Claude Code then run `wk tdd-guard` before writes. Production source is denied until a failing test run is recorded. Procedure: [TDD Guard hooks](/SOPs/tdd-guard). Upstream LLM validator (Claude plugin): [nizos/tdd-guard](https://github.com/nizos/tdd-guard).
+Cursor and Claude Code then run `wk tdd-guard` before writes. Install also writes `.cursor/hooks/waykit-tdd-guard.sh`. Production source is denied until a failing test run is recorded. Procedure: [TDD Guard hooks](/SOPs/tdd-guard). Upstream LLM validator (Claude plugin): [nizos/tdd-guard](https://github.com/nizos/tdd-guard).
 
 ## How do quality loops work?
 

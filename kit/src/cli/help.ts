@@ -251,7 +251,7 @@ ${CLI_BIN} tdd-guard [hook|install|enable|disable] [dir]
   Mechanical red-before-green gate for Cursor and Claude Code, inspired by TDD Guard.
 
   (no args / hook)  Read hook JSON on stdin and allow or deny the tool
-  install           Write .cursor/hooks.json and .claude/settings.json
+  install           Write .cursor/hooks.json, .cursor/hooks/waykit-tdd-guard.sh and .claude/settings.json
   disable|enable    Session toggle (also WAYKIT_TDD_GUARD=0)
 
   Claude users may still install the upstream plugin for LLM validation:
