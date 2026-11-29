@@ -64,6 +64,7 @@ These apply in every format. They are not optional.
 4. **The reader is skipping.** Front-load the payoff. If the first sentence can be deleted without losing meaning, delete it.
 5. **Practitioner, not pitch deck.** Name the concrete job or failure. Wit is welcome; jokes that hide the point are not.
 6. **A homepage lead does not recite the section under it.** When the docs are teachings and the product is screens, write the screens. Name a framework only when the reader came for it. If a list below already names the features, the lead does not preview them. After "this feels AI", the next draft is shorter, not more explained. Put the CTA after the block that earns the click. Use the words from a correction when they differ from the docs.
+7. **Each named job is a sentence. Name the mechanism.** The point the reader came for is the first sentence. When they list the jobs the lead must cover, give each job its own sentence, in their order. Do not fold those jobs into one sentence to keep the lead short. A card under the hero is not a reason to drop a job they listed. A tool they did not name stays on its card. If the product generates an artifact, say generate, and name the sources and the places (application code and IaC; the browser, the CLI or the pipeline). Do not write that the source becomes the artifact. Name the job (draw on that map, or start from a blank board), not the chrome (cursors, comments, a live board). Do not name an adjacent format in the lead when it reads as a competitor. Import and export of that format stay in the guide.
 
 ## Voice Pillars
 
@@ -94,7 +95,7 @@ Read `references/examples.md` when the brief is vague or the register is unclear
 
 ## Product rules
 
-Sentence case for headings, buttons, menus and modal titles unless the design system says otherwise. On branded marketing, the product name is the hero; headlines must not overpower it. Errors answer what happened, why if useful, what next. Glossary over parallel slogans. Do not leak internals. Numerals for counts. Waykit-owned prose: commas, colons, periods or spaced hyphens, not em dashes; no serial (Oxford) comma unless the list is ambiguous ([CODING_PHILOSOPHY.md](../../CODING_PHILOSOPHY.md) §8). No passive voice, no error-code-only messages, no dead-end "Are you sure?" confirms. Do not bulk-delete every `, and`: that search matches clause joins, changelogs and code.
+Follow a product's own docs voice for spelling and punctuation. Do not strip Oxford commas from a house style that uses them. Sentence case for headings, buttons, menus and modal titles unless the design system says otherwise. On branded marketing, the product name is the hero; headlines must not overpower it. Errors answer what happened, why if useful, what next. Glossary over parallel slogans. Do not leak internals. Numerals for counts. Waykit-owned prose: commas, colons, periods or spaced hyphens, not em dashes; no serial (Oxford) comma unless the list is ambiguous ([CODING_PHILOSOPHY.md](../../CODING_PHILOSOPHY.md) §8). No passive voice, no error-code-only messages, no dead-end "Are you sure?" confirms. Do not bulk-delete every `, and`: that search matches clause joins, changelogs and code.
 
 ## Module router
 

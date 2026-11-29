@@ -29,6 +29,7 @@ Waykit-owned prose also follows [CODING_PHILOSOPHY.md](../../../CODING_PHILOSOPH
 - **Fake systems chrome:** "KIT MESH · ONLINE", "SYSTEM READY", ALL-CAPS status theater
 - **Gradient-speak:** a headline that still works if you swap the product name
 - **Framework verb triad:** "EDGE holds the value tree, Domain-Driven Design names the fences and Team Topologies shapes the flow." Each clause can be true and the sentence is still a template. Put the facts in a list
+- **Input becomes the artifact:** "The repo becomes a BlueprintSpec file" when the tool generates the file from the repo. Use the verb the product actually does
 
 ## Tier 2 (usually cut; keep if the product uses the word literally)
 
@@ -43,6 +44,9 @@ Waykit-owned prose also follows [CODING_PHILOSOPHY.md](../../../CODING_PHILOSOPH
 - Emoji as headings
 - **Parenthetical gloss:** "Domain-Driven Design (the domains)". Use the plain word, or explain it once in the list under the lead
 - **Replacement slogan:** after cutting a slogan, do not fill the hole with a new claim the line was not asked to carry ("No account. The file stays on this machine.")
+- **Equal billing:** a tool the reader did not name opens the brand line or gets its own paragraph. Leave it on the card. When they listed the jobs, each job is a sentence. Folding those jobs into one sentence is the tell
+- **Chrome instead of the job:** "named cursors, comments and edits show up as you make them" when they asked to draw on a generated map or start from a blank board
+- **Adjacent format as identity:** naming Mermaid, or another picture format, in the lead when the product reads application code and IaC. The format is a bridge. The opening then sounds like a diagram tool. Keep import and export in the guide
 
 ## Waykit-specific tells
 
