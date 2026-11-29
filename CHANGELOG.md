@@ -7,6 +7,8 @@
 - Copy improvements
 - *(skills)* Keep copy edits out of the functional test loop
 - *(skills)* Always suggest a conventional commit subject
+- *(site)* Show align, loop tickets, and AdviceLens gate on Used-in (MZW-209)
+- *(skills)* Install the core profile by default (MZW-207)
 
 ### 🐛 Bug Fixes
 
@@ -14,6 +16,7 @@
 - *(tdd-guard)* Install the hook with a [[ executable test
 - *(infra)* Give Pulumi install wrappers for pnpm and npm (#165)
 - *(infra)* Keep pulumi tool wrappers owner-only
+- *(site)* Name the Used-in status section without calling the product Kit (MZW-209)
 
 ### 🧪 Testing
 
