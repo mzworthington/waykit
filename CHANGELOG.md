@@ -8,6 +8,12 @@
 - *(skills)* Keep copy edits out of the functional test loop
 - *(skills)* Always suggest a conventional commit subject
 
+### 🐛 Bug Fixes
+
+- Close Sonar PATH, regex, and assertion findings
+- *(tdd-guard)* Install the hook with a [[ executable test
+- *(infra)* Give Pulumi install wrappers for pnpm and npm (#165)
+
 ## 2026-11-28
 
 ### 🚀 Features
