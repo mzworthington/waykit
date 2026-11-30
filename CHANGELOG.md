@@ -5,10 +5,12 @@
 ### 🚀 Features
 
 - *(skills)* Add practitioner essay track and product voice packs
+- *(kit)* Add job suggest/bootstrap and deepen thin stack skills with anti-patterns
 
 ### 🐛 Bug Fixes
 
 - *(css)* Update landing page section selector for border styling
+- *(web)* Sync landing docs tests with bootstrap and job commands (#169)
 
 ### 📚 Documentation
 
