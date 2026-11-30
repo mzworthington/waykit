@@ -6,6 +6,7 @@
 
 - *(skills)* Add practitioner essay track and product voice packs
 - *(kit)* Add job suggest/bootstrap and deepen thin stack skills with anti-patterns
+- *(profile-prose-lint)* Enhance Markdown linting with markdownlint-cli2 integration
 
 ### 🐛 Bug Fixes
 
