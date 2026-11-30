@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-11-30
+
+### 🐛 Bug Fixes
+
+- *(css)* Update landing page section selector for border styling
+
+### 📚 Documentation
+
+- Record the boundaries check, pnpm pin, and MCP stamp
+
 ## 2026-11-29
 
 ### 🚀 Features
