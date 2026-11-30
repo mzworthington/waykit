@@ -2,6 +2,10 @@
 
 ## 2026-11-30
 
+### 🚀 Features
+
+- *(skills)* Add practitioner essay track and product voice packs
+
 ### 🐛 Bug Fixes
 
 - *(css)* Update landing page section selector for border styling
