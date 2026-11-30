@@ -153,4 +153,4 @@ Host paths: [docs/hosts.md](../docs/hosts.md).
 
 ## 5. Project handshake
 
-For app repos, keep kit standards via `AGENTS.md` and optionally commit composed project MCP files (no secrets) using `wk mcp <profile> --project`. After a named session profile (`cloudflare-ops`, `posthog`, …), `wk mcp restore --project` recomposes the previous name (kit `default` if none). The stamp `.wk-mcp-profile.stamp` is gitignored and holds profile names only. Starting fragment: [templates/project-mcp.json](../templates/project-mcp.json).
+For app repos, keep kit standards via `AGENTS.md` and optionally commit composed project MCP files (no secrets) using `wk mcp <profile> --project`. After a named session profile (`cloudflare-ops`, `posthog`, …), `wk mcp restore --project` recomposes the previous name (kit `default` if none). The stamp `.wk-mcp-profile.stamp` is gitignored. It stores the current profile, the previous profile, and the server keys that compose wrote. The next compose drops a kit server that is not in that list and keeps a server Waykit does not ship. Secrets stay out of the stamp. Starting fragment: [templates/project-mcp.json](../templates/project-mcp.json).

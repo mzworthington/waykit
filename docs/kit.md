@@ -58,12 +58,13 @@ Match the profile to the skill’s `mcp:` frontmatter. Do not merge collab + dev
 
 `wk check` is the local merge bar:
 
-1. `wk audit`: prompt injection, secrets, entropy, lockfile pins
-2. `wk validate` / `wk verify`: eval schemas, skills layout, and role line budget
-3. `wk ontology check`: live-derived graph refs (`depends-on`, `mcp`, subagent stubs)
-4. Host pointer files present (`wk export-rules --check`)
-5. Skill-trigger evals (registration, required patterns in the skill text, prompt hygiene; not a model run) and EDD `wk eval ci` (scripted, 95% routing)
-6. Context budget
+1. `wk boundaries check`: fail when a relative TypeScript import crosses a forbidden edge in `boundaries.yaml`. A repo with no manifest skips this step.
+2. `wk audit`: prompt injection, secrets, entropy, lockfile pins
+3. `wk validate` / `wk verify`: eval schemas, skills layout, and role line budget
+4. `wk ontology check`: live-derived graph refs (`depends-on`, `mcp`, subagent stubs)
+5. Host pointer files present (`wk export-rules --check`)
+6. Skill-trigger evals (registration, required patterns in the skill text, prompt hygiene; not a model run) and EDD `wk eval ci` (scripted, 95% routing)
+7. Context budget
 
 ```bash
 wk check
@@ -108,7 +109,8 @@ Every **report** command starts with `ok`, `warn`, or `fail` in a fixed column (
 | `wk align` | Consumer handshake, host pointers, kit MCP, commit-msg (`--write` seeds missing AGENTS.md and pointers; `--owned --scan` for a worktree farm; `--json` for findings) |
 | `wk doctor` | Community files on owned GitHub sources (`--owned`, `--write`; `--json` for findings) |
 | `wk loops` | Quality-loop Cursor Automations (`status` catalog + MCP checklist; `setup --write` project pack) |
-| `wk check` | Audit, ontology, evals, EDD CI, context budget (`--json` for findings) |
+| `wk check` | Boundaries, audit, ontology, evals, EDD CI, context budget (`--json` for findings) |
+| `wk boundaries check` | Fail when a TypeScript import crosses a forbidden layer in `boundaries.yaml` |
 | `wk version` | Waykit package/git describe and whether `~/.agents` is this clone (`--check` warns if origin is weeks ahead) |
 | `wk measure-context` | Always-on bootstrap size vs 8KB |
 | `wk completion zsh` | Print a live tab-completion stub (`wk completion install` writes it once) |

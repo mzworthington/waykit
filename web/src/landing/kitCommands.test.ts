@@ -48,6 +48,7 @@ describe('docs/kit.md', () => {
       'wk doctor',
       'wk loops',
       'wk check',
+      'wk boundaries check',
       'wk version',
       'wk measure-context',
       'wk completion zsh',

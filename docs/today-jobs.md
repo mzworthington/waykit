@@ -10,7 +10,7 @@ Each heading is `id | title`. The [jobs page](/docs/jobs) picker and this file s
 
 Get Waykit on PATH, bootstrap the repo, then run the **smallest** loop that matches the job.
 
-1. **Install** with `curl | sh` (git and Node 22+).
+1. **Install** with `curl | sh` (git, Node 22+, and the pnpm version in `packageManager`).
 2. **Init** `wk init . --mcp default --hook`.
 3. **Pick the path**: typo/debug vs product feature ([Jobs for today](/docs/jobs)). Optionally prove routing with the demo eval suite.
 

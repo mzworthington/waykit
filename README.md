@@ -29,7 +29,7 @@ curl -fsSL https://raw.githubusercontent.com/mzworthington/waykit/main/install.s
 wk init . --mcp default --hook
 ```
 
-macOS / Linux; needs git and Node 22+. Already cloned this repo? Run `./install.sh` from the checkout. If `wk` is not found, add `~/.local/bin` to `PATH`.
+macOS / Linux; needs git, Node 22+, and the pnpm version in `package.json` `packageManager`. A different pnpm stops `./install.sh`. Already cloned this repo? Run `./install.sh` from the checkout. If `wk` is not found, add `~/.local/bin` to `PATH`.
 
 Then [start here in 10 minutes](https://waykit.dev/docs/start).
 
@@ -147,7 +147,8 @@ wk eval ci --suite evals/edd/demo.yaml --threshold-routing 95 --out out/reports
 | `wk version` | Package/git describe and whether `~/.agents` is this clone (`--check` warns if stale) |
 | `wk completion install` | Write a live tab-completion stub (zsh + bash); verbs follow the current `wk` |
 | `wk mcp <profile>` | Compose a named profile into Cursor, Claude, Copilot, and Antigravity (`--install` / `--project`) |
-| `wk check` | Local quality gate (audit, evals, EDD CI, context budget; `--json` for findings) |
+| `wk check` | Local quality gate (boundaries, audit, evals, EDD CI, context budget; `--json` for findings) |
+| `wk boundaries check` | Fail when a TypeScript import crosses a forbidden layer in `boundaries.yaml` |
 | `wk eval run\|watch\|report\|ci` | Eval harness for agent tool routing and schemas |
 | `wk eval` | Skill-trigger harness (which specialist activates) |
 | `wk audit` | Security and supply-chain audit |
@@ -195,7 +196,7 @@ App repos only need `wk` on PATH. This table is for people changing Waykit itsel
 pnpm install
 pnpm typecheck && pnpm test && pnpm wk check
 pnpm test:ci       # same + Markdown report at out/reports/unit-test-report.md (CI Summary)
-pnpm check         # tests, then wk check (audit, evals, EDD CI, context budget)
+pnpm check         # tests, then wk check (boundaries, audit, evals, EDD CI, context budget)
 ```
 
 Contributing: [CONTRIBUTING.md](./CONTRIBUTING.md). Security: [SECURITY.md](./SECURITY.md).

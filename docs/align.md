@@ -43,6 +43,8 @@ wk mcp restore --project
 
 If nothing was composed earlier, restore writes kit `default`, not an empty file. Do not merge profiles by hand.
 
+Compose writes the gitignored stamp `.wk-mcp-profile.stamp` with the current profile, the previous profile, and the server keys it wrote. The next compose drops a kit server that is not on that list and keeps a server Waykit does not ship.
+
 ## Consumer CI
 
 Product pull requests can run the same report-only check through a reusable workflow. It installs Waykit (MCP compose off) and runs `wk align .`. It does not run `wk doctor` or live EDD.

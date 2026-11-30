@@ -16,6 +16,8 @@ curl -fsSL https://raw.githubusercontent.com/mzworthington/waykit/main/install.s
 wk init . --mcp default --hook
 ```
 
+The installer also needs the pnpm version named by `packageManager` in the kit `package.json`. A different `pnpm --version` stops the install. When corepack is present, the installer activates that version.
+
 That install is the core profile. Cloudflare, PostHog, infrastructure-as-code, and evals stay off until you add a pack the same way you add an MCP profile. The full set is explicit:
 
 ```bash
