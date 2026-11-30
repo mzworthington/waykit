@@ -47,6 +47,14 @@ describe('HomeLanding', () => {
     ).toBeTruthy();
   });
 
+  it('draws a rule between landing sections and not under the header', () => {
+    const css = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '../index.css'), 'utf8');
+    expect(css).toMatch(
+      /\.landing-page > section \+ section\s*\{[^}]*border-top:\s*1px solid var\(--border\)/
+    );
+    expect(css).not.toMatch(/\.landing-page > \* \+ \*/);
+  });
+
   it('does not full-bleed proof, demo, or the graph on the homepage', () => {
     const css = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '../index.css'), 'utf8');
     expect(css).not.toMatch(/\.landing-page \.ontology-explorer,\s*\.landing-page \.proof/);
