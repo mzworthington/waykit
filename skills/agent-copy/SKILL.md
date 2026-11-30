@@ -135,6 +135,7 @@ Read only what the task needs:
 | [references/ai-tells.md](./references/ai-tells.md) | Audit pass, or cleaning AI-generated copy |
 | [references/voice-mzworthington.md](./references/voice-mzworthington.md) | Blog / launch posts on mzworthington.co.uk |
 | [references/voice-waykit.md](./references/voice-waykit.md) | waykit.dev landing, README, operator docs |
+| [../profile-prose-lint/references/markdown-structure.md](../profile-prose-lint/references/markdown-structure.md) | Writing or rewriting Markdown posts, essays or docs (MD022 and friends) |
 | Project `.cursor/skills/<product>-docs/` | Named product lead, docs or launch essay (`git add -f` if `.cursor/` is globally ignored) |
 | [templates/product-voice-pack.md](../../templates/product-voice-pack.md) | Creating or refreshing a product voice pack |
 

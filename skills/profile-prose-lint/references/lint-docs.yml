@@ -6,6 +6,9 @@ on:
       - '**.md'
       - '.vale.ini'
       - '.github/styles/**'
+      - '.markdownlint-cli2.jsonc'
+      - '.markdownlint.json'
+      - '.markdownlint.jsonc'
 
 permissions:
   contents: read
@@ -26,3 +29,18 @@ jobs:
           config: .vale.ini
           reporter: github-pr-review
           fail_on_error: true
+
+  markdownlint:
+    name: Runner / markdownlint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Run markdownlint-cli2
+        uses: DavidAnson/markdownlint-cli2-action@v19
+        with:
+          globs: |
+            **/*.md
+            #node_modules
+            #.git

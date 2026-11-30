@@ -838,6 +838,34 @@
           ".git/hooks/pre-commit"
         ]
       }
+    },
+    {
+      "id": "EVAL-PROF-PROSE-002",
+      "name": "markdownlint structure with Vale",
+      "description": "Verifies markdownlint-cli2 and the structure checklist ship beside Vale in the docs lint profile.",
+      "target_skill": "profile-prose-lint",
+      "prompt": "Headings need blank lines around them. Add markdownlint to the docs lint profile with pre-commit and CI.",
+      "context": {
+        "detected_stack": [
+          "markdownlint"
+        ]
+      },
+      "assertions": {
+        "required_triggers": [
+          "markdownlint",
+          "MD022",
+          "blank lines around headings",
+          "docs lint"
+        ],
+        "required_patterns": [
+          "markdownlint-cli2",
+          "markdown-structure",
+          ".markdownlint-cli2.jsonc"
+        ],
+        "forbidden_patterns": [
+          ".git/hooks/pre-commit"
+        ]
+      }
     }
   ]
 }

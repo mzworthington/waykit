@@ -1,0 +1,11 @@
+{
+  // Copy to repo root as `.markdownlint-cli2.jsonc`. Adapt globs after the corpus is clean.
+  "config": {
+    // Structural defaults (MD022/MD031/MD032/MD012/MD009/MD040/MD047) stay on.
+    "MD013": false, // line length - essays and tables blow past 80
+    "MD024": false, // duplicate headings OK in long how-tos / changelogs
+    "MD033": false // inline HTML (badges, Jekyll includes)
+  },
+  "frontMatter": "(^---\\s*$[\\s\\S]*?^---\\s*$)(\\r\\n|\\r|\\n|$)",
+  "gitignore": true
+}

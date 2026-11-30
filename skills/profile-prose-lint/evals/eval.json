@@ -1,7 +1,7 @@
 {
   "suite": "profile-prose-lint-evals",
-  "description": "Vale prose-lint profile installs a versioned gate, not a local-only hook",
-  "version": "1.0.0",
+  "description": "Docs-lint profile installs Vale + markdownlint with a versioned gate, not a local-only hook",
+  "version": "1.1.0",
   "test_cases": [
     {
       "id": "EVAL-PROFILE-PROSE-LINT-001",
@@ -11,6 +11,21 @@
       "assertions": {
         "required_triggers": ["vale", "prose lint", "documentation quality gate"],
         "required_patterns": ["profile-prose-lint", "vale sync", ".husky/pre-commit"],
+        "forbidden_patterns": [".git/hooks/pre-commit"]
+      }
+    },
+    {
+      "id": "EVAL-PROFILE-PROSE-LINT-002",
+      "name": "markdownlint structure gate ships with the profile",
+      "target_skill": "profile-prose-lint",
+      "prompt": "Add markdownlint so headings have blank lines around them and wire it into pre-commit and CI.",
+      "assertions": {
+        "required_triggers": ["markdownlint", "MD022", "blank lines around headings"],
+        "required_patterns": [
+          "markdownlint-cli2",
+          "markdown-structure",
+          ".markdownlint-cli2.jsonc"
+        ],
         "forbidden_patterns": [".git/hooks/pre-commit"]
       }
     }
