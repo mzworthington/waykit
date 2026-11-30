@@ -87,7 +87,7 @@ describe('docs/today-jobs.md', () => {
     expect(loops.title).toBe('Turn on quality-loop Automations');
     expect(loops.cmd).toBe('wk loops setup --write');
     expect(firstHour.cmd).toBe(
-      'curl -fsSL https://raw.githubusercontent.com/mzworthington/waykit/main/install.sh | sh'
+      'curl -fsSL https://raw.githubusercontent.com/mzworthington/waykit/main/install.sh | sh\nwk bootstrap .'
     );
   });
 });

@@ -113,7 +113,7 @@ Every **report** command starts with `ok`, `warn`, or `fail` in a fixed column (
 | `wk boundaries check` | Fail when a TypeScript import crosses a forbidden layer in `boundaries.yaml` |
 | `wk version` | Waykit package/git describe and whether `~/.agents` is this clone (`--check` warns if origin is weeks ahead) |
 | `wk bootstrap` | Day-1 one-shot: init + core skills + TDD Guard + host agent stubs |
-| `wk job suggest` / `wk jobs list` | Route a symptom to a Jobs-for-today id and skill (`docs/today-jobs.md`) |
+| `wk job suggest / wk jobs list` | Route a symptom to a Jobs-for-today id and skill (`docs/today-jobs.md`) |
 | `wk status` | Align + agents launch mode + context budget in one report |
 | `wk measure-context` | Always-on bootstrap size vs 8KB |
 | `wk completion zsh` | Print a live tab-completion stub (`wk completion install` writes it once) |
