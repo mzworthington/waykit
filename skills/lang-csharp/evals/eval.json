@@ -14,7 +14,14 @@
           "csharp"
         ],
         "required_patterns": [
-          "lang-csharp"
+          "Anti-patterns",
+          "Constructor injection only",
+          "Service locator",
+          "#nullable enable"
+        ],
+        "forbidden_patterns": [
+          "prefer service locator in handlers",
+          "disable nullable reference types"
         ]
       }
     }

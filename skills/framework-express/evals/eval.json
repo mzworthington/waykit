@@ -15,7 +15,9 @@
           "express middleware"
         ],
         "required_patterns": [
-          "framework-express"
+          "framework-express",
+          "Anti-patterns",
+          "express-rate-limit"
         ]
       }
     }

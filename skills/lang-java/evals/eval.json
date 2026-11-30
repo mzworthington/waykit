@@ -13,7 +13,14 @@
           "java"
         ],
         "required_patterns": [
-          "lang-java"
+          "Anti-patterns",
+          "Constructor injection only",
+          "@Autowired` on fields",
+          "Feature packages"
+        ],
+        "forbidden_patterns": [
+          "prefer field injection with @Autowired",
+          "put JPA annotations on domain entities"
         ]
       }
     }

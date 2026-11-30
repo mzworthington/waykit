@@ -15,7 +15,9 @@
           "hooks"
         ],
         "required_patterns": [
-          "framework-react"
+          "framework-react",
+          "Anti-patterns",
+          "semantic HTML landmarks"
         ]
       }
     }

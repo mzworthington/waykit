@@ -7,7 +7,10 @@ import {
   alignOwnedResultToJson,
   alignResultToJson,
   doctorResultToJson,
+  jobSuggestToJson,
+  jobsListToJson,
   printJsonReport,
+  statusToJson,
   type JsonCommandReport
 } from './json_report.js';
 
@@ -128,5 +131,59 @@ describe('doctorResultToJson', () => {
       status: 'fail',
       path: 'acme/old/CONTRIBUTING.md'
     });
+  });
+});
+
+describe('jobSuggestToJson', () => {
+  it('maps a job suggestion into command findings plus payload', () => {
+    const report = jobSuggestToJson({
+      jobId: 'daily',
+      skill: 'agent-debug',
+      cmd: 'wk debug-board x "y"',
+      reason: 'CI failure',
+      prompt: 'CI build failed'
+    });
+    assert.equal(report.ok, true);
+    assert.equal(report.command, 'job');
+    assert.equal(report.findings[0]?.id, 'daily');
+    assert.equal(report.findings[0]?.status, 'ok');
+    assert.equal(report.findings[0]?.path, 'docs/today-jobs.md');
+    assert.equal(report.payload?.skill, 'agent-debug');
+    assert.equal(report.payload?.prompt, 'CI build failed');
+  });
+});
+
+describe('jobsListToJson', () => {
+  it('lists job ids as findings', () => {
+    const report = jobsListToJson([
+      {
+        id: 'daily',
+        title: 'Typo, bug, or failed job',
+        blurb: '',
+        why: '',
+        steps: [],
+        cmd: '',
+        actions: [],
+        skill: 'agent-debug'
+      }
+    ]);
+    assert.equal(report.command, 'jobs');
+    assert.equal(report.findings[0]?.id, 'daily');
+    assert.equal(report.findings[0]?.detail, 'agent-debug');
+  });
+});
+
+describe('statusToJson', () => {
+  it('requires command and findings on the status report', () => {
+    const report = statusToJson({
+      ok: true,
+      alignOk: true,
+      contextOk: true,
+      alwaysOnChars: 7000,
+      next: 'wk job suggest'
+    });
+    assert.equal(report.command, 'status');
+    assert.ok(report.findings.length >= 1);
+    assert.equal(report.payload?.next, 'wk job suggest');
   });
 });

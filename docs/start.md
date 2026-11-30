@@ -3,8 +3,8 @@
 Four steps to Waykit on a repo. macOS and Linux; needs git and Node 22+. No API key.
 
 1. **Install Waykit (~2 min)** - Links `~/.agents`, puts `wk` on your PATH via `~/.local/bin`, and installs the core profile (debug, spec, TDD, cross-functional quality, review, and pre-commit).
-2. **Bootstrap this checkout (~2 min)** - `wk` with no arguments opens a guided menu on a TTY, or run `wk init . --mcp default --hook` to write the thin handshake, IDE pointers and a default MCP profile. Already in this repo? `./install.sh` is enough.
-3. **Pick the path (~1 min)** - Typo, bug or failed CI: launch `agent-debug` (host subagent when logs are noisy) plus light XFN if you touched UI, auth or an SLO. New product capability: the [feature lifecycle](/docs/lifecycle) (orchestrator parent launches allowlisted specialists). Day-to-day CLI: `wk align .`, `wk doctor`, `wk check` ([operator guide](/docs/kit)). Cards: [Jobs for today](/docs/jobs).
+2. **Bootstrap this checkout (~2 min)** - Prefer `wk bootstrap .` (init + core skills + TDD Guard + agent stubs). Or `wk init . --mcp default --hook` alone. Already in this repo? `./install.sh` is enough.
+3. **Classify the job (~1 min)** - `wk job suggest "<symptom>"` (or [Jobs for today](/docs/jobs)). Typo, bug or failed CI → `agent-debug`. New product capability → [feature lifecycle](/docs/lifecycle). Day-to-day CLI: `wk status`, `wk align .`, `wk doctor`, `wk check` ([operator guide](/docs/kit)).
 4. **Optional: prove a tool call (~3 min, EDD alpha)** - `wk eval run --suite evals/edd/demo.yaml --model scripted`, then `wk eval ci --suite evals/edd/demo.yaml --threshold-routing 95 --out out/reports`.
 
 ## Install Waykit

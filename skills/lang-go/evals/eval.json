@@ -14,7 +14,14 @@
           "golang"
         ],
         "required_patterns": [
-          "lang-go"
+          "Anti-patterns",
+          "Interfaces at the edge",
+          "Panic for recoverable business failure",
+          "Composition root in `cmd/`"
+        ],
+        "forbidden_patterns": [
+          "prefer panic for control flow",
+          "ignore context.Context on I/O"
         ]
       }
     }

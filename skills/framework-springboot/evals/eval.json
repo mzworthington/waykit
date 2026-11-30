@@ -14,7 +14,9 @@
           "spring"
         ],
         "required_patterns": [
-          "framework-springboot"
+          "framework-springboot",
+          "Anti-patterns",
+          "RFC 7807 Problem Details"
         ]
       }
     }

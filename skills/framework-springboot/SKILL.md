@@ -59,3 +59,18 @@ Owned by [agent-xfn](../agent-xfn/SKILL.md); prefer repo tools if present:
 - **Accessibility** - axe on UI surfaces when present; otherwise skip with rationale.
 - **Security regression** - `@WithMockUser` / authz denial tests; method-security abuse cases.
 - **Load** - Gatling (or k6) against critical endpoints when SLOs exist.
+
+## Anti-patterns
+
+| Refuse | Do instead |
+|--------|------------|
+| Implementation before a failing test | Red → green → next case |
+| Business logic in `@RestController` methods | Validate DTO → single handler → map response |
+| Field `@Autowired` | Constructor injection only |
+| Returning / leaking `@Entity` from controllers | Map to domain / response DTOs in the JPA adapter |
+| God-class `*Service` facades spanning many features | One handler per feature (`SubmitOrderHandler`) |
+| Open Session in View / lazy loads crossing the HTTP edge | Explicit fetch plans; map in the adapter before return |
+| Cascades that mutate half the graph on save | Explicit aggregate boundaries; controlled persist |
+| Raw stack traces or internal exceptions to clients | `@RestControllerAdvice` → RFC 7807 Problem Details |
+| `@SpringBootTest` for pure domain logic | JUnit/Mockito; reserve Spring test slices for adapters |
+| Mixing Jakarta Validation on domain aggregates | `@Valid` on request DTOs at the controller edge |

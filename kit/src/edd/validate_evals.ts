@@ -216,8 +216,9 @@ export function validateEvals(repoDir: string): ValidateEvalsResult {
           const found = skillTriggers.some((st: string) => st.includes(normalizedReq) || normalizedReq.includes(st));
           if (!found) {
             console.error(
-              `  ⚠️ Test ${test.id}: required trigger "${reqTrigger}" not found in ${targetSkill} frontmatter triggers: [${skillTriggers.join(', ')}]`
+              `  ❌ Test ${test.id}: required trigger "${reqTrigger}" not found in ${targetSkill} frontmatter triggers: [${skillTriggers.join(', ')}]`
             );
+            errors++;
           }
         }
       }

@@ -14,7 +14,14 @@
           "terraform"
         ],
         "required_patterns": [
-          "lang-hcl"
+          "Anti-patterns",
+          "validation` blocks",
+          "sensitive = true",
+          "for_each"
+        ],
+        "forbidden_patterns": [
+          "hardcode API keys in tfvars",
+          "delete .terraform.lock.hcl casually"
         ]
       }
     }

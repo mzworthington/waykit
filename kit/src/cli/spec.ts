@@ -164,6 +164,21 @@ export const KIT_COMMAND_TREE: Readonly<Record<string, KitCommandNode>> = {
       disable: {}
     }
   },
+  job: {
+    subs: {
+      suggest: { flags: [{ name: '--json' }] }
+    }
+  },
+  jobs: {
+    subs: {
+      list: { flags: [{ name: '--json' }] },
+      suggest: { flags: [{ name: '--json' }] }
+    }
+  },
+  bootstrap: {
+    flags: [{ name: '--mcp', value: 'mcp-profiles' }, HOST_FLAG]
+  },
+  status: { flags: [{ name: '--json' }] },
   completion: {
     subs: {
       zsh: {},

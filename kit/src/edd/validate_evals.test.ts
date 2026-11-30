@@ -158,8 +158,8 @@ describe('validateEvals', () => {
       'utf8'
     );
     const result = validateEvals(root);
-    assert.equal(result.ok, true);
-    assert.equal(result.errors, 0);
+    assert.equal(result.ok, false);
+    assert.ok(result.errors >= 1);
   });
 
   it('fails when an agent skill is missing from routing-matrix or lifecycle-roles', () => {

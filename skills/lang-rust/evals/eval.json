@@ -15,7 +15,14 @@
           "borrow checker"
         ],
         "required_patterns": [
-          "lang-rust"
+          "Anti-patterns",
+          "Newtype pattern",
+          ".unwrap()",
+          "cargo clippy -- -D warnings"
+        ],
+        "forbidden_patterns": [
+          "unwrap freely in application code",
+          "scatter unsafe through business logic"
         ]
       }
     }

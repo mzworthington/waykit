@@ -118,6 +118,8 @@ Prefer the **exact commands** named in the hook over guessing.
 
 Report to the user: which hook/commands ran, what was fixed, and one conventional commit subject when the worktree has changes. The subject is at most 100 characters. Do not commit.
 
+If this session composed a non-default MCP profile (`wk mcp cloudflare-ops`, `posthog`, …), run `wk mcp restore --project` (or `--install`) before COMPLETE so the next chat does not inherit vendor tools.
+
 ## 5. Handover note
 
 When completing a lifecycle phase, include in the handover:

@@ -3,6 +3,7 @@ import path from 'path';
 import { resolveRepoDir } from '../shared/paths.js';
 import { splitYamlFrontmatter, yamlDashedList, yamlScalar } from '../shared/yaml_frontmatter.js';
 import { printCliOutcome } from '../cli/outcome.js';
+import { routeSkillByTriggers } from '../jobs/suggest_job.js';
 
 const defaultRepoDir: string = resolveRepoDir(import.meta.url);
 
@@ -16,6 +17,7 @@ interface TestCase {
     required_patterns?: string[];
     forbidden_patterns?: string[];
     required_output_sections?: string[];
+    expect_route?: boolean;
   };
 }
 
@@ -117,6 +119,19 @@ export function runEvals(rootDir: string = defaultRepoDir): boolean {
           } else if (skillMeta.triggers.length === 0) {
             casePassed = false;
             failureReasons.push(`Target skill "${testCase.target_skill}" has no registered triggers in SKILL.md frontmatter`);
+          }
+        }
+
+        if (testCase.assertions.expect_route === true && testCase.target_skill) {
+          const triggerMap = new Map(
+            [...skillsMap.entries()].map(([id, meta]) => [id, { triggers: meta.triggers }])
+          );
+          const routed = routeSkillByTriggers(testCase.prompt, triggerMap);
+          if (routed !== testCase.target_skill) {
+            casePassed = false;
+            failureReasons.push(
+              `Scripted trigger route picked "${routed ?? 'none'}" but target_skill is "${testCase.target_skill}"`
+            );
           }
         }
 

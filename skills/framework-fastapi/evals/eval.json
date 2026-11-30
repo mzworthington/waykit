@@ -14,7 +14,9 @@
           "pydantic"
         ],
         "required_patterns": [
-          "framework-fastapi"
+          "framework-fastapi",
+          "Anti-patterns",
+          "Protocol fakes for handlers"
         ]
       }
     }

@@ -25,7 +25,9 @@
         ],
         "required_patterns": [
           "handler",
-          "adapter"
+          "adapter",
+          "Anti-patterns",
+          "IEntityTypeConfiguration"
         ],
         "forbidden_patterns": [
           "ASCII art"

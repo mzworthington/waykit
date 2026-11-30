@@ -45,3 +45,31 @@ This profile defines architectural and implementation standards for client-side 
 
 5. **Typing**:
    - Follow [lang-typescript](../lang-typescript/SKILL.md): no `any` on props, mocks, store setters, or `nodeTypes`. Type React Flow / wouter test doubles with `ReactNode` and the component's real props.
+
+6. **Data fetching & effects**:
+   - Prefer framework data libraries already in the repo (TanStack Query, SWR, router loaders). Do not invent a parallel global fetch cache in Context.
+   - Derive values during render; reserve `useEffect` for synchronizing with external systems (DOM, subscriptions, non-React widgets).
+
+## Testing (XFN defaults)
+
+Owned by [agent-xfn](../agent-xfn/SKILL.md); prefer repo tools if present:
+
+- **Unit / component** - Vitest + Testing Library; query by role/label, not CSS class soup
+- **Browser E2E** - Playwright against critical flows
+- **Accessibility** - `@axe-core/playwright` on touched pages; keep `eslint-plugin-jsx-a11y` in lint
+- **Security regression** - Authz/abuse cases when the SPA owns privileged client calls
+- **Load** - Lighthouse / k6 only when SLOs exist for the SPA surface
+
+## Anti-patterns
+
+| Refuse | Do instead |
+|--------|------------|
+| Domain rules and API mapping inside presentational JSX | Presentational UI + `use<Feature>` hooks / adapters |
+| Mutating state objects / arrays in place | Immutable updates; functional `setState` |
+| Bloated global Context for every feature | Co-locate state; Context only for true app chrome |
+| `useEffect` to compute derived values | Compute during render; effects for external sync only |
+| `div`/`span` click handlers without keyboard support | Semantic `button`/`a`; pair `onKeyDown` when custom widgets need it |
+| Skipping landmarks / heading hierarchy | Semantic HTML landmarks; one `h1`; no skipped levels |
+| `any` on props, mocks, or store setters | Real prop types / `Partial<T>` / typed fakes ([lang-typescript](../lang-typescript/SKILL.md)) |
+| 200+ line JSX trees in one component | Extract sub-components; keep a single responsibility |
+| Fetch-and-cache reinvented in Context | Repo-standard query library or server-driven data |

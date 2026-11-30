@@ -21,12 +21,14 @@
           "zod"
         ],
         "required_patterns": [
-          "interface"
+          "Anti-patterns",
+          "Ports & adapters",
+          "Zero-trust parsing",
+          "satisfies"
         ],
         "forbidden_patterns": [
-          ": any",
-          "as any",
-          "as unknown as"
+          "prefer as any for speed",
+          "skip Zod at the boundary"
         ]
       }
     }

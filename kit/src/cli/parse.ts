@@ -109,7 +109,16 @@ export type KitCommand =
       targetDir: string;
       write: boolean;
       json: boolean;
-    };
+    }
+  | { kind: 'job-suggest'; prompt: string; json: boolean }
+  | { kind: 'jobs-list'; json: boolean }
+  | {
+      kind: 'bootstrap';
+      targetDir: string;
+      mcpProfile: string;
+      hosts: McpHostId[];
+    }
+  | { kind: 'status'; targetDir: string; json: boolean };
 
 const COMPLETION_USAGE = cliUsage('completion <zsh|bash|install>');
 
@@ -140,6 +149,11 @@ const SUBAGENTS_USAGE = cliUsage('subagents status [--json]');
 const SITE_ASSEMBLE_USAGE = cliUsage('site assemble [--out <dir>]');
 const COMMIT_MSG_USAGE = cliUsage('commit-msg [--message <subject>] [file]');
 const TDD_GUARD_USAGE = cliUsage('tdd-guard [hook|install|enable|disable] [dir]');
+const JOB_USAGE = cliUsage('job suggest "<symptom>" [--json]  |  jobs list [--json]');
+const BOOTSTRAP_USAGE = cliUsage(
+  'bootstrap [dir] [--mcp <profile>] [--host cursor|claude|copilot|antigravity|all]'
+);
+const STATUS_USAGE = cliUsage('status [dir] [--json]');
 
 function helpTopicFromArgv(argv: string[]): KitHelpTopic | undefined {
   const flagged = argv.includes('--help') || argv.includes('-h');
@@ -475,6 +489,50 @@ export function parseKitArgv(argv: string[], opts: ParseKitArgvOptions): KitComm
         kind: 'tdd-guard',
         action: actionArg,
         targetDir: path.resolve(opts.cwd, dirArg)
+      };
+    }
+
+    case 'job':
+    case 'jobs': {
+      const sub = rest[0];
+      if (command === 'job' && sub === 'suggest') {
+        const promptParts = rest.slice(1).filter((a) => a !== '--json' && !a.startsWith('--'));
+        const prompt = promptParts.join(' ').trim();
+        if (!prompt) return { kind: 'usage', message: JOB_USAGE };
+        return { kind: 'job-suggest', prompt, json: hasFlag(rest, '--json') };
+      }
+      if (command === 'jobs' && (sub === 'list' || sub === undefined)) {
+        return { kind: 'jobs-list', json: hasFlag(rest, '--json') };
+      }
+      if (command === 'job' && sub === 'list') {
+        return { kind: 'jobs-list', json: hasFlag(rest, '--json') };
+      }
+      return { kind: 'usage', message: JOB_USAGE };
+    }
+
+    case 'bootstrap': {
+      const positional = rest[0] && !rest[0].startsWith('--') ? rest[0] : undefined;
+      try {
+        return {
+          kind: 'bootstrap',
+          targetDir: path.resolve(opts.cwd, positional ?? '.'),
+          mcpProfile: flagValue(rest, '--mcp') ?? 'default',
+          hosts: parseMcpHosts(flagValue(rest, '--host'))
+        };
+      } catch (err: unknown) {
+        return { kind: 'usage', message: err instanceof Error ? err.message : BOOTSTRAP_USAGE };
+      }
+    }
+
+    case 'status': {
+      const positional = rest[0] && !rest[0].startsWith('--') ? rest[0] : undefined;
+      if (positional && positional.startsWith('--')) {
+        return { kind: 'usage', message: STATUS_USAGE };
+      }
+      return {
+        kind: 'status',
+        targetDir: path.resolve(opts.cwd, positional ?? '.'),
+        json: hasFlag(rest, '--json')
       };
     }
 

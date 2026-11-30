@@ -41,3 +41,31 @@ This profile defines standards for Express.js REST APIs and backend microservice
    - Use `helmet()` middleware for default security HTTP headers.
    - Use `cors()` with explicit origin whitelists.
    - Enable rate limiting (`express-rate-limit`) on public authentication and sensitive endpoints.
+
+5. **Composition & layers**:
+   - Mount routers from a composition root (`app.ts` / `createApp`). Routers import ports/handlers, not Prisma/TypeORM clients.
+   - Prefer vertical slices (`features/<capability>/routes.ts`) over a single god `routes/` dump when greenfield.
+
+## Testing (XFN defaults)
+
+Owned by [agent-xfn](../agent-xfn/SKILL.md); prefer repo tools if present:
+
+- **API / slice** - Supertest (or undici) against `createApp()` with faked ports; Vitest/Jest for handlers
+- **Browser E2E** - Playwright when a UI is served in front of the API
+- **Accessibility** - axe on UI surfaces when present; otherwise skip with rationale
+- **Security regression** - Authz denial and abuse cases on auth and sensitive routes
+- **Load** - k6 against critical endpoints when SLOs exist
+
+## Anti-patterns
+
+| Refuse | Do instead |
+|--------|------------|
+| SQL/ORM or domain rules in route handlers | Thin handler → use case; persistence behind a port |
+| Trusting `req.body` without a schema | Zod/Ajv validation middleware before the handler |
+| Unhandled async rejections crashing the process | Async wrapper or Express 5+ error propagation + central error middleware |
+| Ad-hoc `res.status(…).json({ error })` in every route | Single `(err, req, res, next)` formatter |
+| `cors({ origin: true })` / `*` in production | Explicit origin allowlist |
+| Skipping `helmet()` on public APIs | Default security headers via `helmet()` |
+| No rate limit on login/signup | `express-rate-limit` on auth and sensitive routes |
+| Importing Prisma/TypeORM inside `router.get` | Bind adapters in composition root; inject into handlers |
+| Giant monolithic `routes/index.ts` | Router per capability / vertical slice |

@@ -12,8 +12,10 @@ On macOS or Linux, run the installer, then bootstrap the app repo:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/mzworthington/waykit/main/install.sh | sh
-wk init . --mcp default --hook
+wk bootstrap .
 ```
+
+`wk bootstrap .` is init + core skills + TDD Guard + host agent stubs. Prefer `wk job suggest "<symptom>"` before opening the feature lifecycle.
 
 You need git and Node 22+. pnpm must match `packageManager` in the kit `package.json`. `./install.sh` exits when `pnpm --version` differs, and uses corepack to activate the pinned version when corepack is present. If `wk` is not found, add `~/.local/bin` to `PATH`. The default install is the core profile: debug, spec, TDD, cross-functional quality, review, and pre-commit. Add a pack with `wk skills cloudflare --install`. The full set is `wk skills full --install`. Full steps: [Getting started](/docs/start).
 

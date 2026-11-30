@@ -396,4 +396,18 @@ describe('parseKitArgv', () => {
     });
     assert.equal(parseKitArgv(['completion', 'install', 'fish'], opts).kind, 'usage');
   });
+
+  it('parses job suggest and jobs list for agent discoverability', () => {
+    assert.deepEqual(parseKitArgv(['job', 'suggest', 'CI build failed on main'], opts), {
+      kind: 'job-suggest',
+      prompt: 'CI build failed on main',
+      json: false
+    });
+    assert.deepEqual(parseKitArgv(['jobs', 'list', '--json'], opts), {
+      kind: 'jobs-list',
+      json: true
+    });
+    assert.equal(parseKitArgv(['job'], opts).kind, 'usage');
+    assert.equal(parseKitArgv(['job', 'suggest'], opts).kind, 'usage');
+  });
 });

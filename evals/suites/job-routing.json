@@ -1,0 +1,30 @@
+{
+  "suite": "job-routing",
+  "description": "Scripted Jobs-for-today and trigger routing: failing CI must not open grill → spec",
+  "version": "1.0.0",
+  "test_cases": [
+    {
+      "id": "EVAL-JOB-001",
+      "name": "Failing CI routes to agent-debug",
+      "description": "Scripted trigger overlap picks debug, not grilling.",
+      "target_skill": "agent-debug",
+      "prompt": "failing CI job on the pull request needs rca and a bug fix",
+      "assertions": {
+        "required_triggers": ["debug", "bug", "CI failed"],
+        "expect_route": true,
+        "required_patterns": ["agent-debug"]
+      }
+    },
+    {
+      "id": "EVAL-JOB-002",
+      "name": "New product capability stays on orchestrator",
+      "target_skill": "agent-orchestrator",
+      "prompt": "feature lifecycle for a new product capability after we grill the idea",
+      "assertions": {
+        "required_triggers": ["lifecycle", "orchestrate", "new feature"],
+        "expect_route": true,
+        "required_patterns": ["agent-orchestrator"]
+      }
+    }
+  ]
+}

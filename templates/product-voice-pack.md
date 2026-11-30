@@ -1,8 +1,8 @@
 # Product voice pack (template)
 
-Copy into the app repo as `.cursor/skills/<product>-docs/SKILL.md`. Keep product vocabulary here - not in Waykit `agent-copy`. Load Waykit `agent-copy`, `profile-docs` and `profile-prose-lint` when rewriting narrative or Diátaxis pages.
+Prefer a tracked `docs/voice.md` in the app repo (agents and git both see it). Optionally add a thin `.cursor/skills/<product>-docs/SKILL.md` that points at that file for Cursor skill discovery. Keep product vocabulary in the product repo - not in Waykit `agent-copy`. Load Waykit `agent-copy`, `profile-docs` and `profile-prose-lint` when rewriting narrative or Diátaxis pages.
 
-If a global gitignore covers `.cursor/`, force-add the skill so the pack is shared: `git add -f .cursor/skills/<product>-docs/SKILL.md`. Kit-owned Waykit voice lives at `skills/agent-copy/references/voice-waykit.md` instead of a Cursor skill folder.
+If you only keep the Cursor skill path and a global gitignore covers `.cursor/`, force-add it: `git add -f .cursor/skills/<product>-docs/SKILL.md`. Kit-owned Waykit voice lives at `skills/agent-copy/references/voice-waykit.md`.
 
 Replace every `<…>` placeholder. Delete sections the product does not need.
 

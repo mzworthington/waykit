@@ -23,7 +23,9 @@
         ],
         "required_patterns": [
           "useFetch",
-          "features/"
+          "features/",
+          "Anti-patterns",
+          "SSR-safe"
         ],
         "forbidden_patterns": [
           "onMounted(() => fetch("

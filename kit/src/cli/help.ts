@@ -6,6 +6,9 @@ import { formatUnknownCommand } from './suggest.js';
 export const KIT_HELP_TOPICS = [
   'overview',
   'init',
+  'bootstrap',
+  'job',
+  'status',
   'align',
   'doctor',
   'mcp',
@@ -33,14 +36,20 @@ Usage: ${CLI_BIN} <command> [options]
   Use ${CLI_BIN} help <command> for one topic (init, mcp, eval, agents, …).
 
 Day-to-day:
+  Classify the job first    ${CLI_BIN} job suggest "<symptom>"  (debug vs feature)
   Typo, bug, or failed CI   agent-debug (light XFN if UI/auth/SLO). Not grill → spec.
   Product feature           Full lifecycle in AGENTS.md
-  Handshake / hygiene       ${CLI_BIN} align .    /  ${CLI_BIN} doctor
+  Fresh repo setup          ${CLI_BIN} bootstrap .
+  Handshake / hygiene       ${CLI_BIN} align .    /  ${CLI_BIN} doctor  /  ${CLI_BIN} status
   Quality-loop Automations   ${CLI_BIN} loops status  /  ${CLI_BIN} loops setup --write
   Merge bar                 ${CLI_BIN} check
 
 Commands:
   init [dir]           Bootstrap AGENTS.md, host rules, MCP configs, and git hooks
+  bootstrap [dir]      init + core skills + TDD Guard + agent stubs (day-1 one-shot)
+  job suggest "<text>" Route a symptom to a Jobs-for-today id + skill (agent discoverable)
+  jobs list            List Jobs for today from docs/today-jobs.md
+  status [dir]         Align + agents mode + context budget in one report
   doctor [dir]         Check community files on repos you admin (report only; --write fills gaps; --json)
   align [dir]          Check consumer handshake, host pointers, kit MCP, and commit-msg (report; --write seeds; --mcp composes kit default; --owned --scan fleet; --json)
   version              Print kit version, git describe, and whether ~/.agents is this clone (--check warns if origin is weeks ahead)
@@ -134,6 +143,8 @@ Examples:
 
 function topicHelp(topic: KitHelpTopic): string {
   switch (topic) {
+    case 'overview':
+      return KIT_HELP;
     case 'init':
       return `
 ${CLI_BIN} init [dir]
@@ -257,8 +268,38 @@ ${CLI_BIN} tdd-guard [hook|install|enable|disable] [dir]
   Claude users may still install the upstream plugin for LLM validation:
   https://github.com/nizos/tdd-guard
 `;
-    default:
+    case 'bootstrap':
+      return `
+${CLI_BIN} bootstrap [dir]
+
+  Day-1 one-shot: init + core skills + TDD Guard hooks + host agent stubs.
+
+  --mcp <profile>   Profile from mcps/profiles/ (default: default)
+  --host <ids>      cursor, claude, copilot, antigravity, or all
+
+  Then: ${CLI_BIN} job suggest "<what you are doing>"
+`;
+    case 'job':
+      return `
+${CLI_BIN} job suggest "<symptom>" [--json]
+${CLI_BIN} jobs list [--json]
+
+  Route a natural-language symptom to a Jobs-for-today id and skill.
+  Source of truth: docs/today-jobs.md. Prefer this before opening the feature lifecycle.
+
+  ${CLI_BIN} job suggest "CI build failed on main"
+  ${CLI_BIN} jobs list
+`;
+    case 'status':
+      return `
+${CLI_BIN} status [dir] [--json]
+
+  One report: consumer align, agents launch mode, and kit context budget.
+`;
+    default: {
+      const _exhaustive: never = topic;
       return KIT_HELP;
+    }
   }
 }
 

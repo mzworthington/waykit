@@ -34,6 +34,13 @@ describe("kit-knowledge", () => {
     assert.ok(!index.includes("Zero-trust input"));
   });
 
+  it("lists today-jobs in the kit index for agent job routing", () => {
+    const index = listKitIndex(kitRoot);
+    assert.match(index, /## Docs \(routing \+ ops\)/);
+    assert.match(index, /today-jobs/);
+    assert.match(index, /wk job suggest/);
+  });
+
   it("returns one philosophy section by id", () => {
     const section = getPhilosophySection(kitRoot, "8");
     assert.ok(section);

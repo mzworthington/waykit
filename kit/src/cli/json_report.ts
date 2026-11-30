@@ -2,6 +2,7 @@ import path from 'node:path';
 import type { AlignOwnedResult } from '../align/align_owned.js';
 import type { AlignResult } from '../align/align_project.js';
 import type { DoctorRunResult } from '../doctor/run.js';
+import type { JobSuggestion, TodayJob } from '../jobs/suggest_job.js';
 
 export type JsonFindingStatus = 'ok' | 'fail';
 
@@ -16,6 +17,8 @@ export interface JsonCommandReport {
   ok: boolean;
   command: string;
   findings: JsonFinding[];
+  /** Optional command-specific fields (job suggest, status, …). */
+  payload?: Record<string, unknown>;
 }
 
 function posixPath(filePath: string): string {
@@ -112,4 +115,76 @@ export function doctorResultToJson(result: DoctorRunResult): JsonCommandReport {
     }
   }
   return { ok: result.ok, command: 'doctor', findings };
+}
+
+export function jobSuggestToJson(
+  suggestion: JobSuggestion & { prompt: string }
+): JsonCommandReport {
+  return {
+    ok: true,
+    command: 'job',
+    findings: [
+      {
+        id: suggestion.jobId,
+        status: 'ok',
+        path: 'docs/today-jobs.md',
+        detail: `${suggestion.skill} · ${suggestion.cmd}`
+      }
+    ],
+    payload: {
+      jobId: suggestion.jobId,
+      skill: suggestion.skill,
+      cmd: suggestion.cmd,
+      reason: suggestion.reason,
+      prompt: suggestion.prompt
+    }
+  };
+}
+
+export function jobsListToJson(jobs: readonly TodayJob[]): JsonCommandReport {
+  return {
+    ok: true,
+    command: 'jobs',
+    findings: jobs.map((job) => ({
+      id: job.id,
+      status: 'ok' as const,
+      path: 'docs/today-jobs.md',
+      detail: job.skill
+    })),
+    payload: { jobs }
+  };
+}
+
+export function statusToJson(input: {
+  ok: boolean;
+  alignOk: boolean;
+  contextOk: boolean;
+  alwaysOnChars: number;
+  next: string;
+  agents?: string;
+}): JsonCommandReport {
+  const findings: JsonFinding[] = [
+    {
+      id: 'align',
+      status: input.alignOk ? 'ok' : 'fail',
+      path: '.',
+      detail: input.alignOk ? 'ok' : 'drift'
+    },
+    {
+      id: 'context',
+      status: input.contextOk ? 'ok' : 'fail',
+      path: 'AGENTS.md',
+      detail: String(input.alwaysOnChars)
+    }
+  ];
+  return {
+    ok: input.ok,
+    command: 'status',
+    findings,
+    payload: {
+      next: input.next,
+      alwaysOnChars: input.alwaysOnChars,
+      agents: input.agents
+    }
+  };
 }

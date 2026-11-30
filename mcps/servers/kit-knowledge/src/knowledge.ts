@@ -218,7 +218,20 @@ export function listKitIndex(kitRoot: string): string {
     }
   }
   lines.push("");
+  lines.push("## Docs (routing + ops)");
+  lines.push("- today-jobs (wk job suggest / Jobs for today)");
+  lines.push("- start, kit, faq, hosts, edd, subagents");
+  const docsDir = path.join(kitRoot, "docs");
+  if (fs.existsSync(docsDir)) {
+    for (const f of fs.readdirSync(docsDir).sort()) {
+      if (!f.endsWith(".md")) continue;
+      if (["today-jobs.md", "start.md", "kit.md", "faq.md"].includes(f)) continue;
+      lines.push(`- ${f.replace(/\.md$/, "")}`);
+    }
+  }
+  lines.push("");
   lines.push("Use get_philosophy_section, get_sop, get_handover, or search_kit - do not bulk-read.");
+  lines.push("Classify work with wk job suggest before opening the feature lifecycle.");
   return lines.join("\n");
 }
 

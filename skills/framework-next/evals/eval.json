@@ -15,7 +15,9 @@
         ],
         "required_patterns": [
           "Server Components",
-          "server action"
+          "server action",
+          "Anti-patterns",
+          "NEXT_PUBLIC_"
         ],
         "forbidden_patterns": [
           "ASCII art"

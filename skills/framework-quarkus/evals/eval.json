@@ -24,7 +24,9 @@
         ],
         "required_patterns": [
           "resource",
-          "handler"
+          "handler",
+          "Anti-patterns",
+          "RegisterForReflection"
         ],
         "forbidden_patterns": [
           "ASCII art"

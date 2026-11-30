@@ -22,7 +22,14 @@ disable-model-invocation: false
 ---
 # HCL / Terraform Expression Standards
 
-Apply when authoring HCL for Terraform. Platform security and CAF rules come from [profile-iac](../profile-iac/SKILL.md). Delivery patterns from [framework-terraform](../framework-terraform/SKILL.md).
+Apply when authoring HCL for Terraform. Platform security and CAF rules come from [profile-iac](../profile-iac/SKILL.md). Delivery patterns from [framework-terraform](../framework-terraform/SKILL.md). Waykit hexagonal / clean-code rules still apply to how modules compose: thin interfaces, explicit dependencies, no secret leakage ([CODING_PHILOSOPHY.md](../../CODING_PHILOSOPHY.md) §4).
+
+## Architecture
+
+- **Root vs modules** - Roots compose; reusable modules expose a minimal variable/output surface. Do not bury environment-specific values inside shared modules.
+- **Explicit wiring** - Prefer resource references over hidden `depends_on`. Pass aliased providers into modules when multi-region/account.
+- **Vertical capability modules** - Group by capability (`network`, `iam`, `data`) rather than one mega-`main.tf` when the module grows.
+- **State boundaries** - Remote state consumers see only intentional outputs; do not export raw secrets or entire resource objects "just in case".
 
 ## Style and structure
 
@@ -78,3 +85,31 @@ variable "environment" {
 | Static security | tfsec or Checkov on module root |
 | Unit | `terraform test` (native tests) or Terratest when Go harness exists |
 | Plan gate | `terraform plan` with locked providers in CI |
+
+## Anti-patterns
+
+| Refuse | Do instead |
+|--------|------------|
+| Implementation before a failing plan/test | `terraform test` / plan gate → green → next case |
+| Secrets hardcoded in `.tf` / committed `.tfvars` | `sensitive = true`; env / secret store; null defaults |
+| `count` when identity matters | `for_each` keyed by stable id |
+| Hand-written IAM JSON strings | `aws_iam_policy_document` (or cloud equivalent) |
+| Unpinned providers / deleted lockfile | `required_providers` + commit `.terraform.lock.hcl` |
+| Outputs that dump every attribute | Minimal outputs for real consumers |
+| `ignore_changes` without a ticket/ADR marker | Annotate with the decision id; prefer fixing drift |
+| Clever nested ternary expressions | Named `locals` + explicit comparisons |
+| Coverage % as the goal | Behavior catalog / plan assertions |
+
+## Anti-patterns
+
+| Refuse | Do instead |
+|--------|------------|
+| Unformatted HCL in commits | `terraform fmt` before push |
+| `count` when resource identity matters | `for_each` with stable keys |
+| Variables without `type` / `description` | Typed inputs + `validation` blocks |
+| Defaulted secrets in variables | `default = null`; inject via env or secret store |
+| Hardcoded API keys in `.tf` / `.tfvars` | Secret store + `sensitive = true` |
+| Hand-written IAM JSON strings | `aws_iam_policy_document` (or cloud equivalent) |
+| Deleting `.terraform.lock.hcl` casually | Commit the lock; bump providers in an intentional PR |
+| Mega-`main.tf` for a large module | Split by capability (`iam.tf`, `network.tf`) |
+| Exporting raw secrets via outputs | Minimal outputs; mark sensitive |

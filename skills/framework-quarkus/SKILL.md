@@ -58,3 +58,18 @@ Owned by [agent-xfn](../agent-xfn/SKILL.md); prefer repo tools if present:
 - **Accessibility** - axe on UI surfaces when present; otherwise skip with rationale.
 - **Security regression** - Quarkus security authz denial and abuse cases.
 - **Load** - Gatling (or k6) against critical endpoints when SLOs exist.
+
+## Anti-patterns
+
+| Refuse | Do instead |
+|--------|------------|
+| Implementation before a failing test | Red → green → next case |
+| Business rules inside REST resource methods | Thin resource → feature handler → map DTOs |
+| `PanacheEntity` / Panache types in domain core | `PanacheRepository<T>` only in infrastructure adapters (Panache Repository) |
+| Field injection / ambiguous CDI scopes | Constructor injection; explicit `@ApplicationScoped` / `@RequestScoped` |
+| Missing `@RegisterForReflection` on DTOs for native | Register serialized/reflected types for GraalVM |
+| Static initializers that assume JVM-only runtime | Native-safe init; avoid classpath tricks that break native image |
+| Leaking internal exceptions to HTTP clients | `ExceptionMapper<T>` with RFC 7807-style Problem Details |
+| `@QuarkusTest` for pure domain unit tests | JUnit 5 + Mockito; Quarkus test for REST/DB edges |
+| Fat resource classes owning persistence | Vertical-slice packages; repository behind a port |
+| Skipping Bean Validation on inbound payloads | Jakarta Validation on REST resource parameters/DTOs |

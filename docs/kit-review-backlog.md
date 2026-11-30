@@ -17,7 +17,7 @@ No open P0 items. R1 (rename) and R2 (host writers, not Cursor-only copy) are in
 
 | ID | Finding | Proposed action | Status |
 |----|---------|-----------------|--------|
-| R6 | Several `lang-*` / `framework-*` skills are short checklists (~38–48 lines) | Cut unused profiles or deepen with evals + concrete anti-patterns (see `lang-typescript` direction) | **Open** |
+| R6 | Several `lang-*` / `framework-*` skills are short checklists (~38–48 lines) | **Deepen** (do not cut) with concrete anti-patterns + colocated evals (see `lang-python` / `lang-typescript` direction). Preference recorded: deepen unused profiles, never drop them. | **Done (local; uncommitted)** |
 
 ## Done since Aug 30 draft (do not reopen without new evidence)
 

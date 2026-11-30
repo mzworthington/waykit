@@ -63,3 +63,18 @@ Owned by [agent-xfn](../agent-xfn/SKILL.md); prefer repo tools if present:
 - **Accessibility** - axe on UI surfaces when present; otherwise skip with rationale.
 - **Security regression** - Authz denial and abuse cases around endpoints/handlers.
 - **Load** - NBomber (or k6) against critical endpoints when SLOs exist.
+
+## Anti-patterns
+
+| Refuse | Do instead |
+|--------|------------|
+| Implementation before a failing test | Red → green → next case |
+| Business logic in Minimal API lambdas / controllers | Validate → single MediatR-style handler → map response |
+| EF Core attributes on domain entities | `IEntityTypeConfiguration<T>` in infrastructure |
+| Returning DbContext entities from endpoints | Map persistence models to domain/DTOs in the EF Core Adapter |
+| God-class `*Service` facades | One handler per feature (`SubmitOrderHandler`) |
+| Ambiguous DI lifetimes / service-locator `GetService` in handlers | Explicit `IServiceCollection` registrations; constructor injection |
+| Lazy-loading / unbounded `Include` graphs | Explicit projections; controlled includes at the adapter |
+| Raw exception messages leaking to clients | `IProblemDetailsService` / middleware → RFC 7807 |
+| `WebApplicationFactory` for pure domain tests | xUnit on handlers/domain; factory only for HTTP/adapters |
+| Validation annotations on domain aggregates | FluentValidation or annotations on request DTOs at the edge |

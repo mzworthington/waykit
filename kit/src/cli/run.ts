@@ -2,7 +2,9 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { exportIDERules } from '../bootstrap/export_ide_rules.js';
+import { bootstrapProject } from '../bootstrap/bootstrap_project.js';
 import { initProject } from '../bootstrap/init_project.js';
+import { parseTodayJobsMarkdown, suggestJob } from '../jobs/suggest_job.js';
 import { ghGitHubPort } from '../doctor/github.js';
 import { alignProject, printAlignResult } from '../align/align_project.js';
 import { printAlignOwnedResult, runAlignOwned } from '../align/align_owned.js';
@@ -80,7 +82,10 @@ import {
   alignOwnedResultToJson,
   alignResultToJson,
   doctorResultToJson,
-  printJsonReport
+  jobSuggestToJson,
+  jobsListToJson,
+  printJsonReport,
+  statusToJson
 } from './json_report.js';
 import { cliOutcomeExit, cliOutcomeFromOk, cliOutcomeShouldColor, printCliOutcome } from './outcome.js';
 import type { KitCommand } from './parse.js';
@@ -172,6 +177,73 @@ export async function runKitCommand(command: KitCommand, ctx: RunKitContext): Pr
         hosts: command.hosts
       });
       return 0;
+    }
+
+    case 'bootstrap': {
+      bootstrapProject({
+        targetDir: command.targetDir,
+        mcpProfile: command.mcpProfile,
+        hosts: command.hosts,
+        kitRepoDir: repoDir,
+        homedir: ctx.homedir
+      });
+      printCliOutcome('ok', 'bootstrap', command.targetDir);
+      return 0;
+    }
+
+    case 'job-suggest': {
+      const suggestion = suggestJob(command.prompt);
+      if (command.json) {
+        printJsonReport(jobSuggestToJson({ ...suggestion, prompt: command.prompt }));
+      } else {
+        console.log(`job:    ${suggestion.jobId}`);
+        console.log(`skill:  ${suggestion.skill}`);
+        console.log(`cmd:    ${suggestion.cmd}`);
+        console.log(`why:    ${suggestion.reason}`);
+        console.log(`source: docs/today-jobs.md`);
+      }
+      return 0;
+    }
+
+    case 'jobs-list': {
+      const mdPath = path.join(repoDir, 'docs', 'today-jobs.md');
+      const jobs = parseTodayJobsMarkdown(fs.readFileSync(mdPath, 'utf8'));
+      if (command.json) {
+        printJsonReport(jobsListToJson(jobs));
+      } else {
+        for (const job of jobs) {
+          const skill = job.skill ? ` → ${job.skill}` : '';
+          console.log(`${job.id.padEnd(16)} ${job.title}${skill}`);
+        }
+      }
+      return 0;
+    }
+
+    case 'status': {
+      const agents = subagentStatus({ repoDir, env: ctx.env });
+      const align = alignProject({
+        targetDir: command.targetDir,
+        write: false,
+        composeMcp: false,
+        kitRepoDir: repoDir
+      });
+      const budget = measureContextBudget(repoDir);
+      const report = statusToJson({
+        ok: align.ok && budget.ok,
+        alignOk: align.ok,
+        contextOk: budget.ok,
+        alwaysOnChars: budget.alwaysOnChars,
+        next: 'wk job suggest "<symptom>"',
+        agents: formatSubagentStatus(agents)
+      });
+      if (command.json) {
+        printJsonReport(report);
+      } else {
+        printCliOutcome(report.ok ? 'ok' : 'fail', 'status', String(report.payload?.next ?? ''));
+        console.log(formatSubagentStatus(agents));
+        console.log(`align: ${align.ok ? 'ok' : 'drift'} · context: ${budget.alwaysOnChars}/${budget.targetChars}`);
+      }
+      return status(report.ok);
     }
 
     case 'doctor': {
