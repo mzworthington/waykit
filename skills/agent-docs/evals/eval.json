@@ -1,7 +1,7 @@
 {
   "suite": "agent-docs-evals",
   "description": "Co-located evaluation tests for Documentation Specialist and agent-copy voice handoff",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "test_cases": [
     {
       "id": "EVAL-DOCS-COLOCATED-001",
@@ -48,6 +48,23 @@
         "required_output_sections": [
           "Narrative",
           "Voice"
+        ]
+      }
+    },
+    {
+      "id": "EVAL-DOCS-COLOCATED-003",
+      "name": "Blog Essay Ownership",
+      "description": "Launch essays are agent-copy structure; agent-docs only owns product-claim accuracy. Do not Diátaxis a launch essay.",
+      "target_skill": "agent-docs",
+      "prompt": "Update documentation claims in the launch blog post after the export behavior landed.",
+      "assertions": {
+        "required_triggers": [
+          "documentation"
+        ],
+        "required_patterns": [
+          "Practitioner essay",
+          "Do not Diátaxis",
+          "agent-copy"
         ]
       }
     }

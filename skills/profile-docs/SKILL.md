@@ -34,7 +34,7 @@ disable-model-invocation: false
 
 Use this when creating or restructuring user-facing docs. [agent-docs](../agent-docs/SKILL.md) owns accuracy against the behavior catalog. [agent-copy](../agent-copy/SKILL.md) owns marketing and landing voice. This profile owns quadrant discipline.
 
-Product names, CLI flags, spelling exceptions, and paths that must not move live in the app repo (`.cursor/skills/`), not here.
+Product names, CLI flags, spelling exceptions, and paths that must not move live in the app repo (`.cursor/skills/<product>-docs/` voice pack, or `docs/voice.md`), not here. Create packs from [templates/product-voice-pack.md](../../templates/product-voice-pack.md).
 
 ## Quadrants
 

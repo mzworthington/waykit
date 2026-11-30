@@ -39,6 +39,7 @@ Docs follow tests - not the other way around ([CODING_PHILOSOPHY.md](../../CODIN
 5. Do not invent behavior absent from the catalog; flag doc/test drift.
 6. Keep secrets out of docs; document env var *names* only.
 7. For a Diátaxis restructure or a new tutorial, how-to, reference, or explanation, load [profile-docs](../profile-docs/SKILL.md). For Vale and the docs gate, load [profile-prose-lint](../profile-prose-lint/SKILL.md).
+8. If the repo has a **product voice pack** (`.cursor/skills/<product>-docs/`), load it for that product's public lead and docs tone.
 
 ## When docs vs copy owns the pass
 
@@ -47,5 +48,9 @@ Docs follow tests - not the other way around ([CODING_PHILOSOPHY.md](../../CODIN
 | README / runbook / API narrative accuracy | `agent-docs` | `agent-copy` for voice |
 | Landing, marketing, microcopy, errors | `agent-copy` | `agent-ui` if chrome/layout changes |
 | Release notes tone | `agent-docs` + `agent-release` | `agent-copy` |
+| Practitioner essay / launch blog structure and voice | `agent-copy` (Practitioner essay track) | `agent-docs` only for product-claim accuracy |
+| Tutorial / how-to / reference / explanation | `profile-docs` | `agent-copy` for voice; product voice pack when present |
+
+**Do not Diátaxis** a launch essay or "why I built X" post. That is the Practitioner essay format in `agent-copy`, not a tutorial quadrant.
 
 Write `~/.agents/handover/<project>/handover_docs.md` when used as a lifecycle step. Note whether a copy pass ran (or N/A for pure factual sync).

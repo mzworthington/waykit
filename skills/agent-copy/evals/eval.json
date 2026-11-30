@@ -1,7 +1,7 @@
 {
   "suite": "agent-copy-evals",
   "description": "Co-located evaluation tests for Copy & Messaging Specialist trigger resolution, two-track workflow, no invented metrics and list punctuation",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "test_cases": [
     {
       "id": "EVAL-COPY-COLOCATED-001",
@@ -125,6 +125,60 @@
         "required_patterns": [
           "Oxford",
           "serial"
+        ]
+      }
+    },
+    {
+      "id": "EVAL-COPY-COLOCATED-008",
+      "name": "Practitioner Essay Track",
+      "description": "Blog / why-I-built / launch-post requests activate the practitioner essay track.",
+      "target_skill": "agent-copy",
+      "prompt": "Write a blog post explaining why I built SteerCo as a practitioner essay launch narrative.",
+      "assertions": {
+        "required_triggers": [
+          "blog",
+          "practitioner essay",
+          "launch post"
+        ],
+        "required_patterns": [
+          "Practitioner essay",
+          "I built",
+          "one thesis"
+        ]
+      }
+    },
+    {
+      "id": "EVAL-COPY-COLOCATED-009",
+      "name": "Sister Product And Framework Triad Tells",
+      "description": "Audit pass must name sister-product lead theft and operating-model triad in early graphs.",
+      "target_skill": "agent-copy",
+      "prompt": "This product overview sounds AI. The hero names EDGE, DDD and Team Topologies, and a sister product steals the lead.",
+      "assertions": {
+        "required_triggers": [
+          "sounds AI"
+        ],
+        "required_patterns": [
+          "Sister product",
+          "Operating-model triad",
+          "Closing restates"
+        ]
+      }
+    },
+    {
+      "id": "EVAL-COPY-COLOCATED-010",
+      "name": "Surface Style And Voice Pack",
+      "description": "Skill distinguishes kit vs blog surfaces and points at product voice packs.",
+      "target_skill": "agent-copy",
+      "prompt": "Rewrite the landing page copy and calibrate British English against the product voice pack.",
+      "assertions": {
+        "required_triggers": [
+          "landing page copy",
+          "rewrite copy"
+        ],
+        "required_patterns": [
+          "British English",
+          "product voice pack",
+          "Surface punctuation"
         ]
       }
     }

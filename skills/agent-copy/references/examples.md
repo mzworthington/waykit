@@ -2,6 +2,14 @@
 
 Use when the brief is vague or you need a register check. Prefer the user's product facts over these sentences.
 
+## Practitioner essay opening
+
+| Draft / template | Human-centric | Why |
+|------------------|---------------|-----|
+| *"In today's fast-paced world, engineering leaders need better steering."* | *"Walk into almost any quarterly business review and you will see the same three artefacts in separate tabs: goals deck, backlog, org chart."* | Scene first; product later |
+| *"SteerCo combines EDGE, Domain-Driven Design and Team Topologies into one board pack."* | Failure modes, then *"I built **SteerCo** as a lightweight investment contract…"*; frameworks later or in operating-model docs | Operating-model triad out of the first graphs |
+| Closing that repeats the lede | Try/source CTA plus one new implication | Closing restates the lede is a Tier 1 tell |
+
 ## Practitioner landing
 
 | Draft / template | Human-centric | Why |

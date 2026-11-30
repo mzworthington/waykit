@@ -11,6 +11,28 @@ Length is a ceiling, not a target. Cut first. Front-load the payoff in every for
 - Primary CTA sits after that list when the list is why you would click. The headline stays above the list.
 - Typical hero: headline ≤ 12 words, one support paragraph of a few short sentences, CTA 2–5 words, sentence case.
 
+## Practitioner essay / launch post
+
+Use for blog posts, "why I built X", and product launch narratives. Do not Diátaxis this format.
+
+Default spine:
+
+1. **Cold-open scene** - a concrete failure the reader recognises (disconnected steering tabs, fat agent rules, a lying wiki diagram). Not a thesis statement.
+2. **2–4 numbered failure modes** - specific, parallel, short.
+3. **One pivot** - "I built **Product** …" with demo and repo links in the same breath.
+4. **Capability walk** - job + mechanism per section. Screenshots and contrast Mermaid when the argument is "disconnected vs united"; skip decorative diagrams.
+5. **Optional origin / evolution** - only if it changes whether the reader tries the product. Otherwise link a deeper post or docs.
+6. **Roadmap** - at most three concrete next steps with a mechanism. Cut soft futures.
+7. **Close** - try/source CTA plus one new implication. Do not rewrite the opening.
+
+Rules:
+
+- **One thesis per post.** Lifecycle detail, flag tables and CLI encyclopedias belong in docs.
+- First person is fine. Title Case H2s are fine on personal blogs.
+- Sister products get one relationship sentence; their jobs stay on their site.
+- Frameworks (EDGE, DDD, Team Topologies, …) belong after the product is clear, usually in a later section or an operating-model page - never as the first two graphs.
+- Screenshot alts name the UI state and sample ("SteerCo steering overview for Northwind Q3: …"), not "screenshot of the app".
+
 ## Release notes / changelog blurb
 
 - Accuracy is [agent-docs](../../agent-docs/SKILL.md). This file is voice only.
@@ -25,6 +47,13 @@ Length is a ceiling, not a target. Cut first. Front-load the payoff in every for
 - First line must stand if the rest is clipped.
 - One ask. Links that are not the ask go after.
 - No fake urgency. Real expiry dates are fine.
+
+## Press release
+
+- Sentence 1 is the job and the audience, not the framework stack.
+- Graf 2 may name the gap in existing tools. Operating-model glossary comes after "not another system of record" (or equivalent).
+- Sister products: one relationship sentence. Do not share a visual language claim unless that is the point of the release.
+- Availability and contact last. No "We're thrilled".
 
 ## Docs lead (README, landing narrative)
 
