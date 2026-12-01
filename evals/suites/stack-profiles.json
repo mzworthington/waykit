@@ -246,6 +246,36 @@
       }
     },
     {
+      "id": "EVAL-LANG-RUST-REVIEW-001",
+      "name": "Rust review prioritized findings profile",
+      "description": "Verifies Rust review skill produces tiered findings with cited rules.",
+      "target_skill": "lang-rust-review",
+      "prompt": "Review this Rust module for idiomatic API design and clippy hygiene.",
+      "context": {
+        "detected_stack": ["Rust", "Cargo"]
+      },
+      "assertions": {
+        "required_triggers": ["rust review", "clippy review"],
+        "required_patterns": ["Must fix"],
+        "required_output_sections": ["Should fix", "Consider"]
+      }
+    },
+    {
+      "id": "EVAL-LANG-RUST-PORT-001",
+      "name": "Rust porting profile",
+      "description": "Verifies language-to-Rust port skill: tests first and PORTING.md.",
+      "target_skill": "lang-rust-port",
+      "prompt": "Rewrite this TypeScript utility in Rust and keep the same behavior.",
+      "context": {
+        "detected_stack": ["Rust", "TypeScript"]
+      },
+      "assertions": {
+        "required_triggers": ["rewrite in rust", "port to rust"],
+        "required_patterns": ["PORTING.md"],
+        "required_output_sections": ["Port the tests first"]
+      }
+    },
+    {
       "id": "EVAL-FW-REACT-001",
       "name": "React 19 & SPA Framework Profile",
       "description": "Verifies React 19 component structure, custom hooks, and immutability rules.",

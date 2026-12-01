@@ -16,9 +16,10 @@
         ],
         "required_patterns": [
           "Anti-patterns",
-          "Newtype pattern",
+          "Newtypes",
           ".unwrap()",
-          "cargo clippy -- -D warnings"
+          "cargo clippy -- -D warnings",
+          "Error Handling"
         ],
         "forbidden_patterns": [
           "unwrap freely in application code",

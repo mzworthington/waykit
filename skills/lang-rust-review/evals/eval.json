@@ -1,0 +1,18 @@
+{
+  "suite": "lang-rust-review-evals",
+  "description": "Co-located evaluation tests for Rust review profile trigger resolution",
+  "version": "1.0.0",
+  "test_cases": [
+    {
+      "id": "EVAL-LANG-RUST-REVIEW-COLOCATED-001",
+      "name": "Rust review profile trigger",
+      "target_skill": "lang-rust-review",
+      "prompt": "Review this Rust crate diff for idiomatic API design and clippy issues.",
+      "assertions": {
+        "required_triggers": ["rust review", "clippy review"],
+        "required_patterns": ["Must fix", "Should fix", "Consider"],
+        "forbidden_patterns": ["unwrap freely in application code"]
+      }
+    }
+  ]
+}

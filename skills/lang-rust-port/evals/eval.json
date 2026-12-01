@@ -1,0 +1,18 @@
+{
+  "suite": "lang-rust-port-evals",
+  "description": "Co-located evaluation tests for Rust porting profile trigger resolution",
+  "version": "1.0.0",
+  "test_cases": [
+    {
+      "id": "EVAL-LANG-RUST-PORT-COLOCATED-001",
+      "name": "Rust port profile trigger",
+      "target_skill": "lang-rust-port",
+      "prompt": "Port this Python module to Rust and keep the same behavior.",
+      "assertions": {
+        "required_triggers": ["port to rust", "rewrite in rust"],
+        "required_patterns": ["PORTING.md", "Port the tests first"],
+        "forbidden_patterns": ["line-by-line transliteration is fine"]
+      }
+    }
+  ]
+}

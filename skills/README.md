@@ -87,7 +87,7 @@ Related SOPs: [behavior catalog & XFN](../SOPs/behavior-catalog-and-xfn.md), [co
 | HTML-first / vanilla JS | [framework-alpine](./framework-alpine/SKILL.md) |
 | [lang-typescript](./lang-typescript/SKILL.md) | [framework-next](./framework-next/SKILL.md), [framework-react](./framework-react/SKILL.md), [framework-astro](./framework-astro/SKILL.md), [framework-express](./framework-express/SKILL.md), [framework-nuxt](./framework-nuxt/SKILL.md), [framework-pulumi](./framework-pulumi/SKILL.md) |
 | [lang-python](./lang-python/SKILL.md) | [framework-fastapi](./framework-fastapi/SKILL.md) |
-| [lang-rust](./lang-rust/SKILL.md) | - |
+| [lang-rust](./lang-rust/SKILL.md), [lang-rust-review](./lang-rust-review/SKILL.md), [lang-rust-port](./lang-rust-port/SKILL.md) | - |
 | [lang-go](./lang-go/SKILL.md) | - |
 | [lang-cpp](./lang-cpp/SKILL.md) | - |
 | [lang-java](./lang-java/SKILL.md) | [framework-springboot](./framework-springboot/SKILL.md), [framework-quarkus](./framework-quarkus/SKILL.md) |
