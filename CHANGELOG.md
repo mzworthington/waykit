@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-01
+
+### 🚀 Features
+
+- *(rust)* Add new evaluation profiles for Rust review and porting skills
+
 ## 2026-11-30
 
 ### 🚀 Features
