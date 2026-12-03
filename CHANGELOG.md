@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-03
+
+### 🧰 Maintenance & Dependencies
+
+- Fix deps
+
 ## 2026-12-01
 
 ### 🚀 Features
