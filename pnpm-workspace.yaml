@@ -31,7 +31,10 @@ overrides:
   "undici@>=8.0.0 <8.12.2": ">=8.12.2"
   # fast-uri GHSA-w74x-v6f9-j3xg and related host/scheme bugs. ajv stays on 3.x.
   "fast-uri@>=3.0.0 <3.1.9": ">=3.1.9 <4"
-  # GHSA-3g3m-2fjr-6pw4: an aborted glob walk kept reading the filesystem.
-  "glob@>=9.0.0 <14.0.2": 14.0.3
-  # GHSA-g3hv-75wg-m249: minimatch 10 has no in-range patch. Parents still declare ^10.
-  'minimatch@10': 11.0.5
+  # GHSA-3g3m-2fjr-6pw4 & ignore braceExpandMax: keep glob >= 14.0.6.
+  "glob@>=9.0.0 <14.0.6": '>=14.0.6'
+  # GHSA-g3hv-75wg-m249 & mergeRows / escape / cache: keep minimatch >= 11.0.8.
+  'minimatch@10': '>=11.0.8'
+  'minimatch@>=11.0.0 <11.0.8': '>=11.0.8'
+  'cross-spawn@>=7.0.0 <7.1.0': '>=7.1.0'
+  'tar@<8.0.2': '>=8.0.2'
