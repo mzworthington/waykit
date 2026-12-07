@@ -82,6 +82,8 @@ cargo test
 cargo doc --no-deps   # libraries: catches broken doc links and missing docs
 ```
 
+- **Check foreign compilation targets.** Host `cargo clippy --all-targets` does not compile modules gated with `#[cfg(target_arch = ...)]` or `#[cfg(target_os = ...)]` (for example `wasm32-unknown-unknown` Workers or `thumbv*` embedded firmware). Whenever `mise.toml`, `.cargo/config.toml`, or `.github/workflows/` declares extra Rust targets, also run `cargo clippy --target <target> -p <crate> -- -D warnings` (or `cargo check --target <target>` for `no_std` binaries) before handover.
+
 - Fix a lint rather than silencing it. When a lint is genuinely wrong for one item, use
   `#[expect(clippy::name, reason = "...")]` on the narrowest item. `expect` warns when
   the lint stops firing, so stale suppressions get cleaned up. Use `#[allow]` only in

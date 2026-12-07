@@ -55,7 +55,7 @@ Check, in order:
 | `.githooks/commit-msg` | Portable commit-msg (copied to `.git/hooks` on bootstrap) |
 | `.git/hooks/pre-commit` | Plain git hook |
 
-Also read `package.json` / `Makefile` / CI workflow for scripts the hook delegates to (`lint`, `format:check`, `typecheck`, `test`, etc.).
+Also read `package.json` / `Makefile` / `mise.toml` / CI workflow (`verify` job) for scripts the hook delegates to or mirrors (`lint`, `format:check`, `typecheck`, `test`, cross-target `cargo check`/`clippy` for `wasm32` or embedded targets).
 
 ## 2. Run checks
 
