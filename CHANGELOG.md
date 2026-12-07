@@ -6,6 +6,10 @@
 
 - *(skills)* Require foreign-target checks for target-gated Rust code
 
+### 🐛 Bug Fixes
+
+- *(deps)* Override dompurify >= 3.5.1
+
 ## 2026-12-03
 
 ### 🧰 Maintenance & Dependencies
