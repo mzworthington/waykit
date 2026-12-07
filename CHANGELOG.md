@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-07
+
+### 🚀 Features
+
+- *(skills)* Require foreign-target checks for target-gated Rust code
+
 ## 2026-12-03
 
 ### 🧰 Maintenance & Dependencies
