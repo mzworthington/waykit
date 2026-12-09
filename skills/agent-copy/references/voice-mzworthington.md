@@ -15,6 +15,12 @@ Standing prefs for posts under `_posts/` on the personal site. Load when draftin
 
 Follow the Practitioner essay spine in [formats.md](./formats.md). One thesis per post. Link Waykit / ArchLens / SteerCo docs for depth instead of embedding the manual.
 
+## Repo & Asset Checks
+
+- **Verify against source first:** When an essay describes a repo in the workspace, cross-check APIs, schedules, thresholds and hardware specs against the code before polishing prose.
+- **Public demos only:** Only include `demo:` or live links for public, unauthenticated demos; never link private or auth-gated endpoints.
+- **Slug, date and assets lock:** Keep frontmatter `date:`, `_posts/<slug>.md` and `/assets/<slug>/` aligned (`credibility-fixes.test.mjs` scans raw file text, including HTML comments).
+
 ## Sister products
 
 One relationship sentence when another suite product is relevant. Do not let the sibling steal the lead or the closing CTA.

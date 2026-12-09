@@ -33,6 +33,7 @@ Waykit-owned prose also follows [CODING_PHILOSOPHY.md](../../../CODING_PHILOSOPH
 - **Operating-model triad:** dumping EDGE + DDD + Team Topologies (or any three frameworks) into the first two graphs of a lead, press release or overview. Name the job first; move the glossary to an operating-model or explanation page
 - **Sister product steals the lead:** a sibling tool opens the brand line or gets its own paragraph in the hero. One relationship sentence max; their jobs stay on their site
 - **Closing restates the lede:** the final section rewrites the opening. Close with a CTA and one new implication
+- **Preachy strawman:** "Most/personal projects cut corners on X; this one doesn't." State what your design does and why without lecturing other builders
 - **Soft roadmap pad:** five aspirational "What Comes Next" bullets with no mechanism. Cap at three concrete next steps, or cut
 - **Input becomes the artifact:** "The repo becomes a BlueprintSpec file" when the tool generates the file from the repo. Use the verb the product actually does
 
@@ -41,7 +42,7 @@ Waykit-owned prose also follows [CODING_PHILOSOPHY.md](../../../CODING_PHILOSOPH
 - Buzzwords: revolutionary, disruptive, game-changer, cutting-edge, next-generation, seamless, robust, best-in-class, world-class, synergy, leverage (verb), unlock (metaphor), supercharge, empower, elevate
 - "Sensible default" as authority padding
 - "Vibes" as a crutch in every paragraph
-- Rule-of-three padding (three adjectives, three promises, none specific)
+- Rule-of-three padding (three adjectives, three promises, or forcing 2 principles + 1 mental model into "Three Principles" just for symmetry)
 - Habitual serial (Oxford) comma: "X, Y, and Z" as the default list rhythm. Prefer "X, Y and Z"
 - Two-item comma: "A, and B" when "A and B" is the pair
 - Em-dash overuse in kit-owned prose (product UI may match the project's punctuation; personal blog still prefers spaced hyphen)
