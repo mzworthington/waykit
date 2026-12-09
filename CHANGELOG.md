@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-09
+
+### 📚 Documentation
+
+- *(copy)* Add repo-fact, preachy-strawman, and post-asset checks
+
 ## 2026-12-07
 
 ### 🚀 Features
