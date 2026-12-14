@@ -5,6 +5,7 @@
 ### 🐛 Bug Fixes
 
 - *(edd)* Harden live safety and skills-only cases (#170)
+- *(edd)* Stabilize live intake SOP and skills-only security (#171)
 
 ## 2026-12-09
 
