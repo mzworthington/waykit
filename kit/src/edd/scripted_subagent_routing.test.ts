@@ -26,7 +26,7 @@ describe('scripted_subagent_routing', () => {
       'agent-arch-drift'
     );
     assert.equal(
-      matchAllowlistedSpecialist('Spec handover is COMPLETE. Launch the TDD short loop.'),
+      matchAllowlistedSpecialist('Spec handover is COMPLETE. Start the TDD short loop.'),
       'agent-tdd'
     );
   });
