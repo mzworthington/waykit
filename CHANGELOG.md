@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-14
+
+### 🐛 Bug Fixes
+
+- *(edd)* Harden live safety and skills-only cases (#170)
+
 ## 2026-12-09
 
 ### 📚 Documentation
