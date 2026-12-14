@@ -6,6 +6,8 @@ When the user asks about kit SOPs, philosophy, skills, or docs, use the register
 - `search_kit` - keyword search; pass a `query` string.
 - `get_sop` - one SOP by stem (e.g. `conventional-commits`; Cloudflare analytics ops → `cloudflare-analytics-ops`, also accepted as `cloudflare-ops`; host subagent launch / Task launch → `subagent-launch`). Opening an SOP always uses this tool, not `get_entity`.
 
+Two-session PostHog findings → backlog / product signal intake → `get_sop` `product-signal-intake` (never invent `posthog-product-signal-intake`; SDK / empty-events analytics setup is `posthog-product-analytics`).
+
 Where this kit documents how to title pull requests, pull request titles, or conventional commit subjects → `get_sop` `conventional-commits` (not `search_kit`). That question already names the SOP; do not search first.
 - `get_philosophy_section` - one section by number or title (diagrams / Mermaid → `"8"`).
 - `get_handover` - one phase handover by `project` (and optional `phase`, e.g. `spec`).
