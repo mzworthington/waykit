@@ -40,7 +40,9 @@ describe('kit knowledge live routing hints', () => {
     assert.doesNotMatch(handshake, /Subagent vs skill \| \[docs\/subagents/);
 
     const template = fs.readFileSync(path.join(kitRoot, 'templates/project-AGENTS.md'), 'utf8');
-    assert.match(template, /`get_sop` `subagent-launch`/);
+    assert.match(template, /~\/\.agents\/AGENTS\.md/);
+    assert.doesNotMatch(template, /`get_sop` `subagent-launch`/);
+    assert.doesNotMatch(template, /\|\s*Situation\s*\|\s*Load\s*\|/);
 
     const cliPrompt = buildCliAgentPrompt({
       systemPrompt: 's',

@@ -27,7 +27,7 @@ This kit: `pnpm --dir web build` writes `web/dist`, then `wk site assemble` copi
 
 ## Workflow
 
-Use `actions/upload-pages-artifact` + `actions/deploy-pages` (not `peaceiris/actions-gh-pages` unless the repo already standardizes on it).
+Use `actions/upload-pages-artifact` and `actions/deploy-pages` in separate jobs. The deploy job `needs` the upload job, because the artifact is not listed until that job finishes. Do not use `peaceiris/actions-gh-pages` unless the repo already standardizes on it.
 
 Path-filter the workflow so kit-only commits do not redeploy. Keep `pnpm --dir web build` then assemble; do not upload `web/` source.
 

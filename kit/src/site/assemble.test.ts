@@ -134,6 +134,7 @@ describe('landing page assets', () => {
     assert.match(yml, /pnpm wk site assemble/);
     assert.match(yml, /path: 'site'/);
     assert.doesNotMatch(yml, /path: '\.'/);
+    assert.match(yml, /needs: build/);
   });
 
   it('asks Googlebot not to index raw markdown while leaving the HTML sitemap as the indexable map', () => {

@@ -372,7 +372,8 @@ describe('composeMCP', () => {
     const restored = JSON.parse(fs.readFileSync(path.join(cursorDir, 'mcp.json'), 'utf8')) as {
       mcpServers: Record<string, { url?: string }>;
     };
-    assert.equal(restored.mcpServers.linear?.url, 'https://mcp.linear.app/mcp');
+    assert.ok(restored.mcpServers['kit-knowledge']);
+    assert.equal(restored.mcpServers.linear, undefined);
     assert.equal(restored.mcpServers.cloudflare, undefined);
     assert.ok(Object.keys(restored.mcpServers).length > 0);
   });
