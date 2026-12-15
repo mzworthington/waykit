@@ -2,8 +2,9 @@
 name: profile-observability
 description: >-
   Naming and placement rules for logs, metrics, and traces that feed
-  agent-telemetry and XFN load SLOs. Use when instrumenting services or aligning
-  runtime signals with catalogued performance thresholds.
+  agent-telemetry and XFN load SLOs. Fire when instrumenting services, aligning
+  runtime signals with catalogued performance thresholds, or the user says
+  "metrics naming", "tracing conventions", "OpenTelemetry", or "SLO mapping".
 kind: profile
 phase: stack
 triggers:

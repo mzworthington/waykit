@@ -36,6 +36,8 @@ function passingDeps(overrides: KitCheckDeps = {}): KitCheckDeps {
     printLayout: () => undefined,
     verifyRoleBudget: () => ({ ok: true, budget: 150, violations: [], allowed: [] }),
     printRoleBudget: () => undefined,
+    verifyGotchas: () => ({ ok: true, missing: [], present: ['agent-tdd'] }),
+    printGotchas: () => undefined,
     verifySubagents: () => ({
       ok: true,
       errors: [],

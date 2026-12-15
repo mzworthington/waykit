@@ -82,3 +82,7 @@ Template: [templates/adr.md](../../templates/adr.md).
 - Optionally append a one-line link to `docs/ADRs/README.md`.
 - Do **not** put ADRs under `~/.agents/handover/` (handovers are ephemeral; ADRs are project docs).
 - When arch-drift finds a norm exception without an ADR, recommend invoking this skill.
+
+## Gotchas
+
+_(None recorded yet.)_

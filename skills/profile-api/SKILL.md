@@ -2,8 +2,9 @@
 name: profile-api
 description: >-
   Cross-stack rules for public HTTP and event APIs: versioning, idempotency,
-  error envelopes, pagination, and contract-first changes. Use when designing or
-  reviewing REST/GraphQL/webhook APIs across languages.
+  error envelopes, pagination, and contract-first changes. Fire when designing
+  or reviewing REST/GraphQL/webhook APIs, or the user says "idempotency key",
+  "API versioning", "error envelope", or "contract-first" across languages.
 kind: profile
 phase: stack
 triggers:

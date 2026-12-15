@@ -2,8 +2,9 @@
 name: framework-nuxt
 description: >-
   Applies Nuxt 3 vertical-slice feature folders, SSR-safe data fetching, thin
-  Nitro server routes, and limited Pinia. Use when working in Nuxt projects,
-  useFetch, useAsyncData, or /server/api routes.
+  Nitro server routes, and limited Pinia. Fire when working in Nuxt projects or
+  the user mentions useFetch, useAsyncData, Nitro, /server/api, or "SSR-safe
+  composable".
 kind: profile
 phase: stack
 triggers:

@@ -40,6 +40,10 @@ import {
   printRoleSkillLineBudgetResult,
   verifyRoleSkillLineBudget
 } from '../skills/verify_role_skill_line_budget.js';
+import {
+  printRoleSkillGotchasResult,
+  verifyRoleSkillGotchas
+} from '../skills/verify_role_skill_gotchas.js';
 import { printSkillsLayoutResult, verifySkillsLayout } from '../skills/verify_skills_layout.js';
 import {
   printSubagentAllowlistResult,
@@ -350,15 +354,18 @@ export async function runKitCommand(command: KitCommand, ctx: RunKitContext): Pr
       printSkillProfileVerifyResult(skillProfiles);
       const budget = verifyRoleSkillLineBudget(repoDir);
       printRoleSkillLineBudgetResult(budget);
+      const gotchas = verifyRoleSkillGotchas(repoDir);
+      printRoleSkillGotchasResult(gotchas);
       const subagents = verifySubagentAllowlist(repoDir);
       printSubagentAllowlistResult(subagents);
       const stubs = verifySubagentStubs(repoDir);
       printSubagentStubResult(stubs);
-      const ok = layout.ok && skillProfiles.ok && budget.ok && subagents.ok && stubs.ok;
+      const ok =
+        layout.ok && skillProfiles.ok && budget.ok && gotchas.ok && subagents.ok && stubs.ok;
       printCliOutcome(
         cliOutcomeFromOk(ok),
         'verify',
-        ok ? 'layout, line budget, allowlist, stubs' : 'see errors above'
+        ok ? 'layout, line budget, gotchas, allowlist, stubs' : 'see errors above'
       );
       return status(ok);
     }

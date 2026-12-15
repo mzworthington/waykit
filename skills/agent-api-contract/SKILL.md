@@ -37,3 +37,7 @@ Follow [SOPs/api-contracts.md](../../SOPs/api-contracts.md).
 5. Hand behavior changes to [agent-tdd](../agent-tdd/SKILL.md); do not implement domain logic here.
 
 Write `~/.agents/handover/<project>/handover_api_contract.md` when complete.
+
+## Gotchas
+
+_(None recorded yet.)_

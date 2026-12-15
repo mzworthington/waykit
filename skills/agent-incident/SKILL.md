@@ -41,3 +41,7 @@ You stabilize and route - you do not skip RCA.
 5. **Follow-up** - Ensure regression coverage and telemetry gaps are handed to TDD/telemetry after mitigation.
 
 Write `~/.agents/handover/<project>/handover_incident.md` with timeline, impact, and next agent.
+
+## Gotchas
+
+_(None recorded yet.)_

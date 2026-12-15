@@ -1,7 +1,12 @@
 ---
 name: lang-rust-port
 description: >-
-  Port C, C++, Python, Go, JavaScript, or TypeScript to idiomatic Rust with matching behavior: tests first, Rust-shaped API, and a PORTING.md of deliberate differences.
+  Port C, C++, Python, Go, JavaScript, or TypeScript to idiomatic Rust with
+  matching behavior: tests first, Rust-shaped API, and a PORTING.md of
+  deliberate differences. Fire when the user says "port to Rust", "rewrite in
+  Rust", "translate this module to Rust", or "migrate from X to idiomatic Rust"
+  - not for greenfield Rust features (lang-rust) or Rust-only review
+  (lang-rust-review).
 kind: profile
 phase: stack
 triggers:

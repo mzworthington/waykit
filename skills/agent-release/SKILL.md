@@ -41,3 +41,7 @@ For the prove-it-then-PR COMPLETE gate (product verify → deslop → title), ru
 6. Optional: [agent-docs](../agent-docs/SKILL.md) for public surface updates.
 
 Write `~/.agents/handover/<project>/handover_release.md` when complete.
+
+## Gotchas
+
+_(None recorded yet.)_

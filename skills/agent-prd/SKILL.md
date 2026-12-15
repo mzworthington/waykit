@@ -70,3 +70,7 @@ Headings from [templates/prd.md](../../templates/prd.md): Metadata, Problem, Bel
 When the card is **ready**, next agent is `agent-user-stories` (then `agent-spec`). Do not implement in this role.
 
 **Memory DoD:** Persist the bet (belief, indicator, timebox, flag name/expiry) via the **memory** MCP as a project fact (never secrets), or mark Memory = n/a.
+
+## Gotchas
+
+_(None recorded yet.)_

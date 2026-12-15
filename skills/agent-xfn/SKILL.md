@@ -3,9 +3,10 @@ name: agent-xfn
 description: >-
   Plans and authors cross-functional quality tests (browser E2E, accessibility,
   security regression, load/performance) as part of the behavior catalog.
-  Separates Design planning (matrix, stubs) from post-wiring green. Use during
-  Design after functional TDD, for light XFN on small changes, or when the user
-  asks for Playwright/Cypress, a11y, OWASP/abuse cases, or load tests.
+  Separates Design planning (matrix, stubs) from post-wiring green. Fire when
+  the user says "XFN matrix", "add Playwright", "a11y/WCAG", "OWASP abuse cases",
+  "load test", or after functional TDD when Design needs non-functional suites -
+  not for domain unit/slice TDD (agent-tdd).
 kind: role
 phase: xfn
 triggers:
@@ -128,3 +129,9 @@ Prefer project tooling, then stack profile defaults:
 Write handover to `~/.agents/handover/<project>/handover_xfn.md` when the phase completes (update the same file after post-wiring green).
 
 **Memory DoD:** Persist agreed load/performance SLOs and apply thresholds via the **memory** MCP (never secrets), or mark Memory = n/a with reason in the handover. Refresh memory if SLOs change at green.
+
+## Gotchas
+
+- Authoring domain unit/slice tests here instead of agent-tdd.
+- Greening apply rows before Design matrix/stubs exist.
+- Treating path-filtered unit green as XFN proof.

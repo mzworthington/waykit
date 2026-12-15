@@ -152,3 +152,7 @@ Read only what the task needs:
 ## Handover
 
 When used as a lifecycle step, write `<repo>/.waykit/handover/<project>/handover_copy.md`: surfaces touched; before → after for slogan removals; deferred tells; glossary or tone exceptions; unanswered `[METRIC: …]` / `[PROOF: …]` placeholders.
+
+## Gotchas
+
+_(None recorded yet.)_

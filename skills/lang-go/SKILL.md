@@ -2,8 +2,9 @@
 name: lang-go
 description: >-
   Enforces idiomatic Go, hexagonal layout with interfaces at boundaries,
-  vertical-slice feature packages, and table-driven tests. Use when writing or
-  reviewing Go services, modules, or go.mod projects.
+  vertical-slice feature packages, and table-driven tests. Fire when writing or
+  reviewing Go services, when the user mentions go.mod, go test, golangci, or
+  "interfaces at the edge" in a Go repo.
 kind: profile
 phase: stack
 triggers:

@@ -54,3 +54,7 @@ Docs follow tests - not the other way around ([CODING_PHILOSOPHY.md](../../CODIN
 **Do not Diátaxis** a launch essay or "why I built X" post. That is the Practitioner essay format in `agent-copy`, not a tutorial quadrant.
 
 Write `~/.agents/handover/<project>/handover_docs.md` when used as a lifecycle step. Note whether a copy pass ran (or N/A for pure factual sync).
+
+## Gotchas
+
+_(None recorded yet.)_

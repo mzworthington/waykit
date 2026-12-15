@@ -65,3 +65,7 @@ Meaning lives in the document outline, not in class names or `div` + ARIA.
 - **Decorative:** `aria-hidden="true"` on glow, duplicate logos in a labelled brand link, and icon SVGs beside visible text.
 
 Static marketing pages follow the same rules as app UI. A landing page is still a document.
+
+## Gotchas
+
+_(None recorded yet.)_

@@ -33,6 +33,17 @@ interface SkillMeta {
   body: string;
 }
 
+function loadSkillReferenceText(skillDir: string): string {
+  const refsDir = path.join(skillDir, 'references');
+  if (!fs.existsSync(refsDir)) return '';
+  const chunks: string[] = [];
+  for (const file of fs.readdirSync(refsDir).sort()) {
+    if (!file.endsWith('.md')) continue;
+    chunks.push(fs.readFileSync(path.join(refsDir, file), 'utf8'));
+  }
+  return chunks.join('\n');
+}
+
 function loadSkillsMeta(skillsDir: string): Map<string, SkillMeta> {
   const map = new Map<string, SkillMeta>();
   if (!fs.existsSync(skillsDir)) return map;
@@ -40,7 +51,8 @@ function loadSkillsMeta(skillsDir: string): Map<string, SkillMeta> {
   const entries = fs.readdirSync(skillsDir, { withFileTypes: true });
   for (const entry of entries) {
     if (!entry.isDirectory()) continue;
-    const skillPath = path.join(skillsDir, entry.name, 'SKILL.md');
+    const skillDir = path.join(skillsDir, entry.name);
+    const skillPath = path.join(skillDir, 'SKILL.md');
     if (!fs.existsSync(skillPath)) continue;
 
     const content = fs.readFileSync(skillPath, 'utf8');
@@ -49,11 +61,13 @@ function loadSkillsMeta(skillsDir: string): Map<string, SkillMeta> {
 
     const name = yamlScalar(split.yaml, 'name')?.trim() || entry.name;
     const triggers = (yamlDashedList(split.yaml, 'triggers') ?? []).map((item) => item.toLowerCase());
+    const references = loadSkillReferenceText(skillDir);
 
     map.set(name, {
       name,
       triggers,
-      body: content
+      // Progressive disclosure: pattern checks cover SKILL.md + references/
+      body: references ? `${content}\n${references}` : content
     });
   }
   return map;

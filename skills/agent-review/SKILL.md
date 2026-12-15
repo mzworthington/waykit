@@ -3,8 +3,9 @@ name: agent-review
 description: >-
   Reviews pull request diffs against hexagonal boundaries, DDD language,
   vertical-slice cohesion, behavior-catalog impact, and XFN matrix completeness.
-  Use when the user asks for a PR review, diff walkthrough, or change-set quality
-  check before merge.
+  Fire when the user says "review this PR", "walk the diff", "change-set quality
+  check", "ready to merge?", or asks for a must-fix/should-fix/nit review before
+  merge - not for live incident RCA (agent-debug) or writing new features.
 kind: role
 phase: audit
 triggers:
@@ -47,3 +48,9 @@ You review change sets for craft and catalog honesty - not style nitpicks.
 ## Output
 
 Grouped findings: **must-fix** / **should-fix** / **nit**. Cite paths. Prefer GitHub MCP for PR metadata when available. Write `~/.agents/handover/<project>/handover_review.md` when used as a lifecycle gate.
+
+## Gotchas
+
+- Rubber-stamping without catalog/XFN impact.
+- Rewriting the feature instead of must-fix / should-fix / nit findings.
+- Skipping hexagonal / narrative-comment checks.

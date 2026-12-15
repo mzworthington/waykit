@@ -43,3 +43,7 @@ Follow [SOPs/db-migration.md](../../SOPs/db-migration.md). Prefer additive, onli
 Large dual-write application code stays on [agent-tdd](../agent-tdd/SKILL.md) gear 1+2; this role owns the migration sequence and safety.
 
 Write `~/.agents/handover/<project>/handover_migration.md` when complete.
+
+## Gotchas
+
+_(None recorded yet.)_

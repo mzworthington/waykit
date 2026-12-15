@@ -3,10 +3,11 @@ name: agent-pre-commit
 description: >-
   Discovers and runs git pre-commit hook checks before handover or commit,
   then fixes failures until green. Also enforces Conventional Commits for
-  commit subjects and PR titles (squash-merge uses the PR title). Use when
-  finishing implementation, before declaring work complete, when opening or
-  updating a PR, when the user asks to fix lint/build/hook errors, or when a
-  repo has .husky/pre-commit, .git/hooks/pre-commit, or .pre-commit-config.yaml.
+  commit subjects and PR titles (squash-merge uses the PR title). Fire when
+  finishing implementation, before COMPLETE, when opening/updating a PR, when
+  the user says "fix lint", "fix the hook", "pre-commit is red", "conventional
+  commit subject", or the repo has .husky/pre-commit, .git/hooks/pre-commit, or
+  .pre-commit-config.yaml - not as a substitute for TDD or debug RCA.
 kind: role
 phase: quality
 triggers:
@@ -144,3 +145,9 @@ When the worktree has changes, follow [SOPs/conventional-commits.md](../../SOPs/
 - **Always output** one commit subject `type(optional-scope): description`. The whole subject is at most 100 characters, imperative, lowercase start, no trailing period. Include `(WAY-123)` when a Linear issue was in play, and repeat the id in the body.
 - Stay on **main**. Leave the tree **uncommitted**. Do not `git commit`, push, or open a PR unless the user explicitly asks.
 - Type follows **behavior**, not file extension. Changes under `skills/`, `SOPs/`, `models/`, or `AGENTS.md` routing are `feat(skills):` / `feat(sops):` / `fix`, never `docs` just because they are Markdown.
+
+## Gotchas
+
+- Declaring COMPLETE after a path-filtered test instead of the repo hook.
+- Inventing non-conventional commit/PR subjects.
+- Skipping hook failures that CI still runs (e.g. format:check on workflow YAML).

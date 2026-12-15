@@ -3,11 +3,11 @@ name: agent-spec
 description: >-
   Eliminates requirement ambiguity and produces Gherkin acceptance scenarios,
   bounded-context maps, domain glossaries, cross-functional acceptance criteria,
-  and draft behavior-catalog notes for Design. Use when refining a settled
-  feature into Gherkin, modeling aggregates, or before implementation or test
-  authoring begins. For Linear backlog tickets (INVEST stories, wireframes),
-  use agent-user-stories first. For PRD / bet cards (belief, kill criteria,
-  experiment), use agent-prd first.
+  and draft behavior-catalog notes for Design. Fire when the user says "write the
+  Gherkin", "spec this feature", "remove ambiguity", "bounded context", or before
+  implementation/test authoring begins. For Linear INVEST tickets/wireframes use
+  agent-user-stories first; for PRD/bet cards (belief, kill criteria, experiment)
+  use agent-prd first - not this skill.
 kind: role
 phase: spec
 triggers:
@@ -91,3 +91,9 @@ Specifications are stakeholder-facing. Follow [CODING_PHILOSOPHY.md](../../CODIN
 Write handover to `~/.agents/handover/<project>/handover_spec.md` when the phase completes.
 
 **Memory DoD:** Persist new/changed glossary terms and stakeholder preferences via the **memory** MCP (never secrets), or mark Memory = n/a with reason in the handover.
+
+## Gotchas
+
+- Jumping to implementation or TDD before ambiguity is removed.
+- Drafting INVEST Linear tickets here instead of routing to agent-user-stories.
+- Writing PRD/bet cards (belief, kill criteria) instead of loading agent-prd.

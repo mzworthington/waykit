@@ -64,3 +64,7 @@ Play a claimed Security ticket via [quality-loops](../../SOPs/quality-loops.md):
 ## Output
 
 Structured audit report with severity, location, and remediation. Note XFN security-suite coverage (present / missing / N/A). Write handover to `~/.agents/handover/<project>/handover_audit.md` when complete.
+
+## Gotchas
+
+_(None recorded yet.)_
