@@ -53,6 +53,7 @@ describe('docs/today-jobs.md', () => {
       'daily',
       'feature',
       'context',
+      'session-hygiene',
       'wrong-tool',
       'ci-gate',
       'kit-graph',
@@ -70,6 +71,10 @@ describe('docs/today-jobs.md', () => {
     const feature = jobs.find((job) => job.id === 'feature')!;
     expect(feature.title).toBe('Starting a product feature');
     expect(feature.blurb).toMatch(/lifecycle path/);
+    const sessionHygiene = jobs.find((job) => job.id === 'session-hygiene')!;
+    expect(sessionHygiene.title).toBe('Session is rotting or stacking corrections');
+    expect(sessionHygiene.blurb).toMatch(/rewind|compact|fresh session/i);
+    expect(sessionHygiene.cmd).toMatch(/new task/i);
     expect(jobs.every((job) => job.cmd.length > 0 && job.actions.length === 3)).toBe(true);
     const wrongTool = jobs.find((job) => job.id === 'wrong-tool')!;
     expect(wrongTool.title).toBe('Wrong tool or made-up args');

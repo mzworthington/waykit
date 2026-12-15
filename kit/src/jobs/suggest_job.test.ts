@@ -17,4 +17,13 @@ describe('suggestJob', () => {
     assert.equal(c.jobId, 'feature');
     assert.equal(c.skill, 'agent-orchestrator');
   });
+
+  it('routes session rot and correction stacking to session-hygiene', () => {
+    const a = suggestJob('session hygiene: context rot after stacking corrections');
+    assert.equal(a.jobId, 'session-hygiene');
+    assert.match(a.cmd, /new task/i);
+
+    const b = suggestJob('we are in the dumb zone, need /compact with a hint');
+    assert.equal(b.jobId, 'session-hygiene');
+  });
 });
