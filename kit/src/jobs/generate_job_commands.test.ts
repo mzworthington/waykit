@@ -38,14 +38,15 @@ describe('generateJobCommands', () => {
     assert.match(measure, /wk measure-context/);
     assert.match(measure, /Waykit job `context`/);
 
-    assert.match(
-      fs.readFileSync(path.join(root, COMMANDS_DIR_REL, 'wk-job-suggest.md'), 'utf8'),
-      /wk job suggest/
-    );
-    assert.match(
-      fs.readFileSync(path.join(root, COMMANDS_DIR_REL, 'wk-launch-prompt.md'), 'utf8'),
-      /wk agents launch-prompt/
-    );
+    const suggest = fs.readFileSync(path.join(root, COMMANDS_DIR_REL, 'wk-job-suggest.md'), 'utf8');
+    assert.match(suggest, /wk job suggest/);
+    assert.match(suggest, /single argv/i);
+    assert.doesNotMatch(suggest, /wk job suggest "\$ARGUMENTS"/);
+
+    const launch = fs.readFileSync(path.join(root, COMMANDS_DIR_REL, 'wk-launch-prompt.md'), 'utf8');
+    assert.match(launch, /skills-only/i);
+    assert.match(launch, /do not.*launch/i);
+    assert.match(launch, /wk agents launch-prompt/);
   });
 
   it('verify fails when stubs are missing or stale', () => {
