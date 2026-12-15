@@ -438,4 +438,10 @@ describe('parseKitArgv', () => {
     assert.equal(parseKitArgv(['job'], opts).kind, 'usage');
     assert.equal(parseKitArgv(['job', 'suggest'], opts).kind, 'usage');
   });
+
+  it('parses commands generate and install', () => {
+    assert.deepEqual(parseKitArgv(['commands', 'generate'], opts), { kind: 'commands-generate' });
+    assert.deepEqual(parseKitArgv(['commands', 'install'], opts), { kind: 'commands-install' });
+    assert.equal(parseKitArgv(['commands'], opts).kind, 'usage');
+  });
 });

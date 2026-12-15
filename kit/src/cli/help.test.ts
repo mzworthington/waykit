@@ -26,6 +26,8 @@ describe('KIT_HELP', () => {
     assert.match(KIT_HELP, /role SKILL\.md line budget/);
     assert.match(KIT_HELP, /agents generate/);
     assert.match(KIT_HELP, /agents install/);
+    assert.match(KIT_HELP, /commands generate/);
+    assert.match(KIT_HELP, /commands install/);
     assert.match(KIT_HELP, /agents status/);
     assert.match(KIT_HELP, /launch-prompt/);
     assert.match(KIT_HELP, /loops \[status\|setup\]/);

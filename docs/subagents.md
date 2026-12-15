@@ -14,6 +14,23 @@ flowchart TB
   orch[agent-orchestrator] --> parent[Stay the parent router]
 ```
 
+## Command → Agent → Skill
+
+Claude’s [Command → Agent → Skill](https://github.com/shanraisshan/claude-code-best-practice/blob/main/orchestration-workflow/orchestration-workflow.md) demo (weather orchestrator) is **teaching material only** — not a required Waykit install. Map that metaphor onto this kit; do not invent a second orchestration vocabulary.
+
+| Claude demo layer | Waykit equivalent | Where it lives |
+|-------------------|-------------------|----------------|
+| **Command** (slash entry) | Job / host command | `docs/today-jobs.md` → `wk commands generate` → `~/.claude/commands` / `~/.cursor/commands` |
+| **Agent** (isolated window) | Host subagent stub | Allowlist → `agents/` → `wk agents install` |
+| **Skill** (playbook) | Role / stack skill | `skills/*/SKILL.md` (orchestrator stays parent) |
+
+Inner-loop commands (`/wk-debug`, `/wk-job-suggest`, `/wk-measure-context`, `/wk-launch-prompt`) invoke recipes; they do not replace `agent-orchestrator`. The parent still routes feature work and launches allowlisted specialists. Prefer a command over a one-off standalone agent for repeated shell recipes.
+
+```bash
+wk commands generate
+wk commands install
+```
+
 ## Launch flow
 
 The parent stays in chat. Allowlisted specialists run in a child window. IPC is the handover file. Procedure and the copy-paste Task prompt: [SOPs/subagent-launch.md](../SOPs/subagent-launch.md).
