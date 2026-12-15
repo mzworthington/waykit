@@ -94,3 +94,7 @@ flowchart TD
      > *"The decision frontier is clear. Do you confirm we have reached a shared understanding?"*
    - Do NOT proceed to execution or building until explicit user confirmation is received.
    - For a software feature: next is [agent-prd](../agent-prd/SKILL.md) when the kind is **bet** (or a full PRD was requested). Tiny **contracts** may skip PRD and go to [agent-user-stories](../agent-user-stories/SKILL.md) then [agent-spec](../agent-spec/SKILL.md).
+
+## Gotchas
+
+_(None recorded yet.)_

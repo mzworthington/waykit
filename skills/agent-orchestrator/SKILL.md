@@ -107,3 +107,7 @@ Read [references/scope-gate.md](./references/scope-gate.md) before routing. Keep
 Pure logic: the catalog test is the proof. No command transcript is required.
 
 A change that crosses a port (CLI, UI, worker, or an MCP write): the Done line names the command that was run and what it printed. An XFN apply row with no such run stays blocked.
+
+## Gotchas
+
+_(None recorded yet.)_

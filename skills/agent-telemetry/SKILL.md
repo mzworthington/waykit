@@ -64,3 +64,7 @@ You ensure the system is observable, traceable, and debuggable under load. Load 
 - For bets: leading indicator → event name; flag name → evaluation log/metric (or N/A).
 
 Write handover to `~/.agents/handover/<project>/handover_telemetry.md` when complete.
+
+## Gotchas
+
+_(None recorded yet.)_

@@ -12,6 +12,11 @@ import {
   type RoleSkillLineBudgetResult
 } from '../skills/verify_role_skill_line_budget.js';
 import {
+  printRoleSkillGotchasResult,
+  verifyRoleSkillGotchas,
+  type RoleSkillGotchasResult
+} from '../skills/verify_role_skill_gotchas.js';
+import {
   verifySkillsLayout,
   printSkillsLayoutResult,
   type SkillsLayoutResult
@@ -74,6 +79,8 @@ export interface KitCheckDeps {
   printLayout?: (result: SkillsLayoutResult) => void;
   verifyRoleBudget?: (repoDir: string) => RoleSkillLineBudgetResult;
   printRoleBudget?: (result: RoleSkillLineBudgetResult) => void;
+  verifyGotchas?: (repoDir: string) => RoleSkillGotchasResult;
+  printGotchas?: (result: RoleSkillGotchasResult) => void;
   verifySubagents?: (repoDir: string) => SubagentAllowlistResult;
   printSubagents?: (result: SubagentAllowlistResult) => void;
   verifyStubs?: (repoDir: string) => SubagentStubVerifyResult;
@@ -98,6 +105,8 @@ export async function runKitCheck(
   const printLayout = deps.printLayout ?? printSkillsLayoutResult;
   const verifyRoleBudget = deps.verifyRoleBudget ?? verifyRoleSkillLineBudget;
   const printRoleBudget = deps.printRoleBudget ?? printRoleSkillLineBudgetResult;
+  const verifyGotchas = deps.verifyGotchas ?? verifyRoleSkillGotchas;
+  const printGotchas = deps.printGotchas ?? printRoleSkillGotchasResult;
   const verifySubagents = deps.verifySubagents ?? verifySubagentAllowlist;
   const printSubagents = deps.printSubagents ?? printSubagentAllowlistResult;
   const verifyStubs = deps.verifyStubs ?? verifySubagentStubs;
@@ -167,6 +176,16 @@ export async function runKitCheck(
     path: repoDir
   });
   if (!roleBudget.ok) return finish(false);
+
+  const gotchas = verifyGotchas(repoDir);
+  if (!json) printGotchas(gotchas);
+  findings.push({
+    id: 'role-gotchas',
+    status: gotchas.ok ? 'ok' : 'fail',
+    path: repoDir,
+    detail: gotchas.missing.length ? gotchas.missing.join(',') : undefined
+  });
+  if (!gotchas.ok) return finish(false);
 
   const subagents = verifySubagents(repoDir);
   if (!json) printSubagents(subagents);

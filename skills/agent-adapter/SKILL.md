@@ -73,3 +73,7 @@ If this session plays a Linear issue, claim it ([SOPs/linear-ticket-workflow.md]
 - Notes for XFN green.
 
 Write handover to `~/.agents/handover/<project>/handover_impl.md` when complete.
+
+## Gotchas
+
+_(None recorded yet.)_

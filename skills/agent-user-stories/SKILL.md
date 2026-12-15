@@ -116,3 +116,7 @@ Skip complete stories. Rewrite missing Story / Given-When-Then / Out of scope / 
 ## After Linear
 
 Point to [agent-spec](../agent-spec/SKILL.md) when a story is ready to build. After a bet’s timebox, write the follow-up story (default-on + prune flag, or kill + prune slice) rather than leaving the flag forever.
+
+## Gotchas
+
+_(None recorded yet.)_

@@ -70,3 +70,7 @@ Read only what the task needs:
 ## Handover
 
 Write `~/.agents/handover/<project>/handover_prune.md` using [templates/handover.md](../../templates/handover.md). Phase = `maintenance`. Required sections live in the dead-code SOP §7 (removed / simplified / deferred / backlogs).
+
+## Gotchas
+
+_(None recorded yet.)_

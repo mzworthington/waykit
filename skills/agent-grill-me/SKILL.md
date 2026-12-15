@@ -1,8 +1,11 @@
 ---
 name: agent-grill-me
 description: >-
-  Stateless interactive interview loop to stress-test loose ideas and early concepts
-  before writing code or specs. Runs without creating or modifying workspace files.
+  Stateless interactive interview loop to stress-test loose ideas and early
+  concepts before writing code or specs. Fire when the user says "grill me",
+  "/grill-me", "interview this idea", "explore the concept", or wants an
+  ungrillable-boundary check with no workspace writes - not for settled PRDs
+  (agent-prd) or Gherkin specs (agent-spec).
 kind: role
 phase: spec
 triggers:
@@ -50,3 +53,7 @@ This skill is a **stateless user-invoked wrapper** around the core primitive [ag
 When the decision frontier empties and the user confirms shared understanding:
 1. Output a concise executive summary of the settled choices and scope boundaries.
 2. If the grilled idea is a software feature/system: when it is a **bet**, offer [agent-prd](../agent-prd/SKILL.md) first; then Linear INVEST stories via [agent-user-stories](../agent-user-stories/SKILL.md), then [agent-spec](../agent-spec/SKILL.md) (`to-spec`) for Gherkin. Tiny contracts may skip the PRD.
+
+## Gotchas
+
+_(None recorded yet.)_

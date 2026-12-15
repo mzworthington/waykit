@@ -87,3 +87,7 @@ Write `~/.agents/handover/<project>/handover_posthog.md` (Phase = telemetry) wit
 - Storing the project API key in memory MCP or the handover
 - Stacking the `posthog` MCP profile onto `default`
 - Treating Cloudflare RUM as a PostHog substitute
+
+## Gotchas
+
+_(None recorded yet.)_

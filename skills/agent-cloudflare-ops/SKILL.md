@@ -87,3 +87,7 @@ Write `~/.agents/handover/<project>/handover_cloudflare_ops.md` (Phase = telemet
 - Using `autoInstall` on grey-cloud GitHub Pages origins
 - Storing `siteToken` in memory MCP or the handover
 - Opening the full feature lifecycle for a missing snippet
+
+## Gotchas
+
+_(None recorded yet.)_

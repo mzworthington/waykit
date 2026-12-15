@@ -111,7 +111,18 @@ tools: []                     # optional CLI/tool hints for the agent
 ---
 ```
 
-**Skill length budget:** Role `SKILL.md` bodies must stay under 150 lines (`wk verify` fails otherwise). Put long procedures in [SOPs/](../SOPs/) or a skill-local `references/` folder (see [agent-copy](./agent-copy/SKILL.md), [agent-debug](./agent-debug/SKILL.md), [agent-orchestrator](./agent-orchestrator/SKILL.md), [agent-prune](./agent-prune/SKILL.md)).
+**Skill length budget:** Role `SKILL.md` bodies must stay under 150 lines (`wk verify` fails otherwise). Put long procedures in [SOPs/](../SOPs/) or a skill-local `references/` folder (see [agent-copy](./agent-copy/SKILL.md), [agent-debug](./agent-debug/SKILL.md), [agent-orchestrator](./agent-orchestrator/SKILL.md), [agent-prune](./agent-prune/SKILL.md), [agent-tdd](./agent-tdd/SKILL.md)).
+
+**Progressive disclosure (do not railroad):** Role bodies state **goals + constraints** that push the model off weak defaults. Long numbered step dumps, matrices, and optional procedures live under `references/` (or SOPs). The body links them; it does not prescribe every turn. Keep TDD Guard, hexagonal purity, and other hard invariants in the body.
+
+**Gotchas (required for `kind: role`):** Every role skill carries a **Gotchas** section - failure points that most often shove the model back onto bad defaults. Put it in the body as `## Gotchas` or in `references/gotchas.md`. An empty stub (`_(None recorded yet.)_`) is allowed once; fill it when a real miss lands. `wk verify` fails when a role skill omits the convention.
+
+**Description = trigger (not a marketing summary):** Frontmatter `description` answers **when should I fire?** Use third person, WHAT + WHEN, and concrete example phrases the user (or router) might say. Prefer fire conditions over capability blurbs. When a stack profile is thin, **deepen its triggers/description** - do not delete the profile. Audit checklist:
+
+1. Does the description name the fire conditions (bug, TDD loop, PR review, …)?
+2. Are there example phrases or symptoms, not only a product summary?
+3. Would a routing eval miss-rate drop if this were the only signal?
+4. After edits, `wk eval` (skill-trigger harness) and routing-matrix / co-located suites still pass - or are updated with named intent.
 
 **Context budget:** Always-on bootstrap stays thin ([AGENTS.md](../AGENTS.md)); load SOPs/philosophy via file read or **kit-knowledge** MCP. See [SOPs/context-budget.md](../SOPs/context-budget.md). Match installed MCP profile to skill `mcp:` frontmatter - one profile per session.
 
@@ -121,7 +132,8 @@ tools: []                     # optional CLI/tool hints for the agent
 
 - Add project-specific rules in **your app repo** (`.cursor/skills/` or a local overlay), not here.
 - Add new languages/frameworks by copying a profile skill and adjusting frontmatter.
-- Keep role skills focused on behavior and output schema; keep stack detail in profiles.
+- Keep role skills focused on goals, constraints, Gotchas, and output schema; move railroaded step lists to `references/` or SOPs. Keep stack detail in profiles.
+- Write `description` as a fire-condition trigger with example phrases; deepen thin stack profiles instead of removing them.
 - Prefer **Mermaid** for architecture/flow diagrams in skill docs and outputs. Do not add ASCII/box-drawing **diagrams** ([CODING_PHILOSOPHY.md](../CODING_PHILOSOPHY.md) §8). TTY CLI chrome (banners, prompt frames) is ASCII on purpose.
 - Co-locate skill unit evals under `skills/<skill-name>/evals/eval.json` (see [evals/README.md](../evals/README.md) for the hybrid evals model).
 - Thin host subagent stubs: [agents/](../agents/) from [subagents.yaml](./subagents.yaml) (`wk agents generate`).
