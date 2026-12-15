@@ -5,6 +5,11 @@ set -eu
 
 REPO_DIR="$(git rev-parse --show-toplevel)"
 
+# Conventional subject before the slow checks. An editor commit has no message yet.
+if [ -f "${REPO_DIR}/templates/git/commit-subject-first.sh" ]; then
+  sh "${REPO_DIR}/templates/git/commit-subject-first.sh"
+fi
+
 echo "=== Pre-Commit Quality & Security Gate ==="
 
 if git diff --cached --name-only | grep -qx 'infra/cloudflare/hosting.yaml'; then

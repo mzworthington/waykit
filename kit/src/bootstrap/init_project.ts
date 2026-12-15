@@ -38,7 +38,9 @@ export function installGitHooks(options: {
     fs.mkdirSync(hooksDir, { recursive: true });
   }
   const hookPath = path.join(hooksDir, 'pre-commit');
-  const hookScript = `#!/usr/bin/env bash\n# Pre-Commit Security & Quality Gate via Waykit\nset -e\nWK="$HOME/.agents/bin/kit"\nif [ -x "$WK" ]; then\n  "$WK" audit\nelif command -v wk >/dev/null 2>&1; then\n  wk audit\nfi\n`;
+  const subjectFirst = path.join(options.kitRepoDir, 'templates', 'git', 'commit-subject-first.sh');
+  const quotedSubject = `'${subjectFirst.replace(/'/g, `'\\''`)}'`;
+  const hookScript = `#!/usr/bin/env bash\n# Pre-Commit Security & Quality Gate via Waykit\nset -e\nif [ -f ${quotedSubject} ]; then\n  sh ${quotedSubject}\nfi\nWK="$HOME/.agents/bin/kit"\nif [ -x "$WK" ]; then\n  "$WK" audit\nelif command -v wk >/dev/null 2>&1; then\n  wk audit\nfi\n`;
   fs.writeFileSync(hookPath, hookScript, { mode: 0o700 });
   console.log(`✅ Installed pre-commit hook to ${hookPath}`);
 
