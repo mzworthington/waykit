@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-15
+
+### 🚀 Features
+
+- *(git)* Reject non-conventional subjects before slow pre-commit checks
+
 ## 2026-12-14
 
 ### 🐛 Bug Fixes
