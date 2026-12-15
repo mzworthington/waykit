@@ -32,6 +32,11 @@ import {
   type SubagentStubVerifyResult
 } from '../skills/generate_subagent_stubs.js';
 import {
+  printJobCommandResult,
+  verifyJobCommands,
+  type JobCommandVerifyResult
+} from '../jobs/generate_job_commands.js';
+import {
   measureContextBudget,
   printContextBudget,
   type ContextBudgetResult
@@ -85,6 +90,8 @@ export interface KitCheckDeps {
   printSubagents?: (result: SubagentAllowlistResult) => void;
   verifyStubs?: (repoDir: string) => SubagentStubVerifyResult;
   printStubs?: (result: SubagentStubVerifyResult) => void;
+  verifyCommands?: (repoDir: string) => JobCommandVerifyResult;
+  printCommands?: (result: JobCommandVerifyResult) => void;
   exportRules?: (targetDir: string, checkOnly: boolean) => boolean;
   evals?: (repoDir: string) => boolean;
   edd?: (options: EddCliOptions) => Promise<number | null>;
@@ -111,6 +118,8 @@ export async function runKitCheck(
   const printSubagents = deps.printSubagents ?? printSubagentAllowlistResult;
   const verifyStubs = deps.verifyStubs ?? verifySubagentStubs;
   const printStubs = deps.printStubs ?? printSubagentStubResult;
+  const verifyCommands = deps.verifyCommands ?? verifyJobCommands;
+  const printCommands = deps.printCommands ?? printJobCommandResult;
   const exportRules = deps.exportRules ?? exportIDERules;
   const evals = deps.evals ?? runEvals;
   const edd = deps.edd ?? handleEddEvalCli;
@@ -206,6 +215,16 @@ export async function runKitCheck(
     detail: stubs.errors.length ? stubs.errors.join('; ') : undefined
   });
   if (!stubs.ok) return finish(false);
+
+  const commands = verifyCommands(repoDir);
+  if (!json) printCommands(commands);
+  findings.push({
+    id: 'job-commands',
+    status: commands.ok ? 'ok' : 'fail',
+    path: repoDir,
+    detail: commands.errors.length ? commands.errors.join('; ') : undefined
+  });
+  if (!commands.ok) return finish(false);
 
   const ontology = ontologyCheck(repoDir);
   findings.push({ id: 'ontology', status: ontology.ok ? 'ok' : 'fail', path: repoDir });

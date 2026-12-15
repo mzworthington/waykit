@@ -11,6 +11,7 @@ Windsurf is **rules-only forever**. `wk export-rules` / `wk align` keep `.windsu
 | Rules | `CLAUDE.md` (no `.cursorrules`; Cursor injects both) | `CLAUDE.md` | `.github/copilot-instructions.md` | `GEMINI.md` |
 | TDD hooks | `.cursor/hooks.json` and `.cursor/hooks/waykit-tdd-guard.sh` (`wk tdd-guard install`) | `.claude/settings.json` hooks | not installed | not installed |
 | Opt-in hooks | `wk hooks install` (format + Stop verify; optional `--with-telemetry`) | same writers into `.claude/settings.json` | not installed | not installed |
+| Inner-loop commands | `~/.cursor/commands` (`wk commands install`) | `~/.claude/commands` (`wk commands install`) | not installed | not installed |
 | Project MCP | `.cursor/mcp.json` | `.mcp.json` | `.vscode/mcp.json` (`servers`) and shared `.mcp.json` | `.agents/mcp_config.json` |
 | User MCP | `~/.cursor/mcp.json` | `~/.claude.json` (`mcpServers`) | `~/.copilot/mcp-config.json` | `~/.gemini/config/mcp_config.json` |
 | Model overlay | `models/hosts/cursor.yaml` | `models/hosts/claude.yaml` | `models/hosts/copilot.yaml` | `models/hosts/antigravity.yaml` |
@@ -45,9 +46,13 @@ Which roles may become Cursor/Claude **subagents** (fresh window) vs stay skills
 ```bash
 wk agents generate
 wk agents install
+wk commands generate
+wk commands install
 ```
 
 `wk agents install` (also `wk align . --write` and `wk sync --install`) copies kit stubs into **user** `~/.cursor/agents` and `~/.claude/agents`. It does not write the product repo’s `.cursor/agents`, and it does not invent Copilot or Antigravity agent dirs. Launch contract: [subagent launch](/SOPs/subagent-launch). Run `wk agents status` for launch vs skills-only. `WK_SUBAGENTS=0` in the host’s start shell keeps specialists as skills in the parent without uninstalling stubs. Print the Task body with `wk agents launch-prompt --skill <id>`. Parallel writers: [git worktrees](/SOPs/git-worktrees) — create from primary `HEAD`, pass the **same** directory to `--worktree` (Claude’s `.claude/worktrees/<name>` or a sibling path, not both).
+
+`wk commands generate` writes thin slash-command prompts under kit `commands/` from [Jobs for today](./today-jobs.md) (debug, measure-context) plus `job suggest` and `agents launch-prompt` recipes. `wk commands install` copies them into **user** `~/.claude/commands` and `~/.cursor/commands` (Cursor bodies drop YAML frontmatter). These are on-demand host commands — they do **not** grow `AGENTS.md` or change `wk measure-context`. Metaphor map: [subagents](./subagents.md#command--agent--skill).
 
 OAuth popups differ (Cursor vs Claude vs VS Code). Stdio servers that need env vars still need those vars in the process that launches the host.
 

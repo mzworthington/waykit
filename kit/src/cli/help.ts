@@ -16,6 +16,7 @@ export const KIT_HELP_TOPICS = [
   'check',
   'eval',
   'agents',
+  'commands',
   'tdd-guard',
   'hooks',
   'loops'
@@ -63,11 +64,13 @@ Commands:
   eval                 Run skill-trigger evals, or EDD subcommands (run|watch|report|ci|shadow|dataset|miss-rate)
   export-rules [dir]   Copy the host-pointer stub into Cursor, Claude, Copilot, Gemini/Antigravity, and Windsurf filenames
   metrics              Display telemetry analytics summary for subagent phase handovers
-  verify               Verify skills layout, role SKILL.md line budget, subagent allowlist, and thin agent stubs
+  verify               Verify skills layout, role SKILL.md line budget, subagent allowlist, thin agent stubs, and job commands
   agents generate      Write thin Cursor/Claude agent stubs under agents/ from skills/subagents.yaml
   agents install       Copy those stubs into ~/.cursor/agents and ~/.claude/agents (user scope; not the app repo)
   agents status        Print launch vs skills-only, miss-rate freeze, and expand-kill
   agents launch-prompt Print the parent Task prompt for an allowlisted specialist
+  commands generate    Write inner-loop slash commands under commands/ from docs/today-jobs.md
+  commands install     Copy those commands into ~/.claude/commands and ~/.cursor/commands (user scope)
   subagents status     Alias of agents status
   sync                 Sync official external skills (Cloudflare, Vercel); also refreshes user kit subagent stubs
   measure-context      Report always-on context budget; pass roots to sum a workspace
@@ -127,6 +130,8 @@ Examples:
   ${CLI_BIN} agents install
   ${CLI_BIN} agents status
   ${CLI_BIN} agents launch-prompt --skill agent-tdd --project demo
+  ${CLI_BIN} commands generate
+  ${CLI_BIN} commands install
   ${CLI_BIN} ontology check
   ${CLI_BIN} memory lint
   ${CLI_BIN} model resolve --skill agent-tdd --spec-complete --host cursor
@@ -240,6 +245,16 @@ ${CLI_BIN} agents generate|install|status|launch-prompt
   ${CLI_BIN} agents launch-prompt --skill agent-tdd --project demo
   ${CLI_BIN} agents launch-prompt --skill agent-tdd --project demo --worktree ../demo-wt-tdd
   ${CLI_BIN} subagents status   (alias)
+`;
+    case 'commands':
+      return `
+${CLI_BIN} commands generate|install
+
+  Inner-loop slash commands from Jobs-for-today (Claude + Cursor).
+  Does not change always-on AGENTS.md / measure-context.
+
+  ${CLI_BIN} commands generate
+  ${CLI_BIN} commands install
 `;
     case 'loops':
       return `

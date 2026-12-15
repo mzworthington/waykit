@@ -44,6 +44,8 @@ export type KitCommand =
   | { kind: 'agents-generate' }
   | { kind: 'agents-install' }
   | { kind: 'agents-status'; json: boolean }
+  | { kind: 'commands-generate' }
+  | { kind: 'commands-install' }
   | {
       kind: 'agents-launch-prompt';
       skill: string;
@@ -154,6 +156,7 @@ const MODEL_RESOLVE_USAGE = cliUsage(
 const AGENTS_USAGE = cliUsage(
   'agents generate|install|status|launch-prompt [--skill <id>] [--project <name>] [--linear <id>] [--handover <path>] [--worktree <path>] [--next <skill>] [--dod <text>]'
 );
+const COMMANDS_USAGE = cliUsage('commands generate|install');
 const SUBAGENTS_USAGE = cliUsage('subagents status [--json]');
 const SITE_ASSEMBLE_USAGE = cliUsage('site assemble [--out <dir>]');
 const COMMIT_MSG_USAGE = cliUsage('commit-msg [--message <subject>] [file]');
@@ -290,6 +293,16 @@ export function parseKitArgv(argv: string[], opts: ParseKitArgvOptions): KitComm
         };
       }
       return { kind: 'usage', message: AGENTS_USAGE };
+    }
+
+    case 'commands': {
+      if (rest[0] === 'generate') {
+        return { kind: 'commands-generate' };
+      }
+      if (rest[0] === 'install') {
+        return { kind: 'commands-install' };
+      }
+      return { kind: 'usage', message: COMMANDS_USAGE };
     }
 
     case 'subagents': {

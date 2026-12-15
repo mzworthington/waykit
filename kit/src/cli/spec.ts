@@ -122,6 +122,12 @@ export const KIT_COMMAND_TREE: Readonly<Record<string, KitCommandNode>> = {
       }
     }
   },
+  commands: {
+    subs: {
+      generate: {},
+      install: {}
+    }
+  },
   subagents: { subs: { status: { flags: [{ name: '--json' }] } } },
   sync: {
     flags: [{ name: '--install' }, { name: '--update' }, { name: '--dry-run' }, { name: '--force' }]

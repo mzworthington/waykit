@@ -4,6 +4,12 @@ import path from 'path';
 import { exportIDERules } from '../bootstrap/export_ide_rules.js';
 import { bootstrapProject } from '../bootstrap/bootstrap_project.js';
 import { initProject } from '../bootstrap/init_project.js';
+import {
+  generateJobCommands,
+  printJobCommandResult,
+  verifyJobCommands
+} from '../jobs/generate_job_commands.js';
+import { installUserJobCommands } from '../jobs/install_job_commands.js';
 import { parseTodayJobsMarkdown, suggestJob } from '../jobs/suggest_job.js';
 import { ghGitHubPort } from '../doctor/github.js';
 import { alignProject, printAlignResult } from '../align/align_project.js';
@@ -360,12 +366,22 @@ export async function runKitCommand(command: KitCommand, ctx: RunKitContext): Pr
       printSubagentAllowlistResult(subagents);
       const stubs = verifySubagentStubs(repoDir);
       printSubagentStubResult(stubs);
+      const commands = verifyJobCommands(repoDir);
+      printJobCommandResult(commands);
       const ok =
-        layout.ok && skillProfiles.ok && budget.ok && gotchas.ok && subagents.ok && stubs.ok;
+        layout.ok &&
+        skillProfiles.ok &&
+        budget.ok &&
+        gotchas.ok &&
+        subagents.ok &&
+        stubs.ok &&
+        commands.ok;
       printCliOutcome(
         cliOutcomeFromOk(ok),
         'verify',
-        ok ? 'layout, line budget, gotchas, allowlist, stubs' : 'see errors above'
+        ok
+          ? 'layout, line budget, gotchas, allowlist, stubs, commands'
+          : 'see errors above'
       );
       return status(ok);
     }
@@ -542,6 +558,25 @@ export async function runKitCommand(command: KitCommand, ctx: RunKitContext): Pr
         'ok',
         'agents install',
         `${result.written.length} file(s) in ~/.cursor/agents and ~/.claude/agents`
+      );
+      return 0;
+    }
+
+    case 'commands-generate': {
+      const files = generateJobCommands(repoDir);
+      printCliOutcome('ok', 'commands generate', `${files.length} command(s) under commands/`);
+      return 0;
+    }
+
+    case 'commands-install': {
+      const result = installUserJobCommands({
+        kitRepoDir: repoDir,
+        homedir: ctx.homedir ?? os.homedir()
+      });
+      printCliOutcome(
+        'ok',
+        'commands install',
+        `${result.written.length} file(s) in ~/.claude/commands and ~/.cursor/commands`
       );
       return 0;
     }

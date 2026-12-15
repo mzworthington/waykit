@@ -60,6 +60,8 @@ describe('docs/kit.md', () => {
       'wk agents install',
       'wk agents status',
       'wk agents launch-prompt',
+      'wk commands generate',
+      'wk commands install',
       'wk ontology generate',
       'wk mcp <profile>',
       'wk audit',
