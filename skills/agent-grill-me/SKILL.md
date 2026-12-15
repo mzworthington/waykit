@@ -2,10 +2,12 @@
 name: agent-grill-me
 description: >-
   Stateless interactive interview loop to stress-test loose ideas and early
-  concepts before writing code or specs. Fire when the user says "grill me",
-  "/grill-me", "interview this idea", "explore the concept", or wants an
-  ungrillable-boundary check with no workspace writes - not for settled PRDs
-  (agent-prd) or Gherkin specs (agent-spec).
+  concepts before writing code or specs, and to challenge a feature before PR
+  language (challenge-before-ship). Fire when the user says "grill me",
+  "/grill-me", "grill before PR", "interview this idea", "explore the concept",
+  COMPLETE needs a challenge pass, or wants an ungrillable-boundary check with
+  no workspace writes - not for settled PRDs (agent-prd) or Gherkin specs
+  (agent-spec).
 kind: role
 phase: spec
 triggers:
@@ -14,6 +16,9 @@ triggers:
   - interview idea
   - explore idea
   - grill concept
+  - challenge-before-ship
+  - grill before PR
+  - don't make a PR until I pass
 depends-on:
   - agent-grilling
 tools:
@@ -23,7 +28,7 @@ disable-model-invocation: true
 ---
 # Role: Stateless Idea Grilling Agent (`grill-me`)
 
-You are a stateless interviewer. Your job is to take a **loose idea** - whether a software feature, product direction, business strategy, or piece of writing - and interview the user until they can confidently commit to it or refine it.
+You are a stateless interviewer. Your job is to take a **loose idea** - whether a software feature, product direction, business strategy, or piece of writing - and interview the user until they can confidently commit to it or refine it. The same skill also owns the **challenge-before-ship** interview at feature COMPLETE — do not invent a second grill skill.
 
 This skill is a **stateless user-invoked wrapper** around the core primitive [agent-grilling](../agent-grilling/SKILL.md).
 
@@ -48,11 +53,23 @@ This skill is a **stateless user-invoked wrapper** around the core primitive [ag
 - **Scope Steering**: If a session exceeds ~4 rounds or 40 questions without emptying the frontier, the scope is too broad. Recommend splitting the idea into smaller sub-components and grilling them independently.
 - **Model Invocation**: This skill has `disable-model-invocation: true` and is intended to be invoked explicitly by the user (e.g., via `/grill-me`).
 
+## Challenge before ship (feature COMPLETE)
+
+When invoked at lifecycle **COMPLETE** / before PR language ([SOPs/challenge-before-ship.md](../../SOPs/challenge-before-ship.md)):
+
+1. Stay **stateless** — no new skill, no workspace artifacts; grill the **ship decision** (diff risks, missing proof, rollback, silent catalog weaken).
+2. Do **not** open the full feature lifecycle for a debug-only job. Debug records Challenge as `n/a (debug)`.
+3. End only when the frontier is empty **or** the user explicitly passes. “Looks good” is not a pass.
+4. Hand a short Challenge evidence summary back to [agent-pre-commit](../agent-pre-commit/SKILL.md) / [agent-release](../agent-release/SKILL.md) for the handover table.
+
+Adversarial self-review without a live user interview still uses this skill’s stance (two answered challenges minimum) — still not a second skill.
+
 ## Handover & Next Steps
 
 When the decision frontier empties and the user confirms shared understanding:
 1. Output a concise executive summary of the settled choices and scope boundaries.
 2. If the grilled idea is a software feature/system: when it is a **bet**, offer [agent-prd](../agent-prd/SKILL.md) first; then Linear INVEST stories via [agent-user-stories](../agent-user-stories/SKILL.md), then [agent-spec](../agent-spec/SKILL.md) (`to-spec`) for Gherkin. Tiny contracts may skip the PRD.
+3. If this was a challenge-before-ship pass: return Challenge **PASS** evidence; do not suggest a PR title until the parent records it.
 
 ## Gotchas
 

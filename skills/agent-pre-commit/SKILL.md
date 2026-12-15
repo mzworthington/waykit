@@ -138,6 +138,17 @@ When completing a lifecycle phase, include in the handover:
 
 Do not mark **COMPLETE** while hook checks are failing. Mirror the Goal table after Pre-commit in [templates/handover.md](../../templates/handover.md). Hook green is not product proof: port-crossing changes still need [agent-ship](../agent-ship/SKILL.md) before COMPLETE.
 
+## 5b. Challenge before ship (feature COMPLETE)
+
+Before feature / release COMPLETE or PR title language, enforce [SOPs/challenge-before-ship.md](../../SOPs/challenge-before-ship.md):
+
+| Job | Requirement |
+|-----|-------------|
+| Feature / new capability / release | Challenge **PASS** via [agent-grill-me](../agent-grill-me/SKILL.md), adversarial self-review (≥2 answered challenges), prove-it Done line / ship-verify, **or** `skipped: <reason>`. Else **BLOCKED**. |
+| Debug-only | Do **not** force grill-me. Record Challenge `n/a (debug)` (optional). Debug board Prove + hook PASS is enough. |
+
+Hook green alone is not a challenge pass. Reuse `agent-grill-me`; do not invent a second grill skill. Mirror the Challenge table in the handover before Goal.
+
 ## 6. Commit messages
 
 When the worktree has changes, follow [SOPs/conventional-commits.md](../../SOPs/conventional-commits.md) and [SOPs/linear-ticket-workflow.md](../../SOPs/linear-ticket-workflow.md). Do this on every completion reply, including when the user only asked to run this gate.

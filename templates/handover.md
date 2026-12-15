@@ -57,9 +57,9 @@ Incomplete DoD ⇒ Status must be **BLOCKED**, not COMPLETE.
 | **xfn** (green) | Every **apply** row Green status = green (or BLOCKED with owner); how-to-run documented; refresh memory if SLOs changed |
 | **impl** (adapter deep-dive) | Large adapters wired without domain rule changes; stayed-within Design maps **or** revised maps re-aligned; fixtures needed by XFN noted |
 | **audit** | Security + arch findings recorded; catalog/XFN completeness checked (missing apply suites or silent rewrites = fail) |
-| **debug** | Root cause stated; debug board updated; reproduce + proof gates passed for the symptom class; regression test added when domain logic changed. See [SOPs/hypothesis-driven-debug.md](../SOPs/hypothesis-driven-debug.md) |
+| **debug** | Root cause stated; debug board updated; reproduce + proof gates passed for the symptom class; regression test added when domain logic changed. Challenge before ship is **n/a (debug)** — do not force `agent-grill-me`. See [SOPs/hypothesis-driven-debug.md](../SOPs/hypothesis-driven-debug.md), [SOPs/challenge-before-ship.md](../SOPs/challenge-before-ship.md) |
 | **telemetry** | Instrumentation added; XFN load SLOs (if any) mapped to metrics/alerts or explicit N/A; bet leading indicator + flag evaluation mapped or N/A. Cloudflare RUM/beacon diagnosis (`agent-cloudflare-ops`) inventories live vs IaC and proves HTTP/MCP evidence. PostHog SDK / empty events (`agent-posthog`) uses the official MCP, cookieless defaults, and a privacy notice. When product-signal-intake ran, the findings table is in the handover. Coding-agent tokens / cost / `gen_ai.*` traces are [coding-agent-observability](../SOPs/coding-agent-observability.md) (community SigNoz Docker; Cloud Agents → SigNoz Cloud). Fleet CI / RUM / scout filing is [quality-loops](../SOPs/quality-loops.md) |
-| **release** | Prior phase DoDs satisfied; [agent-ship](../skills/agent-ship/SKILL.md) product verify recorded for port crossings (or pure-logic unit proof); conventional PR title; catalog + matrix summary reported; flags include expiry and rollback ([SOPs/release.md](../SOPs/release.md)); open bets have a confirm/kill next step |
+| **release** | Prior phase DoDs satisfied; **Challenge before ship** PASS or explicit skip reason ([SOPs/challenge-before-ship.md](../SOPs/challenge-before-ship.md), reuse `agent-grill-me`); [agent-ship](../skills/agent-ship/SKILL.md) product verify for port crossings (or pure-logic unit proof); conventional PR title only after Challenge; catalog + matrix summary reported; flags include expiry and rollback ([SOPs/release.md](../SOPs/release.md)); open bets have a confirm/kill next step |
 | **maintenance** | Prune/complexity/migration batch complete; expired flags / killed slices handled when in scope; backlog rows updated; pre-commit green. See [SOPs/dead-code.md](../SOPs/dead-code.md), [SOPs/complexity-hotspots.md](../SOPs/complexity-hotspots.md) |
 
 ## Memory (required for spec / xfn when durable facts exist)
@@ -99,6 +99,17 @@ Pointers to files, decisions, constraints, and (for telemetry) load/performance 
 | **Hook** | `.husky/pre-commit` / `.pre-commit-config.yaml` / none |
 | **Commands run** | e.g. `pnpm lint`, `pnpm typecheck` |
 | **Status** | PASS \| FAIL (do not mark COMPLETE if FAIL) |
+
+## Challenge (before ship / feature COMPLETE)
+
+See [SOPs/challenge-before-ship.md](../SOPs/challenge-before-ship.md). Feature COMPLETE stays **BLOCKED** without PASS or skip reason. Debug: `n/a (debug)` — do not force grill-me. Reuse [agent-grill-me](../skills/agent-grill-me/SKILL.md); do not invent a second grill skill.
+
+| Field | Value |
+|-------|-------|
+| **Path** | feature \| debug \| skip |
+| **Method** | grill-me \| adversarial-self-review \| prove-it \| n/a (debug) \| skipped |
+| **Evidence** | Challenge summary, Done line / verifier, or skip reason |
+| **Status** | PASS \| BLOCKED (do not mark COMPLETE if BLOCKED on feature path) |
 
 ## Goal (user ask)
 
