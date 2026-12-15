@@ -17,6 +17,7 @@ export const KIT_HELP_TOPICS = [
   'eval',
   'agents',
   'tdd-guard',
+  'hooks',
   'loops'
 ] as const;
 
@@ -83,6 +84,7 @@ Commands:
   site assemble        Copy web/dist plus public Markdown into site/ (needs web build first; optional --out)
   commit-msg           Check a commit subject or PR title (conventional commits)
   tdd-guard            Host TDD hooks (stdin JSON); install|enable|disable
+  hooks                Opt-in format/stop/telemetry hooks; Claude allowlist helper
   loops [status|setup] Cursor Automations catalog, dashboard MCP checklist, project pack (alias: automations)
   completion <shell>   Print a live tab-completion stub (zsh or bash)
   completion install   Write the stub once; verbs stay in sync with this wk
@@ -267,6 +269,24 @@ ${CLI_BIN} tdd-guard [hook|install|enable|disable] [dir]
 
   Claude users may still install the upstream plugin for LLM validation:
   https://github.com/nizos/tdd-guard
+`;
+    case 'hooks':
+      return `
+${CLI_BIN} hooks [hook|install|enable|disable|allowlist] [dir]
+
+  Opt-in host hooks beyond TDD Guard (format after edits, Stop verify nudge,
+  optional skill-invocation telemetry). Composes with tdd-guard; never replaces it.
+
+  (no args / hook)       Read hook JSON on stdin (PostToolUse format / Stop / Skill)
+  install                Write Cursor + Claude hooks (.cursor/hooks/waykit-host-hooks.sh)
+  install --with-telemetry
+                         Also wire PreToolUse skill-id events (no secrets)
+  disable|enable         Session toggle (also WAYKIT_HOST_HOOKS=0)
+  allowlist suggest      Recommend Claude Bash/MCP allowlist (starter or session history)
+  allowlist apply        Write to .claude/settings.local.json (default) or --project settings.json
+
+  Opt out without editing kit prose: wk hooks disable, WAYKIT_HOST_HOOKS=0,
+  or Claude .claude/settings.local.json. Docs: SOPs/host-hooks.md, docs/hosts.md
 `;
     case 'bootstrap':
       return `

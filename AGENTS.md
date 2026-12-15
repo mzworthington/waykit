@@ -27,6 +27,7 @@ Do not commit or push unless the user explicitly asks.
 | Stack rules | Matching `lang-*` / `framework-*` / `profile-*` for the repo |
 | CI/CD / GitHub Actions | [profile-pipeline](./skills/profile-pipeline/SKILL.md) |
 | Catalog / XFN matrix | [SOPs/behavior-catalog-and-xfn.md](./SOPs/behavior-catalog-and-xfn.md) during Design |
+| Opt-in host hooks (format / Stop verify / skill telemetry) | [SOPs/host-hooks.md](./SOPs/host-hooks.md) (`wk hooks`; compose with [tdd-guard](./SOPs/tdd-guard.md)) |
 | Debug / RCA | [agent-debug](./skills/agent-debug/SKILL.md) + [SOPs/hypothesis-driven-debug.md](./SOPs/hypothesis-driven-debug.md) |
 | Product bet / PRD / flags | [agent-prd](./skills/agent-prd/SKILL.md) + [SOPs/hypothesis-driven-development.md](./SOPs/hypothesis-driven-development.md) |
 | EDD (prompts, tools, routing; **alpha**) | [docs/edd.md](./docs/edd.md) + [SOPs/eval-driven-development.md](./SOPs/eval-driven-development.md) |

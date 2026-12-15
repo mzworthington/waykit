@@ -71,6 +71,15 @@ wk tdd-guard install
 
 Cursor and Claude Code then run `wk tdd-guard` before writes. Install also writes `.cursor/hooks/waykit-tdd-guard.sh`. Production source is denied until a failing test run is recorded. Procedure: [TDD Guard hooks](/SOPs/tdd-guard). Upstream LLM validator (Claude plugin): [nizos/tdd-guard](https://github.com/nizos/tdd-guard).
 
+## How do I add format / verify nudges without disabling TDD Guard?
+
+```bash
+wk hooks install
+wk hooks install --with-telemetry   # optional skill-id events
+```
+
+These compose with TDD Guard. Opt out with `wk hooks disable`, `WAYKIT_HOST_HOOKS=0`, or Claude `settings.local.json`. Claude allowlist helper: `wk hooks allowlist suggest|apply`. Procedure: [Opt-in host hooks](/SOPs/host-hooks).
+
 ## How do quality loops work?
 
 TDD sits inside the feature PDLC. After ship, CI, RUM, Lighthouse and Sonar file typed Linear tickets. Hygiene then the work picker turns allowlisted ones into draft PRs. Evals are a separate loop: a miss becomes a failing case. Operator CLI: `wk loops status` / `wk loops setup --write`. Map: [Quality loops](/docs/loops). Procedure: [quality loops through Linear](/SOPs/quality-loops).

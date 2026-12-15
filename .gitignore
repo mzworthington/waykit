@@ -64,6 +64,9 @@ out/
 # TDD Guard session state (wk tdd-guard)
 .waykit/tdd-guard/
 
+# Claude local overrides (permissions / hooks; wk hooks allowlist apply)
+.claude/settings.local.json
+
 # Local Pulumi SDK. pnpm install regenerates this from infra/cursor-automations/Pulumi.yaml.
 # Ignore contents, not the directory, so the Dependabot stub package.json can stay tracked.
 infra/cursor-automations/sdks/**
