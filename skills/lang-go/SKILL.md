@@ -4,8 +4,7 @@ description: >-
   Enforces idiomatic Go, hexagonal layout with interfaces at boundaries,
   vertical-slice feature packages, and table-driven tests. Fire when writing or
   reviewing Go services, when the user mentions go.mod, go test, golangci, or
-  "interfaces at the edge" in a Go repo - deepen these triggers rather than
-  skipping the profile.
+  "interfaces at the edge" in a Go repo.
 kind: profile
 phase: stack
 triggers:
