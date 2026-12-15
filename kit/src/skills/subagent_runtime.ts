@@ -82,6 +82,14 @@ export function formatSubagentStatus(status: SubagentStatus, opts?: { color?: bo
   ].join('\n');
 }
 
+function resolveWorktreePath(target: string, primary: string): string {
+  const trimmed = target.trim();
+  if (trimmed === '~' || trimmed.startsWith('~/')) {
+    return trimmed;
+  }
+  return path.isAbsolute(trimmed) ? path.resolve(trimmed) : path.resolve(primary, trimmed);
+}
+
 /** Resolve handover / worktree paths for the launch prompt. With a worktree, use absolute primary paths so the child cwd cannot invent a second `.waykit/`. */
 export function resolveLaunchPromptPaths(opts: {
   repoDir: string;
@@ -99,15 +107,11 @@ export function resolveLaunchPromptPaths(opts: {
           : [`.waykit/handover/${opts.project}/`]
     };
   }
-  const worktreePath = path.isAbsolute(worktreeRaw)
-    ? path.resolve(worktreeRaw)
-    : path.resolve(primary, worktreeRaw);
+  const worktreePath = resolveWorktreePath(worktreeRaw, primary);
   const handoverPaths =
     opts.handoverPaths.length > 0
-      ? opts.handoverPaths.map((p) =>
-          path.isAbsolute(p) ? path.resolve(p) : path.resolve(primary, p)
-        )
-      : [path.resolve(primary, `.waykit/handover/${opts.project}/`)];
+      ? opts.handoverPaths.map((p) => resolveWorktreePath(p, primary))
+      : [`${path.resolve(primary, '.waykit', 'handover', opts.project)}/`];
   return { handoverPaths, worktreePath };
 }
 
@@ -155,6 +159,7 @@ export function renderLaunchPrompt(input: LaunchPromptInput): string {
 
 export function buildLaunchPrompt(opts: {
   repoDir: string;
+  primaryRepoDir?: string;
   skill: string;
   project: string;
   linearId?: string;
@@ -179,7 +184,7 @@ export function buildLaunchPrompt(opts: {
     // Kit checkout without models/ is still a valid prompt.
   }
   const resolved = resolveLaunchPromptPaths({
-    repoDir: opts.repoDir,
+    repoDir: opts.primaryRepoDir ?? process.cwd(),
     project: opts.project,
     handoverPaths: opts.handoverPaths,
     worktreePath: opts.worktreePath

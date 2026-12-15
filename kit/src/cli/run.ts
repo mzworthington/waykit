@@ -570,7 +570,8 @@ export async function runKitCommand(command: KitCommand, ctx: RunKitContext): Pr
           handoverPaths: command.handoverPaths,
           nextAgent: command.nextAgent,
           definitionOfDone: command.definitionOfDone,
-          worktreePath: command.worktreePath
+          worktreePath: command.worktreePath,
+          primaryRepoDir: process.cwd()
         });
         console.log(body);
         return 0;

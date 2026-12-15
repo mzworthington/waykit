@@ -82,13 +82,31 @@ describe('subagent_runtime', () => {
     const resolved = resolveLaunchPromptPaths({
       repoDir: primary,
       project: 'demo',
-      handoverPaths: ['.waykit/handover/demo/handover_spec.md'],
+      handoverPaths: [
+        '.waykit/handover/demo/handover_spec.md',
+        '~/.agents/handover/demo/handover_debug.md'
+      ],
       worktreePath: '../demo-wt-tdd'
     });
     assert.equal(resolved.worktreePath, path.resolve(primary, '../demo-wt-tdd'));
     assert.deepEqual(resolved.handoverPaths, [
-      path.resolve(primary, '.waykit/handover/demo/handover_spec.md')
+      path.resolve(primary, '.waykit/handover/demo/handover_spec.md'),
+      '~/.agents/handover/demo/handover_debug.md'
     ]);
+  });
+
+  it('builds a worktree prompt using primaryRepoDir instead of the kit repoDir', () => {
+    const primary = path.resolve('/tmp/product-repo');
+    const body = buildLaunchPrompt({
+      repoDir: kitRoot,
+      primaryRepoDir: primary,
+      skill: 'agent-tdd',
+      project: 'product',
+      handoverPaths: ['.waykit/handover/product/handover_spec.md'],
+      worktreePath: '../product-wt-tdd'
+    });
+    assert.match(body, /Handover paths: \/tmp\/product-repo\/\.waykit\/handover\/product\/handover_spec\.md/);
+    assert.match(body, /Worktree path: \/tmp\/product-wt-tdd/);
   });
 
   it('builds a prompt from the kit allowlist for audit specialists', () => {
