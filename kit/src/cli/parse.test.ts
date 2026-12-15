@@ -347,6 +347,34 @@ describe('parseKitArgv', () => {
     assert.equal(parseKitArgv(['tdd-guard', 'nope'], opts).kind, 'usage');
   });
 
+  it('parses opt-in hooks install, disable, and allowlist', () => {
+    assert.deepEqual(parseKitArgv(['hooks', 'install', '--with-telemetry'], opts), {
+      kind: 'hooks',
+      action: 'install',
+      targetDir: path.resolve('/work', '.'),
+      withTelemetry: true,
+      writeLocal: true,
+      json: false
+    });
+    assert.deepEqual(parseKitArgv(['hooks', 'install', '--with-telemetry', './app'], opts), {
+      kind: 'hooks',
+      action: 'install',
+      targetDir: path.resolve('/work', './app'),
+      withTelemetry: true,
+      writeLocal: true,
+      json: false
+    });
+    assert.deepEqual(parseKitArgv(['hooks', 'allowlist', 'apply', './app', '--project'], opts), {
+      kind: 'hooks',
+      action: 'allowlist-apply',
+      targetDir: path.resolve('/work', './app'),
+      withTelemetry: false,
+      writeLocal: false,
+      json: false
+    });
+    assert.equal(parseKitArgv(['hooks', 'nope'], opts).kind, 'usage');
+  });
+
   it('parses --json on check, doctor, and align', () => {
     assert.deepEqual(parseKitArgv(['check'], opts), { kind: 'check', json: false });
     assert.deepEqual(parseKitArgv(['check', '--json'], opts), { kind: 'check', json: true });

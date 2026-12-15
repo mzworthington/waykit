@@ -10,6 +10,7 @@ Windsurf is **rules-only forever**. `wk export-rules` / `wk align` keep `.windsu
 |---------|--------|-------------|--------------------------|---------------------------|
 | Rules | `CLAUDE.md` (no `.cursorrules`; Cursor injects both) | `CLAUDE.md` | `.github/copilot-instructions.md` | `GEMINI.md` |
 | TDD hooks | `.cursor/hooks.json` and `.cursor/hooks/waykit-tdd-guard.sh` (`wk tdd-guard install`) | `.claude/settings.json` hooks | not installed | not installed |
+| Opt-in hooks | `wk hooks install` (format + Stop verify; optional `--with-telemetry`) | same writers into `.claude/settings.json` | not installed | not installed |
 | Project MCP | `.cursor/mcp.json` | `.mcp.json` | `.vscode/mcp.json` (`servers`) and shared `.mcp.json` | `.agents/mcp_config.json` |
 | User MCP | `~/.cursor/mcp.json` | `~/.claude.json` (`mcpServers`) | `~/.copilot/mcp-config.json` | `~/.gemini/config/mcp_config.json` |
 | Model overlay | `models/hosts/cursor.yaml` | `models/hosts/claude.yaml` | `models/hosts/copilot.yaml` | `models/hosts/antigravity.yaml` |
@@ -51,6 +52,20 @@ wk agents install
 OAuth popups differ (Cursor vs Claude vs VS Code). Stdio servers that need env vars still need those vars in the process that launches the host.
 
 Coding-agent **token / cost / trace** export is host OTLP into community SigNoz Docker (desktop) or SigNoz Cloud ingest (Cloud Agents), not an extra MCP on `default`. Claude Code and Copilot have native exporters; Cursor Enterprise is metrics/logs only (hooks for traces). Procedure: [coding-agent-observability](/SOPs/coding-agent-observability). Profile: `wk mcp signoz --install`.
+
+Opt-in format / Stop verify / skill telemetry: [host-hooks](/SOPs/host-hooks) (`wk hooks install`). Composes with TDD Guard; disable with `wk hooks disable`, `WAYKIT_HOST_HOOKS=0`, or Claude `settings.local.json`.
+
+## Claude permissions (allowlist helper)
+
+Claude Code only — not always-on in `AGENTS.md`. Prefer `/permissions` wildcards, sandbox, and **auto mode** over `--dangerously-skip-permissions`.
+
+```bash
+wk hooks allowlist suggest
+wk hooks allowlist apply           # .claude/settings.local.json (gitignored)
+wk hooks allowlist apply --project # merge into .claude/settings.json
+```
+
+Procedure: [host-hooks](/SOPs/host-hooks) § Claude permission allowlist helper.
 
 ## Cloud Agent and Automations
 

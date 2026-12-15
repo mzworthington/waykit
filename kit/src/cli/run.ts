@@ -68,6 +68,10 @@ import {
 } from '../skills/subagent_runtime.js';
 import { resolveModel } from '../models/catalog.js';
 import { validateConventionalCommit } from '../commits/conventional.js';
+import { applyClaudeAllowlist, suggestClaudeAllowlist } from '../host-hooks/allowlist.js';
+import { installHostHooks } from '../host-hooks/install_hooks.js';
+import { runHostHooks } from '../host-hooks/run_hook.js';
+import { setHostHooksDisabled } from '../host-hooks/session_store.js';
 import { installTddGuardHooks } from '../tdd-guard/install_hooks.js';
 import { runTddGuardHook } from '../tdd-guard/run_hook.js';
 import { setTddGuardDisabled } from '../tdd-guard/session_store.js';
@@ -658,6 +662,62 @@ export async function runKitCommand(command: KitCommand, ctx: RunKitContext): Pr
       }
       const stdin = fs.readFileSync(0, 'utf8');
       const result = runTddGuardHook({ stdin, cwd: command.targetDir });
+      process.stdout.write(`${result.stdout}\n`);
+      return result.exitCode;
+    }
+
+    case 'hooks': {
+      if (command.action === 'install') {
+        const written = installHostHooks(command.targetDir, {
+          withTelemetry: command.withTelemetry
+        });
+        const telem = written.withTelemetry ? ' + skill telemetry' : '';
+        printCliOutcome(
+          'ok',
+          'hooks install',
+          `${written.cursorHooks} + ${written.claudeSettings}${telem}`
+        );
+        return 0;
+      }
+      if (command.action === 'disable' || command.action === 'enable') {
+        setHostHooksDisabled(command.targetDir, command.action === 'disable');
+        printCliOutcome('ok', `hooks ${command.action}`, command.targetDir);
+        return 0;
+      }
+      if (command.action === 'allowlist-suggest' || command.action === 'allowlist-apply') {
+        const suggestion = suggestClaudeAllowlist({
+          homeDir: ctx.homedir ?? os.homedir(),
+          projectRoot: command.targetDir
+        });
+        if (command.action === 'allowlist-suggest') {
+          if (command.json) {
+            process.stdout.write(`${JSON.stringify(suggestion, null, 2)}\n`);
+          } else {
+            printCliOutcome(
+              'ok',
+              'hooks allowlist suggest',
+              `${suggestion.source} (${suggestion.allow.length} allow, ${suggestion.ask.length} ask)`
+            );
+            for (const note of suggestion.notes) console.log(`  ${note}`);
+            console.log('allow:');
+            for (const entry of suggestion.allow) console.log(`  - ${entry}`);
+            console.log('ask:');
+            for (const entry of suggestion.ask) console.log(`  - ${entry}`);
+          }
+          return 0;
+        }
+        const written = applyClaudeAllowlist(command.targetDir, suggestion, {
+          local: command.writeLocal
+        });
+        printCliOutcome(
+          'ok',
+          'hooks allowlist apply',
+          `${written.path} (${written.allowCount} allow; ${written.local ? 'local' : 'project'})`
+        );
+        return 0;
+      }
+      const stdin = fs.readFileSync(0, 'utf8');
+      const result = runHostHooks({ stdin, cwd: command.targetDir, env: ctx.env });
       process.stdout.write(`${result.stdout}\n`);
       return result.exitCode;
     }
