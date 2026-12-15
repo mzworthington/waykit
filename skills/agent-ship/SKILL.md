@@ -69,3 +69,9 @@ flowchart LR
 ## Handover
 
 Write `handover_ship.md` using [templates/handover.md](../../templates/handover.md). Include the Ship verify snippet from the SOP. Phase = `release`. Next agent = `agent-release` when cutting a version; else stop.
+
+## Gotchas
+
+- Declaring COMPLETE when only unit tests are green after a port-crossing change.
+- Skipping the product-surface proof or the deslop pass.
+- Emitting a PR title before proof is recorded.
