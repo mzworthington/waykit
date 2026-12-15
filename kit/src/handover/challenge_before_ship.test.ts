@@ -39,7 +39,7 @@ describe('challenge-before-ship COMPLETE gate', () => {
     assert.match(grill, /Do \*\*not\*\* offer `agent-prd`/);
     assert.match(grill, /Adversarial self-review carve-out/);
     assert.match(debug, /n\/a \(debug\)/);
-    assert.match(debug, /Do \*\*not\*\* open `agent-grill-me`/);
+    assert.match(debug, /Forcing `agent-grill-me` on debug COMPLETE/);
     assert.match(rel, /\.waykit\/handover/);
     assert.doesNotMatch(rel, /Write `~\/\.agents\/handover/);
     assert.match(pre, /## Challenge/);
