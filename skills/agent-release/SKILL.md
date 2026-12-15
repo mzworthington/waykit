@@ -42,7 +42,7 @@ For the prove-it-then-PR COMPLETE gate (product verify → deslop → title), ru
 6. Catalog + XFN matrix summary reported to the user.
 7. Optional: [agent-docs](../agent-docs/SKILL.md) for public surface updates.
 
-Write `~/.agents/handover/<project>/handover_release.md` when complete.
+Write `<repo>/.waykit/handover/<project>/handover_release.md` when complete (same path the orchestrator reads; do not write Challenge evidence only under `~/.agents/handover/`).
 
 ## Gotchas
 

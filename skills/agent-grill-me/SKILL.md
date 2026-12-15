@@ -48,7 +48,7 @@ This skill is a **stateless user-invoked wrapper** around the core primitive [ag
 
 ## Operating Guidelines
 
-- **Invoke Grilling Primitive**: Follow all design-tree, frontier calculation, fact/decision separation, and round formatting (`❓` / `➡️`) defined in [agent-grilling](../agent-grilling/SKILL.md).
+- **Invoke Grilling Primitive**: Follow design-tree, frontier calculation, fact/decision separation, and round formatting (`❓` / `➡️`) from [agent-grilling](../agent-grilling/SKILL.md). For **idea** grilling, decisions stay with the user (never answer your own decision questions). For **challenge-before-ship** adversarial self-review, the ship-challenge carve-out below applies instead.
 - **Start Fresh**: Encourage running this in a clean conversation session before any code or specs are written.
 - **Scope Steering**: If a session exceeds ~4 rounds or 40 questions without emptying the frontier, the scope is too broad. Recommend splitting the idea into smaller sub-components and grilling them independently.
 - **Model Invocation**: This skill has `disable-model-invocation: true` and is intended to be invoked explicitly by the user (e.g., via `/grill-me`).
@@ -60,16 +60,16 @@ When invoked at lifecycle **COMPLETE** / before PR language ([SOPs/challenge-bef
 1. Stay **stateless** — no new skill, no workspace artifacts; grill the **ship decision** (diff risks, missing proof, rollback, silent catalog weaken).
 2. Do **not** open the full feature lifecycle for a debug-only job. Debug records Challenge as `n/a (debug)`.
 3. End only when the frontier is empty **or** the user explicitly passes. “Looks good” is not a pass.
-4. Hand a short Challenge evidence summary back to [agent-pre-commit](../agent-pre-commit/SKILL.md) / [agent-release](../agent-release/SKILL.md) for the handover table.
+4. Return **only** Challenge **PASS** evidence to [agent-pre-commit](../agent-pre-commit/SKILL.md) / [agent-release](../agent-release/SKILL.md). Do **not** offer `agent-prd`, `agent-user-stories`, or `agent-spec` from this path — those next steps are for idea grilling only.
+5. Do **not** suggest a PR title until the parent records the Challenge table.
 
-Adversarial self-review without a live user interview still uses this skill’s stance (two answered challenges minimum) — still not a second skill.
+**Adversarial self-review carve-out:** Without a live user interview, the same agent may pose and answer at least **two** concrete challenges about the diff in the handover. That is the ship gate, not idea grilling — the “never answer your own decision questions” rule does not block this method. Still not a second skill.
 
-## Handover & Next Steps
+## Handover & Next Steps (idea grilling only)
 
-When the decision frontier empties and the user confirms shared understanding:
+When the decision frontier empties and the user confirms shared understanding **and this was not a challenge-before-ship pass**:
 1. Output a concise executive summary of the settled choices and scope boundaries.
 2. If the grilled idea is a software feature/system: when it is a **bet**, offer [agent-prd](../agent-prd/SKILL.md) first; then Linear INVEST stories via [agent-user-stories](../agent-user-stories/SKILL.md), then [agent-spec](../agent-spec/SKILL.md) (`to-spec`) for Gherkin. Tiny contracts may skip the PRD.
-3. If this was a challenge-before-ship pass: return Challenge **PASS** evidence; do not suggest a PR title until the parent records it.
 
 ## Gotchas
 

@@ -28,7 +28,7 @@ Classify with `wk job suggest` / [docs/today-jobs.md](../docs/today-jobs.md). Wh
 Record **one** of the following in the handover **Challenge** section before suggesting a PR title or “ready to merge” language:
 
 1. **Grill-me challenge** — Invoke [agent-grill-me](../skills/agent-grill-me/SKILL.md) on the ship decision (scope, risks, rollback, “what would make this wrong?”). Frontier emptied or user confirmed pass. Summarize settled challenges (not the full Q&A).
-2. **Adversarial self-review** — Same skill’s grilling stance without a second skill: at least **two** concrete challenges to the diff answered in the handover (failure mode, missing proof, rollback hole, or silent catalog weaken). “LGTM” / “looks good” alone fails.
+2. **Adversarial self-review** — Same skill’s grilling stance without a second skill: at least **two** concrete challenges to the diff answered in the handover (failure mode, missing proof, rollback hole, or silent catalog weaken). The agent may answer these ship challenges itself; the idea-grilling rule “never answer your own decision questions” does not apply to this method. “LGTM” / “looks good” alone fails.
 3. **Prove-it** — Port-crossing Done line already required by orchestrator **Close** (command + output), and/or the ship/verify gate skill when that skill is installed. Cite the command or verifier.
 4. **Explicit skip** — `skipped: <one-sentence reason>` (e.g. docs-only, pure rename with catalog unchanged). Empty reason fails.
 

@@ -36,8 +36,13 @@ describe('challenge-before-ship COMPLETE gate', () => {
 
     assert.match(grill, /Challenge before ship/);
     assert.match(grill, /challenge-before-ship/);
+    assert.match(grill, /Do \*\*not\*\* offer `agent-prd`/);
+    assert.match(grill, /Adversarial self-review carve-out/);
     assert.match(debug, /n\/a \(debug\)/);
     assert.match(debug, /Do \*\*not\*\* open `agent-grill-me`/);
+    assert.match(rel, /\.waykit\/handover/);
+    assert.doesNotMatch(rel, /Write `~\/\.agents\/handover/);
+    assert.match(pre, /## Challenge/);
     assert.equal(fs.existsSync(path.join(repoDir, 'skills/agent-challenge-me')), false);
   });
 });
