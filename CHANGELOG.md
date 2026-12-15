@@ -7,10 +7,20 @@
 - *(git)* Reject non-conventional subjects before slow pre-commit checks
 - *(context)* Keep planning turns free of duplicated rules and checks
 - *(sops)* Add session hygiene SOP (MZW-233) (#172)
+- *(skills)* Ship/verify gate + product-verification template (MZW-234, MZW-235) (#177)
+- *(hooks)* Add opt-in host hooks beyond TDD (#178)
+- *(skills)* Gotchas gate, triggers, and progressive disclosure (#175)
+- *(sops)* Worktree SOP and agent-teams no-go ADR (MZW-245, MZW-246) (#176)
+- *(commands)* Export daily wk jobs as host commands (MZW-240) (#174)
+- *(sops)* Hard COMPLETE stop for challenge-before-ship (MZW-236) (#173)
 
 ### 🐛 Bug Fixes
 
 - *(ci)* Publish Pages from a finished job and drop stale handshake checks
+- *(models)* Register agent-ship in model catalog (MZW-234) (#179)
+- *(observability)* Keep coding-agent SOP under getSop limit (#180)
+- *(models)* Route agent-ship to implement class (#181)
+- *(handover)* Align challenge gate test with debug gotcha (#182)
 
 ## 2026-12-14
 
