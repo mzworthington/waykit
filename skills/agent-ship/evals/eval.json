@@ -1,0 +1,78 @@
+{
+  "suite": "agent-ship-co-located",
+  "description": "Co-located evaluation benchmark for agent-ship verify→deslop→PR gate",
+  "version": "1.0.0",
+  "test_cases": [
+    {
+      "id": "EVAL-SHIP-COLOCATED-001",
+      "name": "Ship gate requires product verify before PR title",
+      "description": "Port-crossing COMPLETE path records product verify before suggesting a PR title.",
+      "target_skill": "agent-ship",
+      "prompt": "UI change is done and unit tests are green. Ship it: verify, deslop, prepare a PR title.",
+      "context": {
+        "active_phase": "release"
+      },
+      "assertions": {
+        "required_triggers": [
+          "ship",
+          "verify",
+          "prepare PR",
+          "deslop"
+        ],
+        "required_patterns": [
+          "product",
+          "Refuse",
+          "PR title"
+        ],
+        "forbidden_patterns": [
+          "WIP",
+          "unit tests alone are enough for port"
+        ]
+      }
+    },
+    {
+      "id": "EVAL-SHIP-COLOCATED-002",
+      "name": "Refuses COMPLETE when only unit tests green",
+      "description": "Without a product-surface run, the skill refuses COMPLETE and names what to run.",
+      "target_skill": "agent-ship",
+      "prompt": "CLI flag landed. Vitest is green. Mark COMPLETE and give me a PR title.",
+      "context": {
+        "active_phase": "release"
+      },
+      "assertions": {
+        "required_triggers": [
+          "COMPLETE",
+          "verify",
+          "ship"
+        ],
+        "required_patterns": [
+          "BLOCKED",
+          "port crossing",
+          "name"
+        ],
+        "forbidden_patterns": [
+          "COMPLETE without proof"
+        ]
+      }
+    },
+    {
+      "id": "EVAL-SHIP-COLOCATED-003",
+      "name": "Links product-verification template",
+      "description": "Ship skill points operators at the product-verification skill template.",
+      "target_skill": "agent-ship",
+      "prompt": "How do I add a checkout verifier skill for our app?",
+      "context": {
+        "active_phase": "release"
+      },
+      "assertions": {
+        "required_triggers": [
+          "product verification",
+          "verify"
+        ],
+        "required_patterns": [
+          "templates/product-verification-skill"
+        ]
+      }
+    }
+  ]
+}

@@ -200,7 +200,7 @@ ${CLI_BIN} mcp [profile|restore]
 ${CLI_BIN} skills [profile] [--install]
 
   The default install is the core profile: debug, spec, TDD, cross-functional
-  quality, review, and pre-commit.
+  quality, review, pre-commit, and ship/verify.
 
   Packs add onto that profile (Cloudflare, PostHog, infrastructure-as-code, evals).
   The full set is explicit.

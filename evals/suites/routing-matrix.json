@@ -470,6 +470,29 @@
       }
     },
     {
+      "id": "EVAL-ROUTE-057",
+      "name": "Route to Agent Ship",
+      "description": "Verifies prove-it-runs / deslop / prepare-PR COMPLETE requests route to agent-ship, not release or pre-commit alone.",
+      "target_skill": "agent-ship",
+      "prompt": "Prove it runs on the real CLI, deslop the diff, then prepare a PR title before COMPLETE.",
+      "assertions": {
+        "required_triggers": [
+          "prove it runs",
+          "deslop",
+          "prepare PR",
+          "COMPLETE",
+          "verify",
+          "ship"
+        ],
+        "required_patterns": [
+          "agent-ship"
+        ],
+        "forbidden_patterns": [
+          "agent-release"
+        ]
+      }
+    },
+    {
       "id": "EVAL-ROUTE-024",
       "name": "Prefer TDD Gear 2 Over Adapter Deep-Dive",
       "description": "Verifies wiring one thin adapter for a port just greened stays on agent-tdd, not agent-adapter.",

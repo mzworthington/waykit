@@ -21,7 +21,8 @@ const CORE_LIST = [
   'TDD',
   'cross-functional quality',
   'review',
-  'pre-commit'
+  'pre-commit',
+  'ship/verify'
 ].join('\n');
 
 function tempHome(): string {
@@ -29,7 +30,7 @@ function tempHome(): string {
 }
 
 describe('skill profiles', () => {
-  it('fresh core install lists the six roles and omits Cloudflare, PostHog, infrastructure-as-code, and evals', () => {
+  it('fresh core install lists the seven roles and omits Cloudflare, PostHog, infrastructure-as-code, and evals', () => {
     const home = tempHome();
     const { view } = installSkillProfile({ repoDir, homedir: home, profile: 'core' });
     const text = formatInstalled(view);
@@ -41,6 +42,7 @@ describe('skill profiles', () => {
     assert.equal(fs.existsSync(path.join(cursor, 'agent-xfn')), true);
     assert.equal(fs.existsSync(path.join(cursor, 'agent-review')), true);
     assert.equal(fs.existsSync(path.join(cursor, 'agent-pre-commit')), true);
+    assert.equal(fs.existsSync(path.join(cursor, 'agent-ship')), true);
     assert.equal(fs.existsSync(path.join(cursor, 'agent-spec')), true);
     assert.equal(fs.existsSync(path.join(cursor, 'agent-cloudflare-ops')), false);
     assert.equal(fs.existsSync(path.join(cursor, 'agent-orchestrator')), false);
@@ -48,7 +50,7 @@ describe('skill profiles', () => {
     assert.equal(formatInstalled(loadInstalledView(repoDir, home)), CORE_LIST);
   });
 
-  it('adds the Cloudflare pack the way an MCP profile is added and keeps the six core roles', () => {
+  it('adds the Cloudflare pack the way an MCP profile is added and keeps the seven core roles', () => {
     const home = tempHome();
     installSkillProfile({ repoDir, homedir: home, profile: 'core' });
     const preview = formatInstalled(planSkillProfile(repoDir, home, 'cloudflare'));

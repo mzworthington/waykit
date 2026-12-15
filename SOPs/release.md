@@ -22,6 +22,7 @@ artifacts are **GitHub Releases** (`vX.Y.Z` tags). Changelog generation uses
 - [ ] Functional impact map aligned; no silent catalog rewrites
 - [ ] XFN matrix complete; every **apply** row green or BLOCKED with owner
 - [ ] Security + arch-drift findings addressed or explicitly deferred
+- [ ] [Ship / verify](./ship-verify.md) product proof for port-crossing changes (unit green alone is not enough)
 - [ ] Pre-commit / CI green on the release revision
 
 ## 2. Human-facing package

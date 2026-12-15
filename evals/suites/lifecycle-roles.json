@@ -432,6 +432,35 @@
       }
     },
     {
+      "id": "EVAL-SHIP-001",
+      "name": "Ship Verify Gate",
+      "description": "Verifies prove-it / deslop / prepare-PR requests require product verify and refuse COMPLETE on unit-only port crossings.",
+      "target_skill": "agent-ship",
+      "prompt": "Prove the CLI change runs, deslop, then prepare a PR title. Unit tests alone are green.",
+      "context": {
+        "active_phase": "release"
+      },
+      "assertions": {
+        "required_triggers": [
+          "ship",
+          "verify",
+          "prove it runs",
+          "deslop",
+          "prepare PR",
+          "COMPLETE"
+        ],
+        "required_patterns": [
+          "product",
+          "BLOCKED",
+          "port crossing"
+        ],
+        "forbidden_patterns": [
+          "WIP",
+          "COMPLETE without proof"
+        ]
+      }
+    },
+    {
       "id": "EVAL-GRILLME-001",
       "name": "Stateless Idea Grilling",
       "description": "Verifies grill-me interview loops stay stateless and do not write workspace files.",
