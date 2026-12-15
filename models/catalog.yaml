@@ -83,5 +83,7 @@ skills:
     class: review
   agent-pre-commit:
     class: cheap
+  agent-ship:
+    class: cheap
   agent-release:
     class: cheap
