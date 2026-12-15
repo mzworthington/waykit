@@ -1,4 +1,5 @@
 import os from 'node:os';
+import path from 'node:path';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
@@ -7,6 +8,7 @@ import {
   buildLaunchPrompt,
   formatSubagentStatus,
   renderLaunchPrompt,
+  resolveLaunchPromptPaths,
   subagentStatus
 } from './subagent_runtime.js';
 
@@ -64,14 +66,29 @@ describe('subagent_runtime', () => {
       skill: 'agent-debug',
       project: 'archlens',
       linearId: 'MZW-245',
-      handoverPaths: ['.waykit/handover/archlens/handover_debug.md'],
+      handoverPaths: ['/tmp/primary/.waykit/handover/archlens/handover_debug.md'],
       nextAgent: 'agent-orchestrator',
-      worktreePath: '../archlens-wt-debug',
+      worktreePath: '/tmp/archlens-wt-debug',
       modelClass: 'implement',
       readonly: false
     });
-    assert.match(body, /Worktree path: \.\.\/archlens-wt-debug/);
-    assert.match(body, /handovers stay on the primary repo/);
+    assert.match(body, /Worktree path: \/tmp\/archlens-wt-debug/);
+    assert.match(body, /leave uncommitted unless asked/);
+    assert.match(body, /absolute handover paths above/);
+  });
+
+  it('resolves worktree handovers against the primary repo as absolute paths', () => {
+    const primary = path.resolve('/tmp/waykit-primary');
+    const resolved = resolveLaunchPromptPaths({
+      repoDir: primary,
+      project: 'demo',
+      handoverPaths: ['.waykit/handover/demo/handover_spec.md'],
+      worktreePath: '../demo-wt-tdd'
+    });
+    assert.equal(resolved.worktreePath, path.resolve(primary, '../demo-wt-tdd'));
+    assert.deepEqual(resolved.handoverPaths, [
+      path.resolve(primary, '.waykit/handover/demo/handover_spec.md')
+    ]);
   });
 
   it('builds a prompt from the kit allowlist for audit specialists', () => {

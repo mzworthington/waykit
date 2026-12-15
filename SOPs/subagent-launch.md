@@ -46,7 +46,7 @@ wk agents launch-prompt --skill agent-tdd --project my-app \
   --next agent-xfn
 ```
 
-Omit `--worktree` for sequential specialists on one checkout. When set, the child edits only inside that path; handovers still live on the primary repo.
+Omit `--worktree` for sequential specialists on one checkout. When set, pass the **actual** child cwd (sibling worktree or Claude’s `.claude/worktrees/<name>` — not both). The CLI prints absolute primary handover paths; the child stays uncommitted and must not checkout the primary branch ([git-worktrees.md](./git-worktrees.md)).
 ## Cursor Task invocation
 
 After `wk agents install`, launch `~/.cursor/agents/<name>.md` as a Cursor **Task** (host subagent). The child does not inherit parent chat. Paste the `launch-prompt` output. Resolve the slug with `wk model resolve --skill <id>`. Do not paste `SKILL.md` into the prompt. When the Task returns, read `COMPLETE` or `BLOCKED` from `<repo>/.waykit/handover/<project>/`.

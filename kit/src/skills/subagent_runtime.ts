@@ -82,6 +82,35 @@ export function formatSubagentStatus(status: SubagentStatus, opts?: { color?: bo
   ].join('\n');
 }
 
+/** Resolve handover / worktree paths for the launch prompt. With a worktree, use absolute primary paths so the child cwd cannot invent a second `.waykit/`. */
+export function resolveLaunchPromptPaths(opts: {
+  repoDir: string;
+  project: string;
+  handoverPaths: string[];
+  worktreePath?: string;
+}): { handoverPaths: string[]; worktreePath?: string } {
+  const primary = path.resolve(opts.repoDir);
+  const worktreeRaw = opts.worktreePath?.trim();
+  if (!worktreeRaw) {
+    return {
+      handoverPaths:
+        opts.handoverPaths.length > 0
+          ? opts.handoverPaths
+          : [`.waykit/handover/${opts.project}/`]
+    };
+  }
+  const worktreePath = path.isAbsolute(worktreeRaw)
+    ? path.resolve(worktreeRaw)
+    : path.resolve(primary, worktreeRaw);
+  const handoverPaths =
+    opts.handoverPaths.length > 0
+      ? opts.handoverPaths.map((p) =>
+          path.isAbsolute(p) ? path.resolve(p) : path.resolve(primary, p)
+        )
+      : [path.resolve(primary, `.waykit/handover/${opts.project}/`)];
+  return { handoverPaths, worktreePath };
+}
+
 export function renderLaunchPrompt(input: LaunchPromptInput): string {
   const linear = input.linearId?.trim() || 'none';
   const paths =
@@ -100,8 +129,13 @@ export function renderLaunchPrompt(input: LaunchPromptInput): string {
     `- Next agent: ${next}`
   ];
   if (worktree) {
-    parentPass.push(`- Worktree path: ${worktree} (edit, test, and commit only here; handovers stay on the primary repo)`);
+    parentPass.push(
+      `- Worktree path: ${worktree} (edit and test only here; leave uncommitted unless asked; do not checkout the primary branch)`
+    );
   }
+  const handoverLine = worktree
+    ? 'Write COMPLETE or BLOCKED only to the absolute handover paths above (primary repo). Do not write under the worktree. Return a short summary only. The parent reads disk, not the chat summary.'
+    : 'Write COMPLETE or BLOCKED to the handover on disk. Return a short summary only. The parent reads disk, not the chat summary.';
   return [
     `Launch Waykit specialist \`${input.skill}\` as a **host** subagent.`,
     '',
@@ -115,7 +149,7 @@ export function renderLaunchPrompt(input: LaunchPromptInput): string {
     ...parentPass,
     '',
     `Load \`skills/${input.skill}/SKILL.md\` in the child. Do not paste SKILL.md into this prompt.`,
-    'Write COMPLETE or BLOCKED to the handover on disk. Return a short summary only. The parent reads disk, not the chat summary.'
+    handoverLine
   ].join('\n');
 }
 
@@ -144,14 +178,20 @@ export function buildLaunchPrompt(opts: {
   } catch {
     // Kit checkout without models/ is still a valid prompt.
   }
+  const resolved = resolveLaunchPromptPaths({
+    repoDir: opts.repoDir,
+    project: opts.project,
+    handoverPaths: opts.handoverPaths,
+    worktreePath: opts.worktreePath
+  });
   return renderLaunchPrompt({
     skill: opts.skill,
     project: opts.project,
     linearId: opts.linearId,
-    handoverPaths: opts.handoverPaths,
+    handoverPaths: resolved.handoverPaths,
     definitionOfDone: opts.definitionOfDone,
     nextAgent: opts.nextAgent,
-    worktreePath: opts.worktreePath,
+    worktreePath: resolved.worktreePath,
     modelClass,
     modelSlug,
     readonly: entry.readonly === true
