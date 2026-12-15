@@ -6,6 +6,7 @@
 
 - *(git)* Reject non-conventional subjects before slow pre-commit checks
 - *(context)* Keep planning turns free of duplicated rules and checks
+- *(sops)* Add session hygiene SOP (MZW-233) (#172)
 
 ### 🐛 Bug Fixes
 

@@ -30,6 +30,8 @@ Commit those files. Session state stays in `.waykit/tdd-guard/` (gitignored).
 
 Claude Code can also install the upstream plugin for LLM-judged diffs. Use one PreToolUse command per matcher; do not stack `npx tdd-guard` and `wk tdd-guard` on the same Write matcher.
 
+Opt-in format / Stop verify / skill telemetry compose beside this gate via `wk hooks install` — they never remove TDD Guard. Procedure: [Opt-in host hooks](./host-hooks.md).
+
 ## What the hook allows and denies
 
 | Event | Allow | Deny |

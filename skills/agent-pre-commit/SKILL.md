@@ -136,7 +136,7 @@ When completing a lifecycle phase, include in the handover:
 - Met by: <what we did that satisfies it, one sentence>
 ```
 
-Do not mark **COMPLETE** while hook checks are failing. Mirror the Goal table after Pre-commit in [templates/handover.md](../../templates/handover.md).
+Do not mark **COMPLETE** while hook checks are failing. Mirror the Goal table after Pre-commit in [templates/handover.md](../../templates/handover.md). Hook green is not product proof: port-crossing changes still need [agent-ship](../agent-ship/SKILL.md) before COMPLETE.
 
 ## 6. Commit messages
 

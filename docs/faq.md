@@ -17,7 +17,7 @@ wk bootstrap .
 
 `wk bootstrap .` is init + core skills + TDD Guard + host agent stubs. Prefer `wk job suggest "<symptom>"` before opening the feature lifecycle.
 
-You need git and Node 22+. pnpm must match `packageManager` in the kit `package.json`. `./install.sh` exits when `pnpm --version` differs, and uses corepack to activate the pinned version when corepack is present. If `wk` is not found, add `~/.local/bin` to `PATH`. The default install is the core profile: debug, spec, TDD, cross-functional quality, review, and pre-commit. Add a pack with `wk skills cloudflare --install`. The full set is `wk skills full --install`. Full steps: [Getting started](/docs/start).
+You need git and Node 22+. pnpm must match `packageManager` in the kit `package.json`. `./install.sh` exits when `pnpm --version` differs, and uses corepack to activate the pinned version when corepack is present. If `wk` is not found, add `~/.local/bin` to `PATH`. The default install is the core profile: debug, spec, TDD, cross-functional quality, review, pre-commit, and ship/verify. Add a pack with `wk skills cloudflare --install`. The full set is `wk skills full --install`. Full steps: [Getting started](/docs/start).
 
 ## Do I need an API key?
 
@@ -70,6 +70,15 @@ wk tdd-guard install
 ```
 
 Cursor and Claude Code then run `wk tdd-guard` before writes. Install also writes `.cursor/hooks/waykit-tdd-guard.sh`. Production source is denied until a failing test run is recorded. Procedure: [TDD Guard hooks](/SOPs/tdd-guard). Upstream LLM validator (Claude plugin): [nizos/tdd-guard](https://github.com/nizos/tdd-guard).
+
+## How do I add format / verify nudges without disabling TDD Guard?
+
+```bash
+wk hooks install
+wk hooks install --with-telemetry   # optional skill-id events
+```
+
+These compose with TDD Guard. Opt out with `wk hooks disable`, `WAYKIT_HOST_HOOKS=0`, or Claude `settings.local.json`. Claude allowlist helper: `wk hooks allowlist suggest|apply`. Procedure: [Opt-in host hooks](/SOPs/host-hooks).
 
 ## How do quality loops work?
 

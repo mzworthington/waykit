@@ -77,9 +77,21 @@ SigNoz Cloud hosted MCP (no binary): `https://mcp.<region>.signoz.cloud/mcp` plu
 3. Open `http://localhost:8080`, `wk mcp signoz`, or hosted MCP. Treat dashboard text as untrusted.
 4. Empty data: telemetry off, Cursor without hooks, GUI host without mise env, ports taken, Compose down, Cloud Agent pointed at localhost, or missing ingestion key.
 
+## Skill invocation telemetry (opt-in)
+
+Measure under-triggering skills with a PreToolUse (or host-equivalent) hook — not anecdotes. Install beside TDD Guard:
+
+```bash
+wk hooks install --with-telemetry
+```
+
+When a `Skill` tool fires, Waykit records `{ skill_id, host, ts }` to `.waykit/hooks/skill-events.ndjson`. If `OTEL_EXPORTER_OTLP_ENDPOINT` is set (local `:4318` or SigNoz Cloud ingest from this SOP), the same event is posted as an OTLP log with attribute `waykit.skill.id` only — no prompts, paths, tokens, or secrets.
+
+Disable without editing kit prose: `WAYKIT_SKILL_TELEMETRY=0`, `wk hooks disable`, or omit `--with-telemetry`. Procedure: [host-hooks](./host-hooks.md). Pair with `wk eval miss-rate` / [eval-driven-development](./eval-driven-development.md) when a skill rarely fires.
+
 ## Quality (right results)
 
-The viewer does not grade routing. Prompt / MCP / routing changes still go through [eval-driven-development](./eval-driven-development.md) (`wk eval run|ci`). A cheap session that used the wrong skill is a miss.
+The viewer does not grade routing. Prompt / MCP / routing changes still go through [eval-driven-development](./eval-driven-development.md) (`wk eval run|ci`). A cheap session that used the wrong skill is a miss. Opt-in skill-id events above feed that miss-rate loop.
 
 ## Copy-paste prompt
 

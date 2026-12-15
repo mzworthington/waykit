@@ -8,7 +8,7 @@ We keep **one `skills/` tree** for playbooks. Cursor still discovers skills from
 
 ## Default install
 
-`./install.sh` installs the **core profile**: debug, spec, TDD, cross-functional quality, review, and pre-commit. The catalog stays in this repo. Optional packs install like MCP profiles and add onto that core:
+`./install.sh` installs the **core profile**: debug, spec, TDD, cross-functional quality, review, pre-commit, and ship/verify. The catalog stays in this repo. Optional packs install like MCP profiles and add onto that core:
 
 | Pack | Install |
 |------|---------|
@@ -53,6 +53,7 @@ The evals pack adds no lifecycle role. The harness is `wk eval`, and it stays of
 | [agent-api-contract](./agent-api-contract/SKILL.md) | spec | OpenAPI/AsyncAPI contract evolution |
 | [agent-review](./agent-review/SKILL.md) | audit | PR/diff review vs boundaries + catalog/XFN |
 | [agent-docs](./agent-docs/SKILL.md) | release | README/runbook/API narrative; loads `agent-copy` for human-centric voice |
+| [agent-ship](./agent-ship/SKILL.md) | release | COMPLETE gate: product verify → deslop → PR title ([SOPs/ship-verify.md](../SOPs/ship-verify.md)) |
 | [agent-release](./agent-release/SKILL.md) | release | Ship checklist, conventional PR title, catalog summary |
 | [agent-incident](./agent-incident/SKILL.md) | debug | Production incident coordination → `agent-debug` |
 | [agent-security](./agent-security/SKILL.md) | audit | OWASP, validation, secrets; verify XFN security suites |
@@ -66,7 +67,7 @@ The evals pack adds no lifecycle role. The harness is `wk eval`, and it stays of
 | [agent-perf-opt](./agent-perf-opt/SKILL.md) | maintenance | Profiling memory leaks, CPU bottlenecks, SQL EXPLAIN ANALYZE |
 | [agent-pre-commit](./agent-pre-commit/SKILL.md) | quality | Pre-commit hook discovery, run checks, fix failures |
 
-Related SOPs: [behavior catalog & XFN](../SOPs/behavior-catalog-and-xfn.md), [complexity hotspots](../SOPs/complexity-hotspots.md), [dead code](../SOPs/dead-code.md), [hypothesis-driven development](../SOPs/hypothesis-driven-development.md), [hypothesis-driven debug](../SOPs/hypothesis-driven-debug.md), [conventional commits](../SOPs/conventional-commits.md), [Linear ticket execution](../SOPs/linear-ticket-workflow.md), [API contracts](../SOPs/api-contracts.md), [release](../SOPs/release.md), [db migration](../SOPs/db-migration.md), [Cloudflare analytics ops](../SOPs/cloudflare-analytics-ops.md), [PostHog product analytics](../SOPs/posthog-product-analytics.md), [product signal intake](../SOPs/product-signal-intake.md), [SonarQube findings](../SOPs/sonarqube-findings.md), [coding-agent observability](../SOPs/coding-agent-observability.md), [quality loops](../SOPs/quality-loops.md), [model routing](../SOPs/model-routing.md), [subagent launch](../SOPs/subagent-launch.md).
+Related SOPs: [behavior catalog & XFN](../SOPs/behavior-catalog-and-xfn.md), [complexity hotspots](../SOPs/complexity-hotspots.md), [dead code](../SOPs/dead-code.md), [hypothesis-driven development](../SOPs/hypothesis-driven-development.md), [hypothesis-driven debug](../SOPs/hypothesis-driven-debug.md), [conventional commits](../SOPs/conventional-commits.md), [Linear ticket execution](../SOPs/linear-ticket-workflow.md), [API contracts](../SOPs/api-contracts.md), [release](../SOPs/release.md), [ship / verify](../SOPs/ship-verify.md), [db migration](../SOPs/db-migration.md), [Cloudflare analytics ops](../SOPs/cloudflare-analytics-ops.md), [PostHog product analytics](../SOPs/posthog-product-analytics.md), [product signal intake](../SOPs/product-signal-intake.md), [SonarQube findings](../SOPs/sonarqube-findings.md), [coding-agent observability](../SOPs/coding-agent-observability.md), [quality loops](../SOPs/quality-loops.md), [model routing](../SOPs/model-routing.md), [subagent launch](../SOPs/subagent-launch.md). Product verifier scaffold for apps: [templates/product-verification-skill/](../templates/product-verification-skill/).
 
 ### TDD short loop (important)
 

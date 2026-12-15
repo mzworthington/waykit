@@ -26,7 +26,7 @@ From a Waykit checkout:
 Puts wk on PATH (~/.local/bin), links ~/.agents, installs the core profile,
 and installs the default MCP profile.
 
-The core profile is debug, spec, TDD, cross-functional quality, review, and pre-commit.
+The core profile is debug, spec, TDD, cross-functional quality, review, pre-commit, and ship/verify.
 Cloudflare, PostHog, infrastructure-as-code, and evals stay off until you add a pack:
   wk skills cloudflare --install
 Full set (explicit):
@@ -405,7 +405,7 @@ bootstrap_checkout() {
   echo "CLI: wk (or pnpm wk from this repo)"
   echo "Skill profile: ${SKILL_PROFILE}"
   if [ "${SKILL_PROFILE}" = "core" ]; then
-    echo "Core profile: debug, spec, TDD, cross-functional quality, review, and pre-commit."
+    echo "Core profile: debug, spec, TDD, cross-functional quality, review, pre-commit, and ship/verify."
     echo "Add a pack: wk skills cloudflare --install"
     echo "Full set: wk skills full --install"
   fi

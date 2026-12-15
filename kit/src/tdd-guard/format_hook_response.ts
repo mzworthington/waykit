@@ -37,6 +37,13 @@ export function formatHookResponse(host: HookHost, eventName: string, decision: 
 
 function toClaudeEventName(eventName: string): string {
   if (eventName.startsWith('pre') || eventName.startsWith('Pre')) return 'PreToolUse';
+  if (
+    eventName.startsWith('post') ||
+    eventName.startsWith('Post') ||
+    eventName === 'afterFileEdit'
+  ) {
+    return 'PostToolUse';
+  }
   if (eventName.includes('Session') || eventName.includes('session')) return 'SessionStart';
   if (eventName.includes('Prompt') || eventName.includes('prompt')) return 'UserPromptSubmit';
   if (eventName === 'stop' || eventName === 'Stop' || eventName === 'subagentStop') return 'Stop';

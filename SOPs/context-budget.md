@@ -49,3 +49,5 @@ Reports character/token estimates for always-on surfaces and flags when over bud
 - [ ] Used kit-knowledge or a single SOP path when a procedure was needed
 - [ ] Spec/XFN stored durable facts in memory MCP (or N/A in handover)
 - [ ] Only one MCP profile active; unused heavy servers not installed globally
+
+Mid-session rot, rewind, compact-with-hint, and new-task boundaries: [session-hygiene.md](./session-hygiene.md) (on-demand; not always-on).

@@ -79,6 +79,10 @@ wk sync --install
 
 `wk tdd-guard install` writes `.cursor/hooks.json`, `.cursor/hooks/waykit-tdd-guard.sh` and `.claude/settings.json`. The hook (no subcommand) reads JSON on stdin and denies a production write until a failing test run is recorded. Docs, skills, SOPs, JSON and CSS stay allowed. Procedure: [TDD Guard hooks](../SOPs/tdd-guard.md). Inspired by [TDD Guard](https://github.com/nizos/tdd-guard).
 
+## Opt-in hooks beyond TDD
+
+`wk hooks install` adds PostToolUse format and Stop verify nudges for Cursor and Claude without disabling TDD Guard. `wk hooks install --with-telemetry` also records skill ids for miss-rate loops (see [coding-agent observability](../SOPs/coding-agent-observability.md)). Claude operators can grow a permission allowlist with `wk hooks allowlist suggest|apply` instead of skip-permissions. Procedure: [Opt-in host hooks](../SOPs/host-hooks.md).
+
 ## Repo doctor
 
 `wk doctor` is the community-file check for **GitHub sources you admin**, not a glob over every clone. Report-only by default. `--write` fills missing README, license, contributing, security, and GitHub templates and never overwrites existing files. `--owned --scan <dir>` matches local worktrees to `gh repo list --source`. Forks are skipped. `wk init` still owns the handshake and hooks.
@@ -113,6 +117,7 @@ Every **report** command starts with `ok`, `warn`, or `fail` in a fixed column (
 | `wk boundaries check` | Fail when a TypeScript import crosses a forbidden layer in `boundaries.yaml` |
 | `wk version` | Waykit package/git describe and whether `~/.agents` is this clone (`--check` warns if origin is weeks ahead) |
 | `wk bootstrap` | Day-1 one-shot: init + core skills + TDD Guard + host agent stubs |
+| `wk hooks` | Opt-in format / Stop verify / skill telemetry; Claude allowlist helper |
 | `wk job suggest / wk jobs list` | Route a symptom to a Jobs-for-today id and skill (`docs/today-jobs.md`) |
 | `wk status` | Align + agents launch mode + context budget in one report |
 | `wk measure-context` | Always-on bootstrap size vs 8KB |

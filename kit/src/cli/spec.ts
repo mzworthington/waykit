@@ -164,6 +164,21 @@ export const KIT_COMMAND_TREE: Readonly<Record<string, KitCommandNode>> = {
       disable: {}
     }
   },
+  hooks: {
+    subs: {
+      hook: {},
+      install: { flags: [{ name: '--with-telemetry' }] },
+      enable: {},
+      disable: {},
+      allowlist: {
+        subs: {
+          suggest: { flags: [{ name: '--json' }] },
+          apply: { flags: [{ name: '--local' }, { name: '--project' }, { name: '--json' }] }
+        }
+      }
+    },
+    flags: [{ name: '--with-telemetry' }, { name: '--json' }]
+  },
   job: {
     subs: {
       suggest: { flags: [{ name: '--json' }] }

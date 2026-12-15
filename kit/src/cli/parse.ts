@@ -104,6 +104,14 @@ export type KitCommand =
       targetDir: string;
     }
   | {
+      kind: 'hooks';
+      action: 'hook' | 'install' | 'enable' | 'disable' | 'allowlist-suggest' | 'allowlist-apply';
+      targetDir: string;
+      withTelemetry: boolean;
+      writeLocal: boolean;
+      json: boolean;
+    }
+  | {
       kind: 'loops';
       action: 'status' | 'setup';
       targetDir: string;
@@ -149,6 +157,9 @@ const SUBAGENTS_USAGE = cliUsage('subagents status [--json]');
 const SITE_ASSEMBLE_USAGE = cliUsage('site assemble [--out <dir>]');
 const COMMIT_MSG_USAGE = cliUsage('commit-msg [--message <subject>] [file]');
 const TDD_GUARD_USAGE = cliUsage('tdd-guard [hook|install|enable|disable] [dir]');
+const HOOKS_USAGE = cliUsage(
+  'hooks [hook|install|enable|disable|allowlist] [dir] [--with-telemetry] [--local|--project] [--json]'
+);
 const JOB_USAGE = cliUsage('job suggest "<symptom>" [--json]  |  jobs list [--json]');
 const BOOTSTRAP_USAGE = cliUsage(
   'bootstrap [dir] [--mcp <profile>] [--host cursor|claude|copilot|antigravity|all]'
@@ -489,6 +500,42 @@ export function parseKitArgv(argv: string[], opts: ParseKitArgvOptions): KitComm
         kind: 'tdd-guard',
         action: actionArg,
         targetDir: path.resolve(opts.cwd, dirArg)
+      };
+    }
+
+    case 'hooks': {
+      const actionArg = rest[0] && !rest[0].startsWith('--') ? rest[0] : 'hook';
+      if (actionArg === 'allowlist') {
+        const sub = rest[1] && !rest[1].startsWith('--') ? rest[1] : 'suggest';
+        if (sub !== 'suggest' && sub !== 'apply') {
+          return { kind: 'usage', message: HOOKS_USAGE };
+        }
+        const dirArg = firstPositional(rest.slice(2)) ?? '.';
+        return {
+          kind: 'hooks',
+          action: sub === 'apply' ? 'allowlist-apply' : 'allowlist-suggest',
+          targetDir: path.resolve(opts.cwd, dirArg),
+          withTelemetry: hasFlag(rest, '--with-telemetry'),
+          writeLocal: !hasFlag(rest, '--project'),
+          json: hasFlag(rest, '--json')
+        };
+      }
+      if (
+        actionArg !== 'hook' &&
+        actionArg !== 'install' &&
+        actionArg !== 'enable' &&
+        actionArg !== 'disable'
+      ) {
+        return { kind: 'usage', message: HOOKS_USAGE };
+      }
+      const dirArg = firstPositional(rest.slice(1)) ?? '.';
+      return {
+        kind: 'hooks',
+        action: actionArg,
+        targetDir: path.resolve(opts.cwd, dirArg),
+        withTelemetry: hasFlag(rest, '--with-telemetry'),
+        writeLocal: !hasFlag(rest, '--project'),
+        json: hasFlag(rest, '--json')
       };
     }
 
