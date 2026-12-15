@@ -1,60 +1,21 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, it } from 'node:test';
-import { generateJobCommands } from './generate_job_commands.js';
 import {
   MANAGED_COMMANDS_MANIFEST,
   installUserJobCommands,
   userJobCommandInstallDirs
 } from './install_job_commands.js';
+import { tempJobsRepo, tempTracker } from './job_commands_test_fixtures.js';
 
-const temps: string[] = [];
-
-afterEach(() => {
-  for (const dir of temps.splice(0)) {
-    fs.rmSync(dir, { recursive: true, force: true });
-  }
-});
-
-function tempRepo(): string {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'waykit-cmd-install-'));
-  temps.push(root);
-  fs.mkdirSync(path.join(root, 'docs'), { recursive: true });
-  fs.writeFileSync(
-    path.join(root, 'docs', 'today-jobs.md'),
-    `## daily | Typo, bug, or failed job
-
-> Debug default.
-
-1. Board it.
-
-\`\`\`
-wk debug-board <project> "<symptom>"
-\`\`\`
-
-## context | Always-on context is too fat
-
-> Budget.
-
-1. Measure.
-
-\`\`\`
-wk measure-context && wk check
-\`\`\`
-`,
-    'utf8'
-  );
-  generateJobCommands(root);
-  return root;
-}
+const temps = tempTracker();
+afterEach(() => temps.cleanup());
 
 describe('installUserJobCommands', () => {
   it('writes Claude frontmatter and Cursor plain markdown under the user home', () => {
-    const root = tempRepo();
-    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'waykit-cmd-home-'));
-    temps.push(home);
+    const root = tempJobsRepo(temps, { generate: true });
+    const home = temps.dir('waykit-cmd-home-');
 
     const result = installUserJobCommands({ kitRepoDir: root, homedir: home });
     assert.deepEqual(result.destDirs, userJobCommandInstallDirs(home));
@@ -75,9 +36,8 @@ describe('installUserJobCommands', () => {
   });
 
   it('removes stale managed files and leaves custom commands alone', () => {
-    const root = tempRepo();
-    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'waykit-cmd-home-'));
-    temps.push(home);
+    const root = tempJobsRepo(temps, { generate: true });
+    const home = temps.dir('waykit-cmd-home-');
     installUserJobCommands({ kitRepoDir: root, homedir: home });
 
     const claudeDir = path.join(home, '.claude', 'commands');
