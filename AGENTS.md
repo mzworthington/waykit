@@ -60,7 +60,8 @@ Do not commit or push unless the user explicitly asks.
 | Incident / security / arch | [agent-incident](./skills/agent-incident/SKILL.md), [agent-security](./skills/agent-security/SKILL.md), [agent-arch-drift](./skills/agent-arch-drift/SKILL.md), [agent-adr](./skills/agent-adr/SKILL.md) |
 | Prune / perf / debug / telemetry | [agent-prune](./skills/agent-prune/SKILL.md), [agent-perf-opt](./skills/agent-perf-opt/SKILL.md), [agent-debug](./skills/agent-debug/SKILL.md), [agent-telemetry](./skills/agent-telemetry/SKILL.md), [agent-cloudflare-ops](./skills/agent-cloudflare-ops/SKILL.md), [agent-posthog](./skills/agent-posthog/SKILL.md) |
 | Pre-commit | [agent-pre-commit](./skills/agent-pre-commit/SKILL.md) |
+| Ship / verify (COMPLETE gate) | [agent-ship](./skills/agent-ship/SKILL.md) ([SOPs/ship-verify.md](./SOPs/ship-verify.md); product verifier template: [templates/product-verification-skill/](./templates/product-verification-skill/)) |
 
-Handovers: `<repo>/.waykit/handover/` ([templates/handover.md](./templates/handover.md)). Specs: `docs/spec/`. Pre-commit before **COMPLETE**.
+Handovers: `<repo>/.waykit/handover/` ([templates/handover.md](./templates/handover.md)). Specs: `docs/spec/`. Pre-commit before **COMPLETE**. Port-crossing changes also need [agent-ship](./skills/agent-ship/SKILL.md) product verify.
 
 Public site: [waykit.dev](https://waykit.dev). Taxonomy: [skills/README.md](./skills/README.md). MCP: [mcps/README.md](./mcps/README.md). Budget: [SOPs/context-budget.md](./SOPs/context-budget.md).

@@ -85,5 +85,7 @@ roles:
     runtime: skill
   agent-pre-commit:
     runtime: skill
+  agent-ship:
+    runtime: skill
   agent-release:
     runtime: skill

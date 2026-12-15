@@ -17,7 +17,7 @@ Windsurf is **rules-only forever**. `wk export-rules` / `wk align` keep `.windsu
 
 Canonical content is still `AGENTS.md`, `skills/`, and `mcps/`. Host files are adapters: the same pointer, not a symlink to `AGENTS.md` (Cursor loads `AGENTS.md` plus host files in one session).
 
-A fresh `./install.sh` installs the **core profile** (debug, spec, TDD, cross-functional quality, review, and pre-commit) into `~/.cursor/skills`, `~/.claude/skills`, `~/.gemini/skills`, and `~/.agents/skills`. Packs add the same way as an MCP profile: `wk skills cloudflare --install`. The full set is `wk skills full --install`. List what is installed with `wk skills`.
+A fresh `./install.sh` installs the **core profile** (debug, spec, TDD, cross-functional quality, review, pre-commit, and ship/verify) into `~/.cursor/skills`, `~/.claude/skills`, `~/.gemini/skills`, and `~/.agents/skills`. Both Cursor and Claude invoke those skills from the profile paths—no Claude-only always-on rules. Packs add the same way as an MCP profile: `wk skills cloudflare --install`. The full set is `wk skills full --install`. List what is installed with `wk skills`. Product-journey verifiers for consumer apps stay skills-local via [templates/product-verification-skill/](../templates/product-verification-skill/).
 
 ```bash
 wk init . --mcp default --hook

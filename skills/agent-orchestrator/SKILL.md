@@ -29,6 +29,7 @@ depends-on:
   - agent-migration
   - agent-docs
   - agent-copy
+  - agent-ship
   - agent-release
   - agent-api-contract
   - agent-ui
@@ -85,7 +86,7 @@ Read [references/scope-gate.md](./references/scope-gate.md) before routing. Keep
 | SonarQube issues ([sonarqube-findings](../../SOPs/sonarqube-findings.md)) | `wk mcp sonar`, triage, skip Actions SHA pins (`@vN`). Scout file after restore `wk mcp default`: Bug / Security / Improvement, no PR. Do not invent an `agent-sonarqube` skill. |
 | Coding-agent tokens / cost / traces ([coding-agent-observability](../../SOPs/coding-agent-observability.md)) | Community SigNoz Docker (`foundryctl`) on the operator machine; Cloud Agents use SigNoz Cloud ingest + hosted MCP. OTLP from Claude Code / Copilot / Cursor hooks. Query via `wk mcp signoz`. `wk eval` for right results. PostHog stays product. Do not invent an `agent-signoz` skill. |
 | CI / telemetry → Linear ([quality-loops](../../SOPs/quality-loops.md)) | File typed tickets (scout: one source, no PR), hygiene, then work picker. `wk loops status` / `wk loops setup --write`. Read [lists/work-picker-allowlist.yaml](../../lists/work-picker-allowlist.yaml). `agent-debug` for Bug. A Lighthouse drop vs last main files **Performance**; no ticket to chase 100; comment instead of cloning. Play: `agent-perf-opt`. A RUM / beacon break files a **Bug** on the owning repo (hostnames only). Dependabot / CodeQL stay on vendor PRs. Draft PR only. No new specialist. Cloud dashboard catalog missing → **BLOCKED**. |
-| New feature / new bounded context | Full lifecycle: `agent-spec` → `agent-tdd` (gear 1+2) → `agent-xfn`. `agent-adapter` only if gear 2 is too large. "Continue until complete" still means the TDD micro-loop. |
+| New feature / new bounded context | Full lifecycle: `agent-spec` → `agent-tdd` (gear 1+2) → `agent-xfn`. `agent-adapter` only if gear 2 is too large. "Continue until complete" still means the TDD micro-loop. Before merge COMPLETE, `agent-ship` (product verify → deslop → PR title). |
 
 **Light XFN floor:** [SOPs/behavior-catalog-and-xfn.md](../../SOPs/behavior-catalog-and-xfn.md) §3. Browser E2E is **never** owned by `agent-tdd`.
 

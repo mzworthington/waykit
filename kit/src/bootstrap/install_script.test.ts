@@ -35,7 +35,7 @@ describe('install.sh', () => {
     );
     assert.match(result.stdout, /wk init \. --mcp default --hook/);
     assert.match(result.stdout, /core profile/);
-    assert.match(result.stdout, /debug, spec, TDD, cross-functional quality, review, and pre-commit/);
+    assert.match(result.stdout, /debug, spec, TDD, cross-functional quality, review, pre-commit, and ship\/verify/);
     assert.match(result.stdout, /wk skills cloudflare --install/);
     assert.match(result.stdout, /wk skills full --install/);
   });
@@ -69,7 +69,7 @@ describe('install.sh', () => {
       },
     });
     assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
-    assert.match(result.stdout, /Core profile: debug, spec, TDD, cross-functional quality, review, and pre-commit/);
+    assert.match(result.stdout, /Core profile: debug, spec, TDD, cross-functional quality, review, pre-commit, and ship\/verify/);
     const agents = path.join(home, '.agents');
     assert.equal(lstatSync(agents).isSymbolicLink(), false);
     assert.equal(lstatSync(path.join(agents, 'AGENTS.md')).isSymbolicLink(), true);
@@ -80,6 +80,7 @@ describe('install.sh', () => {
     assert.equal(existsSync(path.join(agents, 'skills', 'agent-xfn', 'SKILL.md')), true);
     assert.equal(existsSync(path.join(agents, 'skills', 'agent-review', 'SKILL.md')), true);
     assert.equal(existsSync(path.join(agents, 'skills', 'agent-pre-commit', 'SKILL.md')), true);
+    assert.equal(existsSync(path.join(agents, 'skills', 'agent-ship', 'SKILL.md')), true);
     assert.equal(existsSync(path.join(agents, 'skills', 'agent-cloudflare-ops')), false);
     assert.equal(existsSync(path.join(agents, 'skills', 'agent-posthog')), false);
     assert.equal(existsSync(path.join(agents, 'skills', 'profile-iac')), false);
