@@ -21,6 +21,8 @@ The parent stays in chat. Allowlisted specialists run in a child window. IPC is 
 ```bash
 wk agents status
 wk agents launch-prompt --skill agent-tdd --project my-app --linear MZW-59 --handover .waykit/handover/my-app/handover_spec.md --next agent-xfn
+# Parallel writers: isolate with a worktree (SOPs/git-worktrees.md)
+wk agents launch-prompt --skill agent-debug --project my-app --worktree ../my-app-wt-debug --linear MZW-59
 ```
 
 `launch_specialist` in EDD is an **eval adapter** for that host Task. Cursor and Claude do not expose that tool. On the map, stubs are `subagent:*` nodes with an `adapts` edge to their skill ([Waykit map](./map.md)). Look them up with kit-knowledge `get_entity` using `subagent:agent-tdd` (same prefix style as `skill:agent-tdd`). `wk ontology check` fails if `sync/ontology-index.json` is missing Subagent after a schema bump — delete that cache and restart kit-knowledge.
@@ -57,4 +59,4 @@ Do not grow the generate list because a role “sounds like an agent.” Freeze 
 
 Out of this page’s scope: Copilot/Antigravity agent directories. Stubs themselves are generated into [agents/](../agents/). `wk agents install` writes only `~/.cursor/agents` and `~/.claude/agents`.
 
-Related: [skills taxonomy](../skills/README.md), [feature lifecycle](./lifecycle.md), [hosts](./hosts.md), [context budget](../SOPs/context-budget.md), [model routing](../SOPs/model-routing.md), [subagent launch](../SOPs/subagent-launch.md).
+Related: [skills taxonomy](../skills/README.md), [feature lifecycle](./lifecycle.md), [hosts](./hosts.md), [context budget](../SOPs/context-budget.md), [model routing](../SOPs/model-routing.md), [subagent launch](../SOPs/subagent-launch.md), [git worktrees](../SOPs/git-worktrees.md). Agent teams / Ralph-style unattended loops stay out of the kit ([ADR 0008](./ADRs/0008-no-claude-agent-teams-or-ralph-vs-wk-loops.md)).

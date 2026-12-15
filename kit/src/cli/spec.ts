@@ -115,6 +115,7 @@ export const KIT_COMMAND_TREE: Readonly<Record<string, KitCommandNode>> = {
           { name: '--project' },
           { name: '--linear' },
           { name: '--handover' },
+          { name: '--worktree' },
           { name: '--next' },
           { name: '--dod' }
         ]

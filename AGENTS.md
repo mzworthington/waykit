@@ -33,6 +33,7 @@ Do not commit or push unless the user explicitly asks.
 | EDD (prompts, tools, routing; **alpha**) | [docs/edd.md](./docs/edd.md) + [SOPs/eval-driven-development.md](./SOPs/eval-driven-development.md) |
 | Model / host slug | [SOPs/model-routing.md](./SOPs/model-routing.md) (`wk model resolve`) |
 | Subagent vs skill | `get_sop` `subagent-launch` (`wk agents status`) |
+| Parallel write specialists | [SOPs/git-worktrees.md](./SOPs/git-worktrees.md) (`wk agents launch-prompt --worktree`) |
 | SOP / handover | **kit-knowledge** (`search_kit`, `get_sop`, `get_handover`) |
 | Ontology | `ontology/schema.yaml` (index derived; [ontology/README.md](./ontology/README.md)) |
 | Cross-session facts | **memory** MCP (glossary/SLO/prefs; never secrets) |

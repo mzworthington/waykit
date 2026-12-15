@@ -111,8 +111,25 @@ describe('parseKitArgv', () => {
       linearId: undefined,
       handoverPaths: ['a.md', 'b.md'],
       nextAgent: undefined,
-      definitionOfDone: undefined
+      definitionOfDone: undefined,
+      worktreePath: undefined
     });
+    assert.deepEqual(
+      parseKitArgv(
+        ['agents', 'launch-prompt', '--skill', 'agent-debug', '--worktree', '../app-wt-debug', '--project', 'app'],
+        opts
+      ),
+      {
+        kind: 'agents-launch-prompt',
+        skill: 'agent-debug',
+        project: 'app',
+        linearId: undefined,
+        handoverPaths: [],
+        nextAgent: undefined,
+        definitionOfDone: undefined,
+        worktreePath: '../app-wt-debug'
+      }
+    );
     assert.equal(parseKitArgv(['agents', 'launch-prompt'], opts).kind, 'usage');
     assert.deepEqual(parseKitArgv(['ontology', 'check'], opts), { kind: 'ontology', sub: 'check' });
     assert.deepEqual(parseKitArgv(['memory', 'lint'], opts), { kind: 'memory-lint' });

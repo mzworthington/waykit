@@ -52,6 +52,7 @@ export type KitCommand =
       handoverPaths: string[];
       nextAgent: string | undefined;
       definitionOfDone: string | undefined;
+      worktreePath: string | undefined;
     }
   | { kind: 'sync'; rest: string[] }
   | { kind: 'measure-context'; roots: string[] }
@@ -151,7 +152,7 @@ const MODEL_RESOLVE_USAGE = cliUsage(
 );
 
 const AGENTS_USAGE = cliUsage(
-  'agents generate|install|status|launch-prompt [--skill <id>] [--project <name>] [--linear <id>] [--handover <path>] [--next <skill>] [--dod <text>]'
+  'agents generate|install|status|launch-prompt [--skill <id>] [--project <name>] [--linear <id>] [--handover <path>] [--worktree <path>] [--next <skill>] [--dod <text>]'
 );
 const SUBAGENTS_USAGE = cliUsage('subagents status [--json]');
 const SITE_ASSEMBLE_USAGE = cliUsage('site assemble [--out <dir>]');
@@ -284,7 +285,8 @@ export function parseKitArgv(argv: string[], opts: ParseKitArgvOptions): KitComm
           linearId: flagValue(rest, '--linear'),
           handoverPaths: collectFlagValues(rest, '--handover'),
           nextAgent: flagValue(rest, '--next'),
-          definitionOfDone: flagValue(rest, '--dod')
+          definitionOfDone: flagValue(rest, '--dod'),
+          worktreePath: flagValue(rest, '--worktree')
         };
       }
       return { kind: 'usage', message: AGENTS_USAGE };

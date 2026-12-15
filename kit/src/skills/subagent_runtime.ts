@@ -34,6 +34,7 @@ export interface LaunchPromptInput {
   handoverPaths: string[];
   definitionOfDone?: string;
   nextAgent?: string;
+  worktreePath?: string;
   modelClass?: string;
   modelSlug?: string;
   readonly: boolean;
@@ -81,6 +82,39 @@ export function formatSubagentStatus(status: SubagentStatus, opts?: { color?: bo
   ].join('\n');
 }
 
+function resolveWorktreePath(target: string, primary: string): string {
+  const trimmed = target.trim();
+  if (trimmed === '~' || trimmed.startsWith('~/')) {
+    return trimmed;
+  }
+  return path.isAbsolute(trimmed) ? path.resolve(trimmed) : path.resolve(primary, trimmed);
+}
+
+/** Resolve handover / worktree paths for the launch prompt. With a worktree, use absolute primary paths so the child cwd cannot invent a second `.waykit/`. */
+export function resolveLaunchPromptPaths(opts: {
+  repoDir: string;
+  project: string;
+  handoverPaths: string[];
+  worktreePath?: string;
+}): { handoverPaths: string[]; worktreePath?: string } {
+  const primary = path.resolve(opts.repoDir);
+  const worktreeRaw = opts.worktreePath?.trim();
+  if (!worktreeRaw) {
+    return {
+      handoverPaths:
+        opts.handoverPaths.length > 0
+          ? opts.handoverPaths
+          : [`.waykit/handover/${opts.project}/`]
+    };
+  }
+  const worktreePath = resolveWorktreePath(worktreeRaw, primary);
+  const handoverPaths =
+    opts.handoverPaths.length > 0
+      ? opts.handoverPaths.map((p) => resolveWorktreePath(p, primary))
+      : [`${path.resolve(primary, '.waykit', 'handover', opts.project)}/`];
+  return { handoverPaths, worktreePath };
+}
+
 export function renderLaunchPrompt(input: LaunchPromptInput): string {
   const linear = input.linearId?.trim() || 'none';
   const paths =
@@ -91,6 +125,21 @@ export function renderLaunchPrompt(input: LaunchPromptInput): string {
   const next = input.nextAgent?.trim() || 'agent-orchestrator';
   const modelClass = input.modelClass ?? 'inherit';
   const slug = input.modelSlug ? ` (${input.modelSlug})` : '';
+  const worktree = input.worktreePath?.trim();
+  const parentPass = [
+    `- Linear id: ${linear}`,
+    `- Handover paths: ${paths}`,
+    `- Definition of Done: ${dod}`,
+    `- Next agent: ${next}`
+  ];
+  if (worktree) {
+    parentPass.push(
+      `- Worktree path: ${worktree} (edit and test only here; leave uncommitted unless asked; do not checkout the primary branch)`
+    );
+  }
+  const handoverLine = worktree
+    ? 'Write COMPLETE or BLOCKED only to the absolute handover paths above (primary repo). Do not write under the worktree. Return a short summary only. The parent reads disk, not the chat summary.'
+    : 'Write COMPLETE or BLOCKED to the handover on disk. Return a short summary only. The parent reads disk, not the chat summary.';
   return [
     `Launch Waykit specialist \`${input.skill}\` as a **host** subagent.`,
     '',
@@ -101,24 +150,23 @@ export function renderLaunchPrompt(input: LaunchPromptInput): string {
     `Readonly: ${input.readonly}`,
     '',
     'Parent must pass:',
-    `- Linear id: ${linear}`,
-    `- Handover paths: ${paths}`,
-    `- Definition of Done: ${dod}`,
-    `- Next agent: ${next}`,
+    ...parentPass,
     '',
     `Load \`skills/${input.skill}/SKILL.md\` in the child. Do not paste SKILL.md into this prompt.`,
-    'Write COMPLETE or BLOCKED to the handover on disk. Return a short summary only. The parent reads disk, not the chat summary.'
+    handoverLine
   ].join('\n');
 }
 
 export function buildLaunchPrompt(opts: {
   repoDir: string;
+  primaryRepoDir?: string;
   skill: string;
   project: string;
   linearId?: string;
   handoverPaths: string[];
   definitionOfDone?: string;
   nextAgent?: string;
+  worktreePath?: string;
   host?: string;
 }): string {
   const catalog = loadSubagentAllowlist(opts.repoDir);
@@ -135,13 +183,20 @@ export function buildLaunchPrompt(opts: {
   } catch {
     // Kit checkout without models/ is still a valid prompt.
   }
+  const resolved = resolveLaunchPromptPaths({
+    repoDir: opts.primaryRepoDir ?? process.cwd(),
+    project: opts.project,
+    handoverPaths: opts.handoverPaths,
+    worktreePath: opts.worktreePath
+  });
   return renderLaunchPrompt({
     skill: opts.skill,
     project: opts.project,
     linearId: opts.linearId,
-    handoverPaths: opts.handoverPaths,
+    handoverPaths: resolved.handoverPaths,
     definitionOfDone: opts.definitionOfDone,
     nextAgent: opts.nextAgent,
+    worktreePath: resolved.worktreePath,
     modelClass,
     modelSlug,
     readonly: entry.readonly === true
