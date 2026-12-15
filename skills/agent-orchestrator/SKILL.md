@@ -103,12 +103,15 @@ Read [references/scope-gate.md](./references/scope-gate.md) before routing. Keep
 | [SOPs/coding-agent-observability.md](../../SOPs/coding-agent-observability.md) | Coding-agent tokens / cost / OTel traces |
 | [SOPs/quality-loops.md](../../SOPs/quality-loops.md) | CI / RUM / Lighthouse / scout → Linear → draft PR |
 | [SOPs/eval-driven-development.md](../../SOPs/eval-driven-development.md) | Prompt, MCP tool, or routing change |
+| [SOPs/challenge-before-ship.md](../../SOPs/challenge-before-ship.md) | Feature / release COMPLETE; Challenge table before PR language |
 
 ## Close
 
 Pure logic: the catalog test is the proof. No command transcript is required.
 
 A change that crosses a port (CLI, UI, worker, or an MCP write): the Done line names the command that was run and what it printed. An XFN apply row with no such run stays blocked.
+
+**Challenge before ship** ([SOPs/challenge-before-ship.md](../../SOPs/challenge-before-ship.md)): feature / release COMPLETE stays **BLOCKED** until the handover Challenge section records a [agent-grill-me](../agent-grill-me/SKILL.md) pass, adversarial self-review (two answered challenges), prove-it Done line / ship-verify, or an explicit skip reason. Do not invent a second grill skill. Debug-only jobs stay light — do **not** force grill-me; Challenge may be `n/a (debug)`. Pre-commit hook green does not waive this gate on the feature path. No PR title language until Challenge is PASS or skipped with reason.
 
 ## Gotchas
 

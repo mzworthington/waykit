@@ -44,6 +44,7 @@ Do not commit or push unless the user explicitly asks.
 | Signals → Linear | [quality-loops](./SOPs/quality-loops.md) (`wk loops`); PostHog / Sonar intake SOPs |
 | Crime-scene report | [complexity-hotspots](./SOPs/complexity-hotspots.md) §8 |
 | Session hygiene (rewind / compact / new task) | [SOPs/session-hygiene.md](./SOPs/session-hygiene.md) |
+| Challenge before ship (feature COMPLETE) | [challenge-before-ship](./SOPs/challenge-before-ship.md) · reuse [agent-grill-me](./skills/agent-grill-me/SKILL.md); debug stays light |
 
 ## Phase → skill
 
@@ -64,6 +65,6 @@ Do not commit or push unless the user explicitly asks.
 | Pre-commit | [agent-pre-commit](./skills/agent-pre-commit/SKILL.md) |
 | Ship / verify (COMPLETE gate) | [agent-ship](./skills/agent-ship/SKILL.md) ([SOPs/ship-verify.md](./SOPs/ship-verify.md); product verifier template: [templates/product-verification-skill/](./templates/product-verification-skill/)) |
 
-Handovers: `<repo>/.waykit/handover/` ([templates/handover.md](./templates/handover.md)). Specs: `docs/spec/`. Pre-commit before **COMPLETE**. Port-crossing changes also need [agent-ship](./skills/agent-ship/SKILL.md) product verify.
+Handovers: `<repo>/.waykit/handover/` ([templates/handover.md](./templates/handover.md)). Specs: `docs/spec/`. Pre-commit + [challenge-before-ship](./SOPs/challenge-before-ship.md) before feature **COMPLETE** (debug path stays light). Port-crossing changes also need [agent-ship](./skills/agent-ship/SKILL.md) product verify.
 
 Public site: [waykit.dev](https://waykit.dev). Taxonomy: [skills/README.md](./skills/README.md). MCP: [mcps/README.md](./mcps/README.md). Budget: [SOPs/context-budget.md](./SOPs/context-budget.md).

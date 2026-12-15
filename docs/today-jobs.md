@@ -49,7 +49,7 @@ Use this when the job is a **new product capability**, not a typo or a red build
 
 1. **Stress-test the idea** (grilling) until the decision frontier is clear.
 2. **Spec** acceptance criteria, then TDD short loop (gear 1 + gear 2). Use EDD (alpha) when the change is a prompt or tool schema.
-3. **Green XFN apply rows**, audit, then release with a conventional PR title.
+3. **Green XFN apply rows**, audit, then **challenge before ship** (grill-me / prove-it or skip reason) before a conventional PR title. Debug jobs stay light — no forced grill.
 
 ```
 Open the orchestrator skill and follow the phase table in AGENTS.md

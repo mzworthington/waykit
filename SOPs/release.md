@@ -24,9 +24,11 @@ artifacts are **GitHub Releases** (`vX.Y.Z` tags). Changelog generation uses
 - [ ] Security + arch-drift findings addressed or explicitly deferred
 - [ ] [Ship / verify](./ship-verify.md) product proof for port-crossing changes (unit green alone is not enough)
 - [ ] Pre-commit / CI green on the release revision
+- [ ] **Challenge before ship** PASS (grill-me / adversarial self-review / prove-it) or explicit skip reason ([challenge-before-ship.md](./challenge-before-ship.md)); reuse `agent-grill-me`, no second grill skill. Debug-only closes stay light.
 
 ## 2. Human-facing package
 
+- [ ] Challenge section filled before PR title language ([challenge-before-ship.md](./challenge-before-ship.md))
 - [ ] Conventional **commit subject** output ([conventional-commits.md](./conventional-commits.md), [linear-ticket-workflow.md](./linear-ticket-workflow.md)); stay on main, uncommitted unless asked
 - [ ] Changelog / release notes: user-visible behavior, migrations, flags (name, default, expiry, rollback)
 - [ ] Rollback: previous version / flag off / migration reverse notes

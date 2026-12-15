@@ -123,7 +123,7 @@ If this session composed a non-default MCP profile (`wk mcp cloudflare-ops`, `po
 
 ## 5. Handover note
 
-When completing a lifecycle phase, include in the handover:
+When completing a lifecycle phase, include in the handover (order matches [templates/handover.md](../../templates/handover.md): Pre-commit → Challenge → Goal):
 
 ```markdown
 ## Pre-commit
@@ -131,12 +131,29 @@ When completing a lifecycle phase, include in the handover:
 - Commands: `pnpm lint`, `pnpm typecheck`, …
 - Status: PASS
 
+## Challenge
+- Path: feature | debug | skip
+- Method: grill-me | adversarial-self-review | prove-it | n/a (debug) | skipped
+- Evidence: <summary, Done line, or skip reason>
+- Status: PASS | BLOCKED
+
 ## Goal
 - Asked: <user's question, one sentence>
 - Met by: <what we did that satisfies it, one sentence>
 ```
 
-Do not mark **COMPLETE** while hook checks are failing. Mirror the Goal table after Pre-commit in [templates/handover.md](../../templates/handover.md). Hook green is not product proof: port-crossing changes still need [agent-ship](../agent-ship/SKILL.md) before COMPLETE.
+Do not mark **COMPLETE** while hook checks are failing. Mirror Challenge then Goal after Pre-commit in [templates/handover.md](../../templates/handover.md). Hook green is not product proof: port-crossing changes still need [agent-ship](../agent-ship/SKILL.md) before COMPLETE.
+
+## 5b. Challenge before ship (feature COMPLETE)
+
+Before feature / release COMPLETE or PR title language, enforce [SOPs/challenge-before-ship.md](../../SOPs/challenge-before-ship.md):
+
+| Job | Requirement |
+|-----|-------------|
+| Feature / new capability / release | Challenge **PASS** via [agent-grill-me](../agent-grill-me/SKILL.md), adversarial self-review (≥2 answered challenges), prove-it Done line / ship-verify, **or** `skipped: <reason>`. Else **BLOCKED**. |
+| Debug-only | Do **not** force grill-me. Record Challenge `n/a (debug)` (optional). Debug board Prove + hook PASS is enough. |
+
+Hook green alone is not a challenge pass. Reuse `agent-grill-me`; do not invent a second grill skill. The Challenge table is required in the §5 example — do not jump from Pre-commit to Goal.
 
 ## 6. Commit messages
 

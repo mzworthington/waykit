@@ -80,7 +80,8 @@ Do not skip Reproduce or Prove. Unit green alone is not enough for UI or publish
 - Opening grill → spec → TDD for a PostHog error cluster or failed check (stay on debug / quality-loops).
 - Treating path-filtered tests as COMPLETE proof; skipping hooks; merging or editing workflow YAML on intake.
 - Asking the user to paste a prompt instead of promoting an EDD case from context.
-- guessing without logs.
+- Guessing without logs.
+- Forcing `agent-grill-me` on debug COMPLETE — stay light; Challenge is `n/a (debug)` ([SOPs/challenge-before-ship.md](../../SOPs/challenge-before-ship.md)).
 
 ## Handover
 
