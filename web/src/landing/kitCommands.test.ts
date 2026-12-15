@@ -51,6 +51,7 @@ describe('docs/kit.md', () => {
       'wk boundaries check',
       'wk version',
       'wk bootstrap',
+      'wk hooks',
       'wk job suggest / wk jobs list',
       'wk status',
       'wk measure-context',
