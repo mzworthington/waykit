@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { listManagedMarkdownFiles } from '../shared/managed_markdown_install.js';
 import { parseTodayJobsMarkdown, type TodayJob } from './suggest_job.js';
 
 export const COMMANDS_DIR_REL = 'commands';
@@ -225,10 +226,7 @@ export function verifyJobCommands(repoDir: string): JobCommandVerifyResult {
     return { ok: false, errors: [`Missing ${COMMANDS_DIR_REL}/ (run wk commands generate)`] };
   }
 
-  const onDisk = fs
-    .readdirSync(dir)
-    .filter((name) => name.endsWith('.md') && name.toLowerCase() !== 'readme.md')
-    .sort();
+  const onDisk = listManagedMarkdownFiles(dir);
   for (const file of onDisk) {
     if (!expected.has(file)) {
       errors.push(`Unexpected command stub ${COMMANDS_DIR_REL}/${file}`);

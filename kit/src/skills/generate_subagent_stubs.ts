@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { parse as parseYaml } from 'yaml';
+import { listManagedMarkdownFiles } from '../shared/managed_markdown_install.js';
 import { splitYamlFrontmatter } from '../shared/yaml_frontmatter.js';
 import {
   listGenerateSubagents,
@@ -132,10 +133,7 @@ export function verifySubagentStubs(repoDir: string): SubagentStubVerifyResult {
     return { ok: false, errors: [`Missing ${AGENTS_DIR_REL}/ (run wk agents generate)`] };
   }
 
-  const onDisk = fs
-    .readdirSync(dir)
-    .filter((name) => name.endsWith('.md') && name !== 'README.md')
-    .sort();
+  const onDisk = listManagedMarkdownFiles(dir);
   for (const file of onDisk) {
     if (!expected.has(file)) {
       errors.push(`Unexpected agent stub ${AGENTS_DIR_REL}/${file}`);
