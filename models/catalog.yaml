@@ -84,6 +84,6 @@ skills:
   agent-pre-commit:
     class: cheap
   agent-ship:
-    class: cheap
+    class: implement
   agent-release:
     class: cheap
