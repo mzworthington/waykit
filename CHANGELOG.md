@@ -5,6 +5,11 @@
 ### 🚀 Features
 
 - *(git)* Reject non-conventional subjects before slow pre-commit checks
+- *(context)* Keep planning turns free of duplicated rules and checks
+
+### 🐛 Bug Fixes
+
+- *(ci)* Publish Pages from a finished job and drop stale handshake checks
 
 ## 2026-12-14
 
