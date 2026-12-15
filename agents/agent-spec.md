@@ -1,6 +1,6 @@
 ---
 name: agent-spec
-description: "Eliminates requirement ambiguity and produces Gherkin acceptance scenarios, bounded-context maps, domain glossaries, cross-functional acceptance criteria, and draft behavior-catalog notes for Design. Use when refining a settled feature into Gherkin, modeling aggregates, or before implementation or test authoring begins. For Linear backlog tickets (INVEST stories, wireframes), use agent-user-stories first. For PRD / bet cards (belief, kill criteria, experiment), use agent-prd first."
+description: "Eliminates requirement ambiguity and produces Gherkin acceptance scenarios, bounded-context maps, domain glossaries, cross-functional acceptance criteria, and draft behavior-catalog notes for Design."
 model: inherit
 readonly: false
 ---

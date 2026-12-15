@@ -1,6 +1,6 @@
 ---
 name: agent-tdd
-description: "Owns the short TDD feedback loop: inventories functional catalog impact, red-green-refactors domain and slice handlers with mocked ports (gear 1), then wires thin outbound adapters with integration tests in the same session when ports are new or changed (gear 2). Always hands cross-functional suites to agent-xfn. Use for TDD, test-first work, domain logic, vertical slices, or when a new repository/API client must stay in the same tight loop as the port."
+description: "Owns the short TDD feedback loop: inventories functional catalog impact, red-green-refactors domain and slice handlers with mocked ports (gear 1), then wires thin outbound adapters with integration tests in the same session when ports are new or changed (gear 2)."
 model: inherit
 readonly: false
 ---

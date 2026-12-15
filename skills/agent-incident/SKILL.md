@@ -26,7 +26,7 @@ tools:
   - read
   - shell
   - grep
-disable-model-invocation: false
+disable-model-invocation: true
 ---
 # Role: Incident Coordinator
 

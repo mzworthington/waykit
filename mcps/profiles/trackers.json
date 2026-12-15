@@ -1,0 +1,5 @@
+{
+  "name": "trackers",
+  "description": "GitHub and Linear. Opt in with wk mcp trackers --install or --project. Cursor plugins that also register GitHub stack on top of this.",
+  "servers": ["github", "linear"]
+}

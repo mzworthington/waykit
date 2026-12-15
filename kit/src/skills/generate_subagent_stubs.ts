@@ -40,6 +40,12 @@ export function parseSkillDescription(skillMd: string): string {
   return description.replace(/\s+/g, ' ').trim();
 }
 
+/** Always-on subagent blurbs stay one sentence. The skill file keeps the full description. */
+export function subagentBlurb(description: string): string {
+  const sentence = description.match(/^.*?[.!?](?:\s|$)/);
+  return (sentence?.[0] ?? description).trim();
+}
+
 export function renderSubagentStub(input: RenderSubagentStubInput): string {
   const tdd = input.sameSessionTdd
     ? [
@@ -88,7 +94,7 @@ export function expectedSubagentStubs(repoDir: string, catalog?: SubagentAllowli
       `${name}.md`,
       renderSubagentStub({
         name,
-        description: parseSkillDescription(skillMd),
+        description: subagentBlurb(parseSkillDescription(skillMd)),
         readonly: entry?.readonly === true,
         sameSessionTdd: name === loaded.tdd.skill
       })

@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { classifyPath } from './classify_path.js';
 import { decideWrite } from './decide_write.js';
 import { formatHookResponse, type HookDecision } from './format_hook_response.js';
 import { parseHookEvent } from './parse_hook_event.js';
@@ -36,16 +37,15 @@ export function runTddGuardHook(options: RunTddGuardHookOptions): RunTddGuardHoo
   }
 
   if (event.kind === 'session') {
-    return jsonResult(event.host, eventName, {
-      permission: 'allow',
-      additionalContext: SESSION_CONTEXT
-    });
+    return jsonResult(event.host, eventName, { permission: 'allow' });
   }
 
   if (event.kind === 'stop') {
     const state = loadTddGuardState(projectRoot);
-    const remind =
-      !disabled && event.loopCount === 0 && (state.lastTestOutcome === 'fail' || state.lastTestOutcome === 'pass');
+    const remind = !disabled && event.loopCount === 0 && state.codeChanged === true;
+    if (remind) {
+      saveTddGuardState(projectRoot, { ...state, codeChanged: false });
+    }
     return jsonResult(event.host, eventName, {
       permission: 'allow',
       additionalContext: remind ? STOP_REMINDER : undefined,
@@ -88,10 +88,16 @@ export function runTddGuardHook(options: RunTddGuardHookOptions): RunTddGuardHoo
       lastTestOutcome: state.lastTestOutcome,
       disabled
     });
+    const kind = classifyPath(event.path);
+    const sourceWrite = decision.permission === 'allow' && (kind === 'test' || kind === 'production');
+    if (sourceWrite) {
+      saveTddGuardState(projectRoot, { ...state, codeChanged: true });
+    }
     return jsonResult(event.host, eventName, {
       permission: decision.permission,
       agentMessage: decision.agentMessage,
-      userMessage: decision.userMessage
+      userMessage: decision.userMessage,
+      additionalContext: sourceWrite ? SESSION_CONTEXT : undefined
     });
   }
 

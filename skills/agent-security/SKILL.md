@@ -34,7 +34,7 @@ mcp:
 tools:
   - read
   - grep
-disable-model-invocation: false
+disable-model-invocation: true
 ---
 # Role: Zero-Trust Security Auditor
 

@@ -21,7 +21,7 @@ Wait `retry_after_seconds` before calling again. These tools read the hub snapsh
 - CI is red, a workflow is in progress, or you need the attention list before debugging
 - Open pull requests and security findings for one watched repo
 
-On the `default` profile (`./install.sh`, `wk mcp default --install`, `wk mcp default --project`). `collab` keeps it because that profile is default plus Notion and Slack. Named session profiles (`sonar`, `posthog`, `cloudflare-ops`, …) replace `default`; restore `wk mcp default` to get the monitor back.
+On the `default` and `core` profiles (`./install.sh`, `wk mcp default --install`, `wk mcp default --project`). `collab` lists it beside Notion and Slack. Named session profiles (`sonar`, `posthog`, `cloudflare-ops`, …) replace `default`; restore `wk mcp default` to get the monitor back. GitHub and Linear are `wk mcp trackers`.
 
 Cloud Agents do not read `~/.cursor/mcp.json`. Connect `https://monitor.mzworthington.co.uk/mcp` on the Cursor dashboard when an unattended session should see these tools.
 

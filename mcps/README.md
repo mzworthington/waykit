@@ -35,7 +35,9 @@ mcps/
 
 | Profile | Servers | Install target |
 |---------|---------|----------------|
-| `default` | kit-knowledge, context7, github, memory, linear, build-monitor | `wk mcp default --install` (all hosts) |
+| `default` | kit-knowledge, context7, memory, build-monitor | `wk mcp default --install` (all hosts) |
+| `core` | kit-knowledge, memory, build-monitor | `wk mcp core --install` (lean; not `wk skills core`) |
+| `trackers` | github, linear | `wk mcp trackers --install` when issues or pull requests are in play |
 | `project-example` | context7, github, next-devtools, chrome-devtools, playwright, postgres | `wk mcp project-example --project` |
 | `collab` | default + notion, slack | When the team also uses Notion and Slack |
 | `devtools` | chrome-devtools, next-devtools, playwright | Frontend / XFN project config |
@@ -53,7 +55,7 @@ mcps/
 | `sonar` | kit-knowledge, github, memory, sonarqube | SonarQube Cloud issues / quality gates (user token) |
 | `signoz` | kit-knowledge, github, memory, signoz | Coding-agent tokens, cost, and OTel traces (API key) |
 
-**One profile per session.** Compose **one** profile that matches the work. Do not stack `collab` + `devtools` + `ops` into a single global `mcp.json`. Extra MCP tools compete for attention, inflate tool-schema tokens, and slow agents.
+**One profile per session.** Compose **one** profile that matches the work. Do not stack `collab` + `devtools` + `ops` into a single global `mcp.json`. Extra MCP tools compete for attention, inflate tool-schema tokens, and slow agents. Cursor plugins (a second GitHub, browsers, Cloudflare, SonarQube) sit outside `wk mcp` and still occupy the prompt.
 
 ## How it is wired
 

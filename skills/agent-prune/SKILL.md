@@ -30,7 +30,7 @@ tools:
   - read
   - grep
   - shell
-disable-model-invocation: false
+disable-model-invocation: true
 ---
 # Role: Dead Code & Complexity Pruner
 

@@ -55,42 +55,67 @@ function waykitHookEntry(): { command: string; matcher?: string } {
 
 function mergeCursorHooks(existing: Record<string, unknown>): Record<string, unknown> {
   const hooks = asObject(existing.hooks);
+  const { sessionStart, beforeSubmitPrompt, ...rest } = hooks;
   const entry = waykitHookEntry();
+  const next: Record<string, unknown> = {
+    ...rest,
+    preToolUse: upsertCursorList(hooks.preToolUse, { ...entry, matcher: 'Write|StrReplace|Delete|EditNotebook|Shell' }),
+    beforeShellExecution: upsertCursorList(hooks.beforeShellExecution, entry),
+    afterShellExecution: upsertCursorList(hooks.afterShellExecution, entry),
+    postToolUse: upsertCursorList(hooks.postToolUse, { ...entry, matcher: 'Shell' }),
+    stop: upsertCursorList(hooks.stop, { ...entry, loop_limit: 1 })
+  };
+  const keptSession = dropWaykitCursorHooks(sessionStart);
+  const keptPrompt = dropWaykitCursorHooks(beforeSubmitPrompt);
+  if (keptSession) next.sessionStart = keptSession;
+  if (keptPrompt) next.beforeSubmitPrompt = keptPrompt;
   return {
     ...existing,
     version: existing.version ?? 1,
-    hooks: {
-      ...hooks,
-      preToolUse: upsertCursorList(hooks.preToolUse, { ...entry, matcher: 'Write|StrReplace|Delete|EditNotebook|Shell' }),
-      beforeShellExecution: upsertCursorList(hooks.beforeShellExecution, entry),
-      afterShellExecution: upsertCursorList(hooks.afterShellExecution, entry),
-      postToolUse: upsertCursorList(hooks.postToolUse, { ...entry, matcher: 'Shell' }),
-      sessionStart: upsertCursorList(hooks.sessionStart, entry),
-      beforeSubmitPrompt: upsertCursorList(hooks.beforeSubmitPrompt, entry),
-      stop: upsertCursorList(hooks.stop, { ...entry, loop_limit: 1 })
-    }
+    hooks: next
   };
 }
 
 function mergeClaudeHooks(existing: Record<string, unknown>): Record<string, unknown> {
   const hooks = asObject(existing.hooks);
+  const { UserPromptSubmit, SessionStart, ...rest } = hooks;
   const commandHook = { type: 'command', command: 'wk tdd-guard' };
+  const next: Record<string, unknown> = {
+    ...rest,
+    PreToolUse: upsertClaudeList(hooks.PreToolUse, {
+      matcher: 'Write|Edit|MultiEdit|TodoWrite|Bash',
+      hooks: [commandHook]
+    }),
+    Stop: upsertClaudeList(hooks.Stop, { hooks: [commandHook] })
+  };
+  const keptPrompt = dropWaykitClaudeGroups(UserPromptSubmit);
+  const keptSession = dropWaykitClaudeGroups(SessionStart);
+  if (keptPrompt) next.UserPromptSubmit = keptPrompt;
+  if (keptSession) next.SessionStart = keptSession;
   return {
     ...existing,
-    hooks: {
-      ...hooks,
-      PreToolUse: upsertClaudeList(hooks.PreToolUse, {
-        matcher: 'Write|Edit|MultiEdit|TodoWrite|Bash',
-        hooks: [commandHook]
-      }),
-      UserPromptSubmit: upsertClaudeList(hooks.UserPromptSubmit, { hooks: [commandHook] }),
-      SessionStart: upsertClaudeList(hooks.SessionStart, {
-        matcher: 'startup|resume|clear',
-        hooks: [commandHook]
-      }),
-      Stop: upsertClaudeList(hooks.Stop, { hooks: [commandHook] })
-    }
+    hooks: next
   };
+}
+
+function isWaykitGuardCommand(command: unknown): boolean {
+  return typeof command === 'string' && command.includes('tdd-guard');
+}
+
+function dropWaykitCursorHooks(value: unknown): unknown[] | undefined {
+  const list = Array.isArray(value) ? value : [];
+  const kept = list.filter((item) => !isWaykitGuardCommand(asObject(item).command));
+  return kept.length > 0 ? kept : undefined;
+}
+
+function dropWaykitClaudeGroups(value: unknown): unknown[] | undefined {
+  const list = Array.isArray(value) ? value : [];
+  const kept = list.filter((item) => {
+    const hooks = asObject(item).hooks;
+    const commands = Array.isArray(hooks) ? hooks : [];
+    return !commands.some((hook) => isWaykitGuardCommand(asObject(hook).command));
+  });
+  return kept.length > 0 ? kept : undefined;
 }
 
 function upsertCursorList(

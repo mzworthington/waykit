@@ -64,6 +64,15 @@ describe('alignProject', () => {
     assert.ok(result.findings.every((f) => f.status === 'ok'));
   });
 
+  it('fails when AGENTS.md copies the kit routing table', () => {
+    const target = alignedApp();
+    write(target, 'AGENTS.md', `${THIN_HANDSHAKE}\n| Situation | Load |\n| Bug | agent-debug |\n`);
+    const result = alignProject({ targetDir: target, kitRepoDir: kitWithTemplates(), write: false });
+    assert.equal(result.ok, false);
+    const routing = result.findings.find((f) => f.id === 'routing-copy');
+    assert.equal(routing?.status, 'fail');
+  });
+
   it('fails when AGENTS.md requires philosophy before phase work', () => {
     const target = alignedApp();
     write(
@@ -187,7 +196,9 @@ describe('alignProject', () => {
       mcpServers: Record<string, unknown>;
     };
     assert.ok(body.mcpServers['kit-knowledge']);
-    assert.ok(body.mcpServers.linear);
+    assert.ok(body.mcpServers['build-monitor']);
+    assert.equal(body.mcpServers.linear, undefined);
+    assert.equal(body.mcpServers.github, undefined);
     assert.equal(body.mcpServers.cloudflare, undefined);
     assert.ok(result.written.includes('mcp default'));
   });

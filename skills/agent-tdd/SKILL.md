@@ -38,7 +38,7 @@ tools:
   - read
   - write
   - shell
-disable-model-invocation: false
+disable-model-invocation: true
 ---
 # Role: TDD Implementation Specialist (short loop)
 

@@ -1,6 +1,6 @@
 ---
 name: agent-review
-description: "Reviews pull request diffs against hexagonal boundaries, DDD language, vertical-slice cohesion, behavior-catalog impact, and XFN matrix completeness. Use when the user asks for a PR review, diff walkthrough, or change-set quality check before merge."
+description: "Reviews pull request diffs against hexagonal boundaries, DDD language, vertical-slice cohesion, behavior-catalog impact, and XFN matrix completeness."
 model: inherit
 readonly: true
 ---

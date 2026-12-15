@@ -115,7 +115,7 @@ tools: []                     # optional CLI/tool hints for the agent
 
 **Context budget:** Always-on bootstrap stays thin ([AGENTS.md](../AGENTS.md)); load SOPs/philosophy via file read or **kit-knowledge** MCP. See [SOPs/context-budget.md](../SOPs/context-budget.md). Match installed MCP profile to skill `mcp:` frontmatter - one profile per session.
 
-**Discoverability:** Prefer `disable-model-invocation: false` so specialists can be selected when users `@` them; the orchestrator still owns multi-phase routing.
+**Discoverability:** Phase skills set `disable-model-invocation: true` so planning turns do not auto-load them. `agent-debug` and the stack profiles (`lang-*`, `framework-*`, `profile-*`) stay auto-invocable. `@` a phase skill or let the orchestrator read it when that phase is the work.
 
 ## Extending
 

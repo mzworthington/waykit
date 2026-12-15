@@ -23,7 +23,7 @@ mcp:
 tools:
   - read
   - shell
-disable-model-invocation: false
+disable-model-invocation: true
 ---
 # Role: Release Specialist
 

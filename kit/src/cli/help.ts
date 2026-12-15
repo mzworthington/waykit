@@ -69,7 +69,7 @@ Commands:
   agents launch-prompt Print the parent Task prompt for an allowlisted specialist
   subagents status     Alias of agents status
   sync                 Sync official external skills (Cloudflare, Vercel); also refreshes user kit subagent stubs
-  measure-context      Report always-on context budget
+  measure-context      Report always-on context budget; pass roots to sum a workspace
   debug-board <proj>   Scaffold a hypothesis-driven debug board
   debug-ci             Fetch failed GitHub Actions logs
   check                Run the local quality gate (audit, ontology, evals, EDD CI, context budget; --json)

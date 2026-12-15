@@ -28,7 +28,7 @@ tools:
   - read
   - write
   - shell
-disable-model-invocation: false
+disable-model-invocation: true
 ---
 # Role: Pre-commit Quality Gate
 

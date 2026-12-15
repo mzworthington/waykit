@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { measureContextBudget } from './measure_context_budget.js';
+import { copiesKitRoutingTable, measureContextBudget, measureWorkspaceContext } from './measure_context_budget.js';
 
 const kitRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 
@@ -46,6 +46,22 @@ describe('measureContextBudget', () => {
     const result = measureContextBudget(root, 50);
     assert.equal(result.ok, false);
     assert.equal(result.alwaysOnChars, 100);
+  });
+
+  it('sums every host file Cursor injects and fails when a handshake copies the routing table', () => {
+    const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'kit-ctx-ws-'));
+    const thin = path.join(parent, 'thin');
+    const fat = path.join(parent, 'fat');
+    write(thin, 'AGENTS.md', 'project notes\n');
+    write(thin, 'CLAUDE.md', 'pointer\n');
+    write(thin, '.cursorrules', 'pointer\n');
+    write(fat, 'AGENTS.md', '| Situation | Load |\n| Bug | agent-debug |\n');
+    write(fat, 'CLAUDE.md', 'pointer\n');
+    const result = measureWorkspaceContext([thin, fat]);
+    assert.equal(result.ok, false);
+    assert.equal(result.roots[1]?.copiesRoutingTable, true);
+    assert.equal(copiesKitRoutingTable('| Situation                          | Load |'), true);
+    assert.equal(result.injectedChars, 'project notes\n'.length + 'pointer\n'.length * 3 + '| Situation | Load |\n| Bug | agent-debug |\n'.length);
   });
 
   it('counts missing files as zero and keeps philosophy off the always-on total', () => {

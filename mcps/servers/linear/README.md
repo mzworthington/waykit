@@ -24,4 +24,4 @@ If your host cannot use remote HTTP MCP, bridge with:
 
 Stay on **main** with an uncommitted tree; output a conventional commit subject that includes the issue id ([SOPs/linear-ticket-workflow.md](../../../SOPs/linear-ticket-workflow.md)).
 
-Included in the `default` profile (`./install.sh` / `wk mcp default --install`). OAuth on first tool use in Cursor. Notion and Slack stay on `collab` so those tool schemas are not always loaded.
+Opt in with the `trackers` profile (`wk mcp trackers --install`). OAuth on first tool use in Cursor. Notion and Slack stay on `collab` so those tool schemas are not always loaded.

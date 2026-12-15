@@ -7,6 +7,8 @@ export interface TddGuardState {
   lastTestOutcome?: TestOutcome;
   lastTestCommand?: string;
   lastTestAt?: string;
+  /** True after an allowed write to test or production source in this session. */
+  codeChanged?: boolean;
 }
 
 export function tddGuardDir(projectRoot: string): string {
@@ -26,7 +28,8 @@ export function loadTddGuardState(projectRoot: string): TddGuardState {
       disabled: parsed.disabled === true,
       lastTestOutcome: parsed.lastTestOutcome,
       lastTestCommand: parsed.lastTestCommand,
-      lastTestAt: parsed.lastTestAt
+      lastTestAt: parsed.lastTestAt,
+      codeChanged: parsed.codeChanged === true
     };
   } catch {
     return { disabled: false };

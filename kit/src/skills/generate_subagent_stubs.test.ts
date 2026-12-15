@@ -111,7 +111,8 @@ describe('generateSubagentStubs and verifySubagentStubs', () => {
     assert.deepEqual(written.sort(), ['agent-review.md', 'agent-tdd.md']);
     const review = fs.readFileSync(path.join(root, AGENTS_DIR_REL, 'agent-review.md'), 'utf8');
     assert.match(review, /readonly: true/);
-    assert.match(review, /PR review/);
+    assert.match(review, /Reviews diffs against hexagonal boundaries\./);
+    assert.doesNotMatch(review, /PR review/);
     assert.doesNotMatch(review, new RegExp(PLAYBOOK));
     assert.doesNotMatch(review, /Interaction Mandate/);
     const tdd = fs.readFileSync(path.join(root, AGENTS_DIR_REL, 'agent-tdd.md'), 'utf8');

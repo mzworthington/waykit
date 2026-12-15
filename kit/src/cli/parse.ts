@@ -54,7 +54,7 @@ export type KitCommand =
       definitionOfDone: string | undefined;
     }
   | { kind: 'sync'; rest: string[] }
-  | { kind: 'measure-context' }
+  | { kind: 'measure-context'; roots: string[] }
   | { kind: 'debug-board'; project: string; title: string }
   | { kind: 'debug-ci'; rest: string[] }
   | { kind: 'check'; json: boolean }
@@ -290,7 +290,7 @@ export function parseKitArgv(argv: string[], opts: ParseKitArgvOptions): KitComm
       return { kind: 'sync', rest };
 
     case 'measure-context':
-      return { kind: 'measure-context' };
+      return { kind: 'measure-context', roots: rest.filter((arg) => !arg.startsWith('-')) };
 
     case 'debug-board': {
       const project = rest[0];

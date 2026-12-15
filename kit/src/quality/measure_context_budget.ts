@@ -4,6 +4,15 @@ import { cliOutcomeFromOk, printCliOutcome } from '../cli/outcome.js';
 
 export const DEFAULT_TARGET_CHARS = 8000;
 
+/** Compact form of the consumer routing table. Padded columns still count. */
+export const ROUTING_TABLE_MARKER = '| Situation | Load |';
+
+const ROUTING_TABLE_RE = /\|\s*Situation\s*\|\s*Load\s*\|/;
+
+export function copiesKitRoutingTable(text: string): boolean {
+  return ROUTING_TABLE_RE.test(text);
+}
+
 export interface ContextBudgetResult {
   ok: boolean;
   alwaysOnChars: number;
@@ -47,6 +56,43 @@ function skillDescriptionChars(skillsDir: string): number {
   return n;
 }
 
+export interface WorkspaceRootBudget {
+  root: string;
+  agents: number;
+  claude: number;
+  cursorRules: number;
+  copiesRoutingTable: boolean;
+}
+
+export interface WorkspaceContextBudget {
+  ok: boolean;
+  injectedChars: number;
+  roots: WorkspaceRootBudget[];
+}
+
+export function measureWorkspaceContext(roots: string[]): WorkspaceContextBudget {
+  const measured = roots.map((root) => {
+    const agentsPath = path.join(root, 'AGENTS.md');
+    const agentsText = fs.existsSync(agentsPath) ? fs.readFileSync(agentsPath, 'utf8') : '';
+    return {
+      root,
+      agents: Buffer.byteLength(agentsText, 'utf8'),
+      claude: fileChars(path.join(root, 'CLAUDE.md')),
+      cursorRules: fileChars(path.join(root, '.cursorrules')),
+      copiesRoutingTable: copiesKitRoutingTable(agentsText)
+    };
+  });
+  const injectedChars = measured.reduce(
+    (sum, root) => sum + root.agents + root.claude + root.cursorRules,
+    0
+  );
+  return {
+    ok: measured.every((root) => !root.copiesRoutingTable),
+    injectedChars,
+    roots: measured
+  };
+}
+
 export function measureContextBudget(
   repoDir: string,
   targetChars: number = DEFAULT_TARGET_CHARS
@@ -69,6 +115,24 @@ export function measureContextBudget(
     targetChars,
     breakdown
   };
+}
+
+export function printWorkspaceContext(result: WorkspaceContextBudget): void {
+  console.log('Workspace context report');
+  console.log('========================');
+  for (const root of result.roots) {
+    const flag = root.copiesRoutingTable ? ' copies routing table' : '';
+    console.log(
+      `${root.root}  ${root.agents + root.claude + root.cursorRules} chars${flag}`
+    );
+  }
+  console.log('');
+  console.log(`Injected estimate          ${result.injectedChars} chars (~${estimateTokens(result.injectedChars)} tokens)`);
+  printCliOutcome(
+    cliOutcomeFromOk(result.ok),
+    'measure-context',
+    result.ok ? 'no duplicated routing table' : 'a handshake copies the kit routing table'
+  );
 }
 
 export function printContextBudget(result: ContextBudgetResult): void {
@@ -104,7 +168,8 @@ export function printContextBudget(result: ContextBudgetResult): void {
   console.log('');
   console.log(`Always-on estimate        ${alwaysOnChars} chars (~${estimateTokens(alwaysOnChars)} tokens)`);
   console.log(`Target                    < ${targetChars} chars (~${targetTokens} tokens)`);
-  console.log('A session loads AGENTS.md plus one host pointer, not every host file at once.');
+  console.log('Single-repo mode sums AGENTS.md plus the handshake template.');
+  console.log('Pass workspace roots to sum AGENTS.md, CLAUDE.md, and .cursorrules the way Cursor does.');
   printCliOutcome(
     cliOutcomeFromOk(ok),
     'measure-context',

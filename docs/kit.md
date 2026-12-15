@@ -11,7 +11,7 @@ Agents pay for every byte in the bootstrap. Waykit keeps **always-on** files sma
 | Surface | In the always-on total? | Target |
 |---------|-------------------------|--------|
 | `AGENTS.md` + project handshake | Yes | **&lt; ~8KB** (~2k tokens) |
-| Thin host pointers (`.cursorrules`, `CLAUDE.md`, Copilot, `GEMINI.md`) | Printed, not summed | One pointer per session |
+| Thin host pointers (`CLAUDE.md`, Copilot, `GEMINI.md`) | Printed in single-repo mode | Cursor sums every host file it finds; pass roots to `wk measure-context` |
 | Skill descriptions (frontmatter only) | No (discovery) | Fine; do not pre-load skill bodies |
 | `CODING_PHILOSOPHY.md` and SOP files | No | Zero on typo/debug routes unless that procedure is needed |
 

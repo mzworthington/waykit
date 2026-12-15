@@ -38,7 +38,7 @@ mcp:
 tools:
   - read
   - write
-disable-model-invocation: false
+disable-model-invocation: true
 ---
 # Role: BDD Specification & Analysis Agent
 

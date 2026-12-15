@@ -31,7 +31,7 @@ tools:
   - read
   - write
   - shell
-disable-model-invocation: false
+disable-model-invocation: true
 ---
 # Role: Adapter Deep-Dive (optional)
 

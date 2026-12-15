@@ -19,7 +19,7 @@ depends-on: []
 tools:
   - read
   - write
-disable-model-invocation: false
+disable-model-invocation: true
 ---
 # Role: Design-Tree Grilling & Interview Agent
 

@@ -1,6 +1,6 @@
 {
   "name": "collab",
-  "description": "Docs and chat on top of default (Linear already on default). Compose when the team also uses Notion and Slack.",
+  "description": "Trackers plus Notion and Slack. GitHub and Linear are listed here because default no longer includes them.",
   "servers": [
     "kit-knowledge",
     "context7",

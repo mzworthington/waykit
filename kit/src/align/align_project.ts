@@ -3,7 +3,7 @@ import path from 'node:path';
 import { exportIDERules, IDE_RULE_REL_PATHS } from '../bootstrap/export_ide_rules.js';
 import { composeMCP } from '../bootstrap/compose_mcp.js';
 import { MCP_HOSTS, projectMcpPath, type McpHostId } from '../bootstrap/mcp_hosts.js';
-import { DEFAULT_TARGET_CHARS } from '../quality/measure_context_budget.js';
+import { copiesKitRoutingTable, DEFAULT_TARGET_CHARS } from '../quality/measure_context_budget.js';
 import { cliOutcomeFromOk, printCliOutcome } from '../cli/outcome.js';
 
 export type AlignStatus = 'ok' | 'fail';
@@ -154,13 +154,23 @@ function evaluate(targetDir: string): AlignFinding[] {
     )
   );
 
+  const copiesRouting = agents !== undefined && copiesKitRoutingTable(agents);
+  findings.push(
+    finding(
+      'routing-copy',
+      'Handshake does not copy the kit routing table',
+      !copiesRouting,
+      'keep the situation table in ~/.agents/AGENTS.md only'
+    )
+  );
+
   const missingHosts = IDE_RULE_REL_PATHS.filter((rel) => !fileExists(targetDir, rel));
   findings.push(
     finding(
       'host-pointers',
       'Host rule pointers present',
       missingHosts.length === 0,
-      missingHosts.length ? `missing ${missingHosts.join(', ')}` : 'CLAUDE.md, .cursorrules, GEMINI.md, Copilot, Windsurf'
+      missingHosts.length ? `missing ${missingHosts.join(', ')}` : 'CLAUDE.md, GEMINI.md, Copilot, Windsurf'
     )
   );
 
@@ -218,6 +228,7 @@ export function alignNextSteps(findings: AlignFinding[]): string[] {
     (failed.has('no-bulk-load') ||
       failed.has('kit-pointer') ||
       failed.has('budget') ||
+      failed.has('routing-copy') ||
       failed.has('handover-home'))
   ) {
     steps.push('Edit AGENTS.md (thin handshake, ~/.agents, handover/<this-folder>/)');

@@ -151,15 +151,15 @@ describe('composeMCP', () => {
     );
   });
 
-  it('composes the default profile with Linear remote MCP', () => {
+  it('keeps Linear and GitHub off the default profile and on trackers', () => {
     const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'kit-mcp-default-')), 'mcp.json');
     composeMCP('default', out, false, { repoDir: kitRoot, env: {} });
     const body = JSON.parse(fs.readFileSync(out, 'utf8')) as {
       mcpServers: Record<string, { url?: string }>;
     };
-    assert.equal(body.mcpServers.linear?.url, 'https://mcp.linear.app/mcp');
+    assert.equal(body.mcpServers.linear, undefined);
+    assert.equal(body.mcpServers.github, undefined);
     assert.ok(body.mcpServers['kit-knowledge']);
-    assert.ok(body.mcpServers.github);
     assert.ok(body.mcpServers.memory);
     assert.ok(body.mcpServers.context7);
     assert.equal(
@@ -170,6 +170,14 @@ describe('composeMCP', () => {
     assert.equal(body.mcpServers.slack, undefined);
     assertStdioUsesKitTsx(body.mcpServers['kit-knowledge']);
     assertStdioUsesKitTsx(body.mcpServers.memory);
+
+    const trackersOut = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'kit-mcp-trackers-')), 'mcp.json');
+    composeMCP('trackers', trackersOut, false, { repoDir: kitRoot, env: {} });
+    const trackers = JSON.parse(fs.readFileSync(trackersOut, 'utf8')) as {
+      mcpServers: Record<string, { url?: string }>;
+    };
+    assert.equal(trackers.mcpServers.linear?.url, 'https://mcp.linear.app/mcp');
+    assert.ok(trackers.mcpServers.github);
   });
 
   it('composes the cloudflare-ops profile from the kit catalog', () => {

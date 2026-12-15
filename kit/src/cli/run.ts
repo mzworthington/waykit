@@ -25,7 +25,12 @@ import {
 import { checkBoundaries } from '../boundaries/check.js';
 import { archiveSpec } from '../workspace/layout.js';
 import { generateCursorPlugin } from '../plugin/cursor.js';
-import { measureContextBudget, printContextBudget } from '../quality/measure_context_budget.js';
+import {
+  measureContextBudget,
+  measureWorkspaceContext,
+  printContextBudget,
+  printWorkspaceContext
+} from '../quality/measure_context_budget.js';
 import { runKitCheck } from '../quality/quality_gate.js';
 import { renderAnalyticsSummary } from '../quality/telemetry_analytics.js';
 import { assemblePagesSite, defaultPagesSiteDest } from '../site/assemble.js';
@@ -362,6 +367,11 @@ export async function runKitCommand(command: KitCommand, ctx: RunKitContext): Pr
     }
 
     case 'measure-context': {
+      if (command.roots.length > 0) {
+        const result = measureWorkspaceContext(command.roots.map((root) => path.resolve(repoDir, root)));
+        printWorkspaceContext(result);
+        return status(result.ok);
+      }
       const result = measureContextBudget(repoDir);
       printContextBudget(result);
       return status(result.ok);

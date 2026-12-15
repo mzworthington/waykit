@@ -23,8 +23,8 @@ wk tdd-guard install
 
 Writes:
 
-- `.cursor/hooks.json` plus `.cursor/hooks/waykit-tdd-guard.sh` (`preToolUse`, `beforeShellExecution`, `afterShellExecution`, `sessionStart`, `beforeSubmitPrompt`, `stop`)
-- `.claude/settings.json` hooks (`PreToolUse`, `UserPromptSubmit`, `SessionStart`, `Stop`) calling `wk tdd-guard`
+- `.cursor/hooks.json` plus `.cursor/hooks/waykit-tdd-guard.sh` (`preToolUse`, `beforeShellExecution`, `afterShellExecution`, `stop`)
+- `.claude/settings.json` hooks (`PreToolUse`, `Stop`) calling `wk tdd-guard`
 
 Commit those files. Session state stays in `.waykit/tdd-guard/` (gitignored).
 
@@ -41,9 +41,9 @@ Claude Code can also install the upstream plugin for LLM-judged diffs. Use one P
 
 Test runs are inferred from `afterShellExecution` / `postToolUse` when the command looks like `pnpm test`, `node --test`, `vitest`, `pytest`, `go test`, and so on. Fail the runner on purpose during red so the hook records `fail`.
 
-## Stop reminder
+## When the reminder appears
 
-Cursor `stop` and Claude `Stop` fire when the agent loop ends. After a recorded test run, the hook sends **one** follow-up: run [agent-pre-commit](../skills/agent-pre-commit/SKILL.md) (the repo hook, not a path-filtered test) before marking COMPLETE, and end the reply with one conventional commit subject of at most 100 characters. Do not commit. Grill/docs sessions with no test run get no follow-up. `loop_limit` is 1.
+Planning prompts, session start, and docs edits get no TDD essay and no pre-commit follow-up. An allowed write to test or production source carries the short TDD reminder. The next `stop` then sends **one** follow-up: run [agent-pre-commit](../skills/agent-pre-commit/SKILL.md) (the repo hook, not a path-filtered test) before marking COMPLETE, and end the reply with one conventional commit subject of at most 100 characters. Do not commit. A stored test result from an earlier session is not a code change. `loop_limit` is 1.
 
 ## Session control
 

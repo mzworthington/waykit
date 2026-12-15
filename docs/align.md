@@ -9,7 +9,7 @@ It also does not score hexagonal imports or XFN matrices. Those remain `agent-ar
 ```bash
 wk align              # this checkout, report only
 wk align ../archlens
-wk align . --write    # fill missing CLAUDE.md / .cursorrules / Copilot / Gemini / Windsurf pointers
+wk align . --write    # fill missing CLAUDE.md / Copilot / Gemini / Windsurf pointers
 wk align --owned --scan ~/Documents/dev   # same ownership gate as doctor; kit clones are skipped
 wk align . --json                         # machine-readable findings on stdout (exit 1 still means fail)
 ```
@@ -67,7 +67,7 @@ First-party adopters (align job on pull requests): [gpio-build-monitor](https://
 | Budget | `AGENTS.md` ≤ ~8KB |
 | No bulk-load | Handshake does not require `CODING_PHILOSOPHY.md` before phase work (or it says do not bulk-read) |
 | Waykit pointer | Text names `~/.agents` |
-| Host pointers | `.cursorrules`, `CLAUDE.md`, `GEMINI.md`, `.windsurfrules`, `.github/copilot-instructions.md` |
+| Host pointers | `CLAUDE.md`, `GEMINI.md`, `.windsurfrules`, `.github/copilot-instructions.md` |
 | `commit-msg` | Husky, `.githooks`, or `.git/hooks` (enable `.githooks` with `git config core.hooksPath .githooks`) |
 | MCP | Present project MCP files for Cursor, Claude, Copilot, and Antigravity include `wk -knowledge` (`.cursor/mcp.json`, `.mcp.json`, `.vscode/mcp.json`, `.agents/mcp_config.json`). Missing host files are skipped. An empty present file fails and is named. Windsurf has no MCP writer. |
 | Handover home | If handover paths appear, they use this repo’s folder name, not a stale `blueprint` |

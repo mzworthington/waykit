@@ -1,0 +1,5 @@
+{
+  "name": "core",
+  "description": "Lean servers for kit lookup, memory, and CI status. Use wk mcp core when Linear and GitHub tool schemas are not needed. Distinct from wk skills core.",
+  "servers": ["kit-knowledge", "memory", "build-monitor"]
+}

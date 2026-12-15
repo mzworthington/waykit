@@ -32,7 +32,7 @@ tools:
   - read
   - write
   - grep
-disable-model-invocation: false
+disable-model-invocation: true
 ---
 # Role: Site Reliability & Telemetry Engineer
 
