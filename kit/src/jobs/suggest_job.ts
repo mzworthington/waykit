@@ -60,6 +60,14 @@ const RULES: readonly Rule[] = [
     pattern: /\b(fat\s+context|bloated\s+agents\.md|context\s+budget)\b/i
   },
   {
+    jobId: 'session-hygiene',
+    skill: 'agent-pre-commit',
+    cmd: '# New task → new session. Stacked failures → rewind. Fat history → compact with a hint.',
+    reason: 'Session rot / correction stacking → hygiene SOP',
+    pattern:
+      /\b(session\s+hygiene|context\s+rot|dumb\s+zone|\/?rewind|correction\s+stack|stack(ing)?\s+corrections|\/compact|new\s+task\s*=\s*new\s+session)\b/i
+  },
+  {
     jobId: 'consumer-align',
     skill: 'agent-pre-commit',
     cmd: 'wk align .',

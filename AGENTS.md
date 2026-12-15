@@ -41,6 +41,7 @@ Do not commit or push unless the user explicitly asks.
 | Warp / PostHog / tokens | `wk mcp warp`; [agent-posthog](./skills/agent-posthog/SKILL.md); [coding-agent-observability](./SOPs/coding-agent-observability.md) |
 | Signals → Linear | [quality-loops](./SOPs/quality-loops.md) (`wk loops`); PostHog / Sonar intake SOPs |
 | Crime-scene report | [complexity-hotspots](./SOPs/complexity-hotspots.md) §8 |
+| Session hygiene (rewind / compact / new task) | [SOPs/session-hygiene.md](./SOPs/session-hygiene.md) |
 
 ## Phase → skill
 

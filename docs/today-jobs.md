@@ -77,6 +77,24 @@ wk measure-context && wk check
 - [MCP profiles](/SOPs/mcp-library)
 - [Operator guide](/docs/kit)
 
+## session-hygiene | Session is rotting or stacking corrections
+
+> Mid-session patches feel dumber; failed attempts pile up. You want rewind, compact, or a fresh session—not more corrections.
+
+New task → new session. Prefer rewind over correction piles. Compact with an explicit hint, or clear with a short handoff. Spawn a subagent when tool-noise would drown the parent.
+
+1. **Classify**: new task → start fresh; failed approach with useful reads → rewind and re-prompt with the lesson.
+2. **Shed history**: same task but fat thread → `/compact` with a keep/drop hint, or clear + paste a tight brief.
+3. **Isolate noise**: broad search, logs, or MCP dumps → host subagent; parent keeps the conclusion only.
+
+```
+# New task → new session. Stacked failures → rewind. Fat history → compact with a hint.
+```
+
+- [Session hygiene SOP](/SOPs/session-hygiene)
+- [Context budget](/SOPs/context-budget)
+- [Subagent launch](/SOPs/subagent-launch)
+
 ## wrong-tool | Wrong tool or made-up args
 
 > The agent guessed architecture, skipped the MCP tool, or invented parameters.
