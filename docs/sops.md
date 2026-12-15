@@ -17,6 +17,7 @@ Agent-facing procedures. Do not duplicate them in `/docs`; link here when a guid
 | [Conventional commits](/SOPs/conventional-commits) | Commit message output (ticket id when in play); stay on main, uncommitted |
 | [Linear ticket execution](/SOPs/linear-ticket-workflow) | Claim In Progress, one implementer, commit message with id |
 | [Host subagent launch](/SOPs/subagent-launch) | Parent uses `wk agents launch-prompt`; handover is the contract |
+| [Git worktrees for parallel specialists](/SOPs/git-worktrees) | Isolate concurrent write specialists; pass `--worktree` on launch-prompt |
 | [TDD Guard hooks](/SOPs/tdd-guard) | Cursor/Claude red-before-green (`wk tdd-guard`) |
 | [Opt-in host hooks](/SOPs/host-hooks) | Format / Stop verify / skill telemetry (`wk hooks`); Claude allowlist helper |
 | [External skills](/SOPs/external-skills) | Pinning upstream skills |

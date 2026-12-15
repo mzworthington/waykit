@@ -238,6 +238,7 @@ ${CLI_BIN} agents generate|install|status|launch-prompt
 
   ${CLI_BIN} agents status
   ${CLI_BIN} agents launch-prompt --skill agent-tdd --project demo
+  ${CLI_BIN} agents launch-prompt --skill agent-tdd --project demo --worktree ../demo-wt-tdd
   ${CLI_BIN} subagents status   (alias)
 `;
     case 'loops':

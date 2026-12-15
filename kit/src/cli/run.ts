@@ -569,7 +569,8 @@ export async function runKitCommand(command: KitCommand, ctx: RunKitContext): Pr
           linearId: command.linearId,
           handoverPaths: command.handoverPaths,
           nextAgent: command.nextAgent,
-          definitionOfDone: command.definitionOfDone
+          definitionOfDone: command.definitionOfDone,
+          worktreePath: command.worktreePath
         });
         console.log(body);
         return 0;

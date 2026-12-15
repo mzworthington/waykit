@@ -96,6 +96,7 @@ Read [references/scope-gate.md](./references/scope-gate.md) before routing. Keep
 |------|-----------|
 | [references/scope-gate.md](./references/scope-gate.md) | Always, before picking a specialist |
 | [SOPs/subagent-launch.md](../../SOPs/subagent-launch.md) | Launch vs skills-only, and **full lifecycle** sequence |
+| [SOPs/git-worktrees.md](../../SOPs/git-worktrees.md) | Parallel write specialists; `--worktree` on launch-prompt |
 | [SOPs/behavior-catalog-and-xfn.md](../../SOPs/behavior-catalog-and-xfn.md) | Catalog impact / XFN matrix on any non-trivial route |
 | [SOPs/product-signal-intake.md](../../SOPs/product-signal-intake.md) | PostHog findings → backlog |
 | [SOPs/sonarqube-findings.md](../../SOPs/sonarqube-findings.md) | SonarQube issues / hotspots |

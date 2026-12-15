@@ -34,6 +34,7 @@ export interface LaunchPromptInput {
   handoverPaths: string[];
   definitionOfDone?: string;
   nextAgent?: string;
+  worktreePath?: string;
   modelClass?: string;
   modelSlug?: string;
   readonly: boolean;
@@ -91,6 +92,16 @@ export function renderLaunchPrompt(input: LaunchPromptInput): string {
   const next = input.nextAgent?.trim() || 'agent-orchestrator';
   const modelClass = input.modelClass ?? 'inherit';
   const slug = input.modelSlug ? ` (${input.modelSlug})` : '';
+  const worktree = input.worktreePath?.trim();
+  const parentPass = [
+    `- Linear id: ${linear}`,
+    `- Handover paths: ${paths}`,
+    `- Definition of Done: ${dod}`,
+    `- Next agent: ${next}`
+  ];
+  if (worktree) {
+    parentPass.push(`- Worktree path: ${worktree} (edit, test, and commit only here; handovers stay on the primary repo)`);
+  }
   return [
     `Launch Waykit specialist \`${input.skill}\` as a **host** subagent.`,
     '',
@@ -101,10 +112,7 @@ export function renderLaunchPrompt(input: LaunchPromptInput): string {
     `Readonly: ${input.readonly}`,
     '',
     'Parent must pass:',
-    `- Linear id: ${linear}`,
-    `- Handover paths: ${paths}`,
-    `- Definition of Done: ${dod}`,
-    `- Next agent: ${next}`,
+    ...parentPass,
     '',
     `Load \`skills/${input.skill}/SKILL.md\` in the child. Do not paste SKILL.md into this prompt.`,
     'Write COMPLETE or BLOCKED to the handover on disk. Return a short summary only. The parent reads disk, not the chat summary.'
@@ -119,6 +127,7 @@ export function buildLaunchPrompt(opts: {
   handoverPaths: string[];
   definitionOfDone?: string;
   nextAgent?: string;
+  worktreePath?: string;
   host?: string;
 }): string {
   const catalog = loadSubagentAllowlist(opts.repoDir);
@@ -142,6 +151,7 @@ export function buildLaunchPrompt(opts: {
     handoverPaths: opts.handoverPaths,
     definitionOfDone: opts.definitionOfDone,
     nextAgent: opts.nextAgent,
+    worktreePath: opts.worktreePath,
     modelClass,
     modelSlug,
     readonly: entry.readonly === true

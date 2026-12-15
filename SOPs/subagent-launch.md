@@ -32,6 +32,7 @@ sequenceDiagram
 2. Relevant handover paths under `<repo>/.waykit/handover/<project>/`. Do not read `~/.agents/handover`.
 3. Definition of Done for this phase.
 4. Next agent (role skill name).
+5. Worktree path when parallel write specialists would stomp a shared checkout ([git-worktrees.md](./git-worktrees.md)).
 
 The child writes `COMPLETE` or `BLOCKED` to the handover and returns a short summary only.
 
@@ -41,9 +42,11 @@ Print the Task body (do not invent it):
 wk agents launch-prompt --skill agent-tdd --project my-app \
   --linear MZW-59 \
   --handover .waykit/handover/my-app/handover_spec.md \
+  --worktree ../my-app-wt-tdd \
   --next agent-xfn
 ```
 
+Omit `--worktree` for sequential specialists on one checkout. When set, the child edits only inside that path; handovers still live on the primary repo.
 ## Cursor Task invocation
 
 After `wk agents install`, launch `~/.cursor/agents/<name>.md` as a Cursor **Task** (host subagent). The child does not inherit parent chat. Paste the `launch-prompt` output. Resolve the slug with `wk model resolve --skill <id>`. Do not paste `SKILL.md` into the prompt. When the Task returns, read `COMPLETE` or `BLOCKED` from `<repo>/.waykit/handover/<project>/`.
@@ -64,11 +67,11 @@ Keep **one** MCP profile. If the specialist needs Cloudflare or PostHog, `wk mcp
 | Failed CI, live symptom, RCA | `agent-debug` (own window). Do not open the full lifecycle. |
 | Independent PR / OWASP / hex drift check | `agent-review`, `agent-security`, or `agent-arch-drift` with `readonly: true`. Handover and diff only. `BLOCKED` goes back to tdd or xfn. |
 | Tiny typo / one-liner | Stay in the parent. |
+| Parallel write specialists on overlapping paths | Same allowlist roles; isolate with [git-worktrees.md](./git-worktrees.md) and `--worktree` on `launch-prompt`. |
 
 Do not generate or launch `lang-*` / `framework-*` / `profile-*` as agents. Load those skills inside the specialist.
 
-Do not split TDD across two agents. `agent-adapter` stays a skill when gear 2 is too large.
-
+Do not split TDD across two agents. `agent-adapter` stays a skill when gear 2 is too large. Do not grow the generate list for parallelism — use worktrees.
 ## Full lifecycle (when the scope gate says so)
 
 Applies when [agent-orchestrator](../skills/agent-orchestrator/SKILL.md) selects **new feature / new bounded context**. Adapt with the light XFN floor on smaller routes ([behavior-catalog-and-xfn.md](./behavior-catalog-and-xfn.md)).

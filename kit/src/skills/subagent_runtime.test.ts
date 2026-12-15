@@ -56,6 +56,22 @@ describe('subagent_runtime', () => {
     assert.match(body, /MZW-59/);
     assert.match(body, /agent-xfn/);
     assert.match(body, /COMPLETE or BLOCKED/);
+    assert.doesNotMatch(body, /Worktree path:/);
+  });
+
+  it('names the worktree path in the parent Task prompt when set', () => {
+    const body = renderLaunchPrompt({
+      skill: 'agent-debug',
+      project: 'archlens',
+      linearId: 'MZW-245',
+      handoverPaths: ['.waykit/handover/archlens/handover_debug.md'],
+      nextAgent: 'agent-orchestrator',
+      worktreePath: '../archlens-wt-debug',
+      modelClass: 'implement',
+      readonly: false
+    });
+    assert.match(body, /Worktree path: \.\.\/archlens-wt-debug/);
+    assert.match(body, /handovers stay on the primary repo/);
   });
 
   it('builds a prompt from the kit allowlist for audit specialists', () => {

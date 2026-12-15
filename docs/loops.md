@@ -81,6 +81,7 @@ A green eval CI run is routing, not proof that the live agent is correct. Detail
 - Auto-merge, or one Automation that watches every source.
 - Auto-filing PostHog funnel or bet rows.
 - Hiding a red required check behind a ticket.
+- A second unattended system (Claude agent teams or Ralph-style self-evolving loops). Evaluation: [ADR 0008](./ADRs/0008-no-claude-agent-teams-or-ralph-vs-wk-loops.md).
 
 Kill the loop if it hides a CI failure, duplicates outpace hygiene, or spend runs away.
 
