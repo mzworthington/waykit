@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-16
+
+### 🐛 Bug Fixes
+
+- *(deps)* Override css-what to 8.1.0 (#183)
+
 ## 2026-12-15
 
 ### 🚀 Features
