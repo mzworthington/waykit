@@ -41,3 +41,5 @@ overrides:
   'minimatch@>=11.0.0 <11.0.8': '>=11.0.8'
   'cross-spawn@>=7.0.0 <7.1.0': '>=7.1.0'
   'tar@<8.0.2': '>=8.0.2'
+  # GHSA-rfgr-cjwv-66j6: ReDoS in semver range parsing.
+  'semver@>=7.0.0 <7.8.6': '>=7.8.6'
