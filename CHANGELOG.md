@@ -6,15 +6,19 @@
 
 - *(skills)* Require catalog tests to assert observable behavior
 - *(cli)* Make quality-loop status easier to scan
+- *(loops)* Keep Cursor + Pulumi path off by default
 
 ### 🐛 Bug Fixes
 
 - *(ci)* Fetch the base uv manifest without checking out code
 - *(deps)* Pin semver past the range-parsing ReDoS
+- *(ci)* Install the Cursor SDK stub without generated postinstall files
+- *(ci)* Typecheck the kit without the generated Cursor SDK
 
 ### 🧰 Maintenance & Dependencies
 
 - Auto-merge Dependabot development dependency PRs
+- Ignore backup files
 
 ## 2026-12-16
 
