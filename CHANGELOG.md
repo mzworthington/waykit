@@ -5,6 +5,7 @@
 ### 🚀 Features
 
 - *(skills)* Require catalog tests to assert observable behavior
+- *(cli)* Make quality-loop status easier to scan
 
 ### 🐛 Bug Fixes
 
