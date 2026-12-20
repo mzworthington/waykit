@@ -6,6 +6,7 @@ import {
   type QualityLoopAutomation,
   type QualityLoopCatalog
 } from './catalog.js';
+import type { LoopsDsl, LoopsDslLoop } from './dsl.js';
 
 export type WorkspaceRepo = {
   name: string;
@@ -171,4 +172,65 @@ export function planCursorAutomations(
       .map((item) => planFor(catalog, kitRoot, item, repo))
   );
   return [...shared, ...perRepo];
+}
+
+function catalogItemForPrompt(catalog: QualityLoopCatalog, loop: LoopsDslLoop): QualityLoopAutomation {
+  const item = catalog.automations.find((entry) => entry.id === loop.prompt || entry.id === loop.id);
+  if (!item) {
+    throw new Error(`missing quality-loop prompt: ${loop.prompt}`);
+  }
+  return item;
+}
+
+function planFromDslLoop(
+  catalog: QualityLoopCatalog,
+  kitRoot: string,
+  dsl: LoopsDsl,
+  loop: LoopsDslLoop
+): CursorWorkflowPlan {
+  if (loop.provider !== 'grok-build' && loop.provider !== 'cursor') {
+    throw new Error(`quality-loop ${loop.id} provider ${loop.provider} has no Grok Build adapter`);
+  }
+  const item = catalogItemForPrompt(catalog, loop);
+  const repoSlug = dsl.repo;
+  const repoName = repoSlug.split('/').at(-1) ?? repoSlug;
+  const plan: CursorWorkflowPlan = {
+    id: loop.id,
+    catalogId: item.id,
+    name: loop.scope === 'fleet' ? loop.name : `${loop.name} (${repoName})`,
+    prompt: promptFor(catalog, kitRoot, {
+      ...item,
+      maxItemsPerRun: loop.maxItemsPerRun,
+      skipUnless: loop.skipUnless
+    }),
+    mcpServers: loop.tools,
+    opensPr: loop.opensPr,
+    model: loop.model
+  };
+  switch (loop.trigger.kind) {
+    case 'schedule':
+      plan.cron = loop.trigger.cron;
+      if (loop.scope === 'repo') {
+        plan.gitRepo = `github.com/${repoSlug}`;
+      }
+      return plan;
+    case 'git_ci_completed':
+      plan.ciRepos = [repoSlug];
+      return plan;
+    case 'git_pull_request':
+      plan.pullRequestRepos = [repoSlug];
+      return plan;
+    default: {
+      const exhaustive: never = loop.trigger;
+      throw new Error(`unsupported trigger: ${JSON.stringify(exhaustive)}`);
+    }
+  }
+}
+
+export function planCursorAutomationsFromDsl(
+  dsl: LoopsDsl,
+  catalog: QualityLoopCatalog,
+  kitRoot: string
+): CursorWorkflowPlan[] {
+  return dsl.loops.map((loop) => planFromDslLoop(catalog, kitRoot, dsl, loop));
 }

@@ -1,5 +1,5 @@
 name: cursor-automations
-description: Cursor quality-loop automations for every workspace repo
+description: Grok Build quality-loop automations for the applying repo DSL
 runtime:
   name: nodejs
   options:

@@ -1,7 +1,9 @@
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import * as pulumi from "@pulumi/pulumi";
-import { cursorWorkflowArgs, planCursorAutomations, WORKSPACE_REPOS } from "../../kit/src/quality-loops/cursorFleet.js";
+import { loadQualityLoopCatalog } from "../../kit/src/quality-loops/catalog.js";
+import { cursorWorkflowArgs, planCursorAutomationsFromDsl } from "../../kit/src/quality-loops/cursorFleet.js";
+import { loadLoopsDsl } from "../../kit/src/quality-loops/dsl.js";
 import { providerTriggers, workflowLogicalNames } from "./program.js";
 
 const requireCursorSdk = createRequire(import.meta.url);
@@ -48,7 +50,10 @@ function defineWorkflows(): pulumi.Output<string>[] {
   const provider = new cursor.Provider("cursor", {
     token: new pulumi.Config("cursor").requireSecret("token")
   });
-  return planCursorAutomations(WORKSPACE_REPOS, kitRoot).map((item) => {
+  const repoDir = process.env.WAYKIT_LOOPS_REPO ?? kitRoot;
+  const catalog = loadQualityLoopCatalog(kitRoot);
+  const dsl = loadLoopsDsl(repoDir);
+  return planCursorAutomationsFromDsl(dsl, catalog, kitRoot).map((item) => {
     const args = cursorWorkflowArgs(item);
     const workflow = new cursor.PlatformWorkflow(
       args.logicalName,

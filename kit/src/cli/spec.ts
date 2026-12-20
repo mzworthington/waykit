@@ -160,7 +160,10 @@ export const KIT_COMMAND_TREE: Readonly<Record<string, KitCommandNode>> = {
     subs: {
       status: { flags: [{ name: '--json' }] },
       setup: { flags: [{ name: '--write' }, { name: '--json' }] },
-      sync: { flags: [{ name: '--json' }] }
+      sync: { flags: [{ name: '--json' }] },
+      apply: { flags: [{ name: '--json' }] },
+      preview: { flags: [{ name: '--json' }] },
+      pulumi: { flags: [] }
     },
     flags: [{ name: '--write' }, { name: '--json' }]
   },

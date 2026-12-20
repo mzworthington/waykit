@@ -62,7 +62,7 @@ flowchart TB
 
 ## Links
 
-* Related ADRs: [0003](./0003-edd-default-for-agent-contracts.md), [0004](./0004-thin-bootstrap-kit-knowledge-one-mcp-profile.md)
+* Related ADRs: [0003](./0003-edd-default-for-agent-contracts.md), [0004](./0004-thin-bootstrap-kit-knowledge-one-mcp-profile.md), [0009](./0009-repo-loops-dsl-kit-owned-apply.md)
 * Issues: [MZW-246](https://linear.app/mzworthington/issue/MZW-246), parent [MZW-232](https://linear.app/mzworthington/issue/MZW-232)
 * SOPs: [quality-loops](../../SOPs/quality-loops.md), [subagent-launch](../../SOPs/subagent-launch.md), [git-worktrees](../../SOPs/git-worktrees.md)
 * Source intake: [claude-code-best-practice](https://github.com/shanraisshan/claude-code-best-practice); Claude docs on [agent teams](https://code.claude.com/docs/en/agent-teams) and [worktrees](https://code.claude.com/docs/en/worktrees)

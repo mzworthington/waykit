@@ -5,13 +5,13 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { loadQualityLoopCatalog } from './catalog.js';
-import { LOOPS_PACK_REL, setupQualityLoops } from './setup.js';
-import { reportLoopsStatus } from './status.js';
+import { LOOPS_DSL_REL, parseLoopsDsl } from './dsl.js';
+import { setupQualityLoops } from './setup.js';
 
 const kitRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 
 describe('setupQualityLoops', () => {
-  it('writes the project pack once and never overwrites', () => {
+  it('writes .waykit/loops.yaml once and never overwrites', () => {
     const targetDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wk-loops-setup-'));
     const catalog = loadQualityLoopCatalog(kitRoot);
     const first = setupQualityLoops({
@@ -21,22 +21,17 @@ describe('setupQualityLoops', () => {
       write: true,
       repo: 'mzworthington/archlens'
     });
-    assert.equal(first.written.length > 0, true);
-    assert.ok(first.written.includes(`${LOOPS_PACK_REL}/AUTOMATE.md`));
-    assert.ok(first.written.includes(`${LOOPS_PACK_REL}/overlay.yaml`));
-    assert.ok(first.written.includes(`${LOOPS_PACK_REL}/failed-check.md`));
+    assert.deepEqual(first.written, [LOOPS_DSL_REL]);
+    assert.equal(fs.existsSync(path.join(targetDir, '.cursor', 'waykit-loops')), false);
+    const dsl = parseLoopsDsl(fs.readFileSync(path.join(targetDir, LOOPS_DSL_REL), 'utf8'));
+    assert.equal(dsl.repo, 'mzworthington/archlens');
+    assert.equal(dsl.defaults.provider, 'grok-build');
+    assert.equal(
+      dsl.loops.some((item) => item.id === 'failed-check'),
+      true
+    );
 
-    const automate = fs.readFileSync(path.join(targetDir, LOOPS_PACK_REL, 'AUTOMATE.md'), 'utf8');
-    assert.match(automate, /mzworthington\/archlens/);
-    assert.match(automate, /\/automate/);
-    assert.match(automate, /cursor.com\/automations/);
-    assert.doesNotMatch(automate, /create-automation/);
-    assert.doesNotMatch(automate, /wk mcp --install does wake/i);
-    assert.match(automate, /does not wake/);
-    assert.match(automate, /Stop BLOCKED|stop BLOCKED/);
-    assert.match(automate, /File or update one Bug ticket/);
-
-    fs.writeFileSync(path.join(targetDir, LOOPS_PACK_REL, 'AUTOMATE.md'), 'operator edit\n', 'utf8');
+    fs.writeFileSync(path.join(targetDir, LOOPS_DSL_REL), 'operator: edit\n', 'utf8');
     const second = setupQualityLoops({
       catalog,
       kitRoot,
@@ -45,17 +40,29 @@ describe('setupQualityLoops', () => {
       repo: 'mzworthington/archlens'
     });
     assert.deepEqual(second.written, []);
-    assert.equal(
-      fs.readFileSync(path.join(targetDir, LOOPS_PACK_REL, 'AUTOMATE.md'), 'utf8'),
-      'operator edit\n'
-    );
-
-    const status = reportLoopsStatus({ catalog, targetDir });
-    assert.equal(status.packPresent, true);
-    assert.equal(status.outcome, 'warn');
+    assert.equal(fs.readFileSync(path.join(targetDir, LOOPS_DSL_REL), 'utf8'), 'operator: edit\n');
   });
 
-  it('previews without writing when --write is off', () => {
+  it('writes .waykit/loops.yaml and does not write a .cursor pack', () => {
+    const targetDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wk-loops-dsl-'));
+    const catalog = loadQualityLoopCatalog(kitRoot);
+    const result = setupQualityLoops({
+      catalog,
+      kitRoot,
+      targetDir,
+      write: true,
+      repo: 'mzworthington/archlens'
+    });
+    assert.ok(result.written.includes('.waykit/loops.yaml'));
+    assert.equal(fs.existsSync(path.join(targetDir, '.cursor', 'waykit-loops')), false);
+    const dsl = fs.readFileSync(path.join(targetDir, '.waykit', 'loops.yaml'), 'utf8');
+    assert.match(dsl, /provider: grok-build/);
+    assert.match(dsl, /id: failed-check/);
+    assert.doesNotMatch(dsl, /id: hygiene/);
+    assert.doesNotMatch(dsl, /File or update one Bug ticket/);
+  });
+
+  it('previews the repo DSL without writing when --write is off', () => {
     const targetDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wk-loops-preview-'));
     const catalog = loadQualityLoopCatalog(kitRoot);
     const result = setupQualityLoops({
@@ -66,50 +73,25 @@ describe('setupQualityLoops', () => {
       repo: 'demo/repo'
     });
     assert.equal(result.written.length, 0);
-    assert.equal(fs.existsSync(path.join(targetDir, LOOPS_PACK_REL)), false);
-    assert.match(result.preview, /Create these Cursor Automations/);
-    assert.match(result.preview, /demo\/repo/);
+    assert.equal(fs.existsSync(path.join(targetDir, LOOPS_DSL_REL)), false);
+    const dsl = parseLoopsDsl(result.preview);
+    assert.equal(dsl.repo, 'demo/repo');
+    assert.equal(dsl.loops.find((item) => item.id === 'failed-check')?.skipUnless, 'the triggering required check is red');
+    assert.equal(dsl.loops.find((item) => item.id === 'work-picker')?.model, 'grok-4.7');
+    assert.equal(dsl.defaults.maxItemsPerRun, 1);
   });
 
-  it('prints the spend cap: dashboard spending URL, cron, skip_unless, and one item per run', () => {
+  it('includes fleet loops when setup runs in the mzworthington checkout', () => {
     const catalog = loadQualityLoopCatalog(kitRoot);
     const result = setupQualityLoops({
       catalog,
       kitRoot,
-      targetDir: fs.mkdtempSync(path.join(os.tmpdir(), 'wk-loops-cap-')),
+      targetDir: fs.mkdtempSync(path.join(os.tmpdir(), 'wk-loops-fleet-')),
       write: false,
-      repo: 'mzworthington/blueprint'
+      repo: 'mzworthington/mzworthington'
     });
-    assert.match(result.preview, /cursor.com\/dashboard\?tab=spending/);
-    assert.match(result.preview, /no per-Automation token cap/i);
-    assert.match(result.preview, /Cron \(UTC\): `0 8 \* \* 1`/);
-    assert.doesNotMatch(result.preview, /Cron \(UTC\): `0 11,15 \* \* 1-5`/);
-    assert.match(result.preview, /Skip unless: the triggering required check is red/);
-    assert.match(
-      result.preview,
-      /Skip unless: the event is a Dependabot security alert, a CodeQL alert, or a Dependabot security-update pull request/
-    );
-    assert.match(result.preview, /Cap: at most 1 item this run/);
-    assert.doesNotMatch(result.preview, /every hour/i);
-  });
-
-  it('writes the dashboard pack and leaves the Cursor + Pulumi path unused', () => {
-    const targetDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wk-loops-no-pulumi-'));
-    const catalog = loadQualityLoopCatalog(kitRoot);
-    const result = setupQualityLoops({
-      catalog,
-      kitRoot,
-      targetDir,
-      write: true,
-      repo: 'mzworthington/archlens'
-    });
-    const readme = fs.readFileSync(path.join(targetDir, LOOPS_PACK_REL, 'README.md'), 'utf8');
-    assert.equal(result.written.some((rel) => rel.includes('Pulumi') || rel.includes('pulumi')), false);
-    assert.equal(fs.existsSync(path.join(targetDir, 'infra', 'cursor-automations')), false);
-    assert.equal(fs.existsSync(path.join(targetDir, 'Pulumi.yaml')), false);
-    assert.match(readme, /cursor.com\/automations/);
-    assert.match(readme, /Cursor \+ Pulumi/);
-    assert.match(readme, /off by default/i);
-    assert.match(readme, /skip/i);
+    const dsl = parseLoopsDsl(result.preview);
+    assert.equal(dsl.loops.find((item) => item.id === 'hygiene')?.scope, 'fleet');
+    assert.equal(dsl.loops.find((item) => item.id === 'failed-check')?.scope, 'repo');
   });
 });

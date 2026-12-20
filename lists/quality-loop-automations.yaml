@@ -1,7 +1,6 @@
-# Quality-loop Cursor Automations. `wk loops status` / `wk loops setup` read this file.
+# Quality-loop defaults. `wk loops setup` renders `.waykit/loops.yaml` from this catalog.
 # Prompt bodies live in templates/quality-loops.md (heading = prompt_heading).
-# Default create path is dashboard /automate; setup writes a project pack to paste.
-# Optional Cursor + Pulumi path is off by default.
+# Apply reads the repo DSL and resolves prompts from the kit.
 # Cursor has no per-Automation token cap. Cap spend at dashboard.spending, then
 # cron (scheduled) and skip_unless + max_items_per_run (every loop).
 # Scheduled default: Monday 08:00 UTC (`0 8 * * 1`).

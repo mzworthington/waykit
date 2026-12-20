@@ -6,6 +6,7 @@ import {
   type QualityLoopAutomation,
   type QualityLoopCatalog
 } from './catalog.js';
+import { LOOPS_DSL_REL, renderLoopsDsl } from './dsl.js';
 import { LOOPS_OVERLAY_REL, LOOPS_PACK_REL } from './status.js';
 
 export { LOOPS_PACK_REL } from './status.js';
@@ -158,26 +159,14 @@ export function setupQualityLoops(opts: {
   write: boolean;
   repo: string;
 }): SetupQualityLoopsResult {
-  const prompts = loadPromptLibrary(opts.kitRoot);
-  const preview = renderAutomatePrompt(opts.catalog, prompts, opts.repo);
+  const preview = renderLoopsDsl(opts.catalog, opts.repo);
   if (!opts.write) {
     return { written: [], preview };
   }
 
   const written: string[] = [];
-  const files: Array<{ rel: string; body: string }> = [
-    { rel: `${LOOPS_PACK_REL}/README.md`, body: readmeBody(opts.catalog, opts.repo) },
-    { rel: `${LOOPS_PACK_REL}/AUTOMATE.md`, body: preview },
-    { rel: LOOPS_OVERLAY_REL, body: overlayBody(opts.catalog, opts.repo) },
-    ...opts.catalog.automations.map((item) => ({
-      rel: `${LOOPS_PACK_REL}/${item.id}.md`,
-      body: loopFileBody(opts.catalog, prompts, item, opts.repo)
-    }))
-  ];
-  for (const file of files) {
-    if (writeIfMissing(path.join(opts.targetDir, file.rel), file.body)) {
-      written.push(file.rel);
-    }
+  if (writeIfMissing(path.join(opts.targetDir, LOOPS_DSL_REL), preview)) {
+    written.push(LOOPS_DSL_REL);
   }
   return { written, preview };
 }

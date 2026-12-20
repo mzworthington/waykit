@@ -62,7 +62,7 @@ Fingerprint tickets (`source:repo:stable-id`; RUM `source:<owning-repo>:rum:<hos
 
 ## Three sessions, one loop
 
-1. **File.** One Automation per source. Cloud sessions only see MCP servers on the Cursor dashboard; `wk mcp --install` rewrites local host files only. Missing dashboard tools → stop **BLOCKED**. Restore `wk mcp default` before Linear create. Do not invent site tags, tokens or Linear URLs. Operator CLI: `wk loops status` / `wk loops setup --write` (catalog in `lists/quality-loop-automations.yaml`). Default create path is the Cursor dashboard or `/automate`. Cursor has no per-Automation token cap: set a monthly Cloud Agent spend limit at [cursor.com/dashboard?tab=spending](https://cursor.com/dashboard?tab=spending), paste the catalog `cron` (Monday 08:00 UTC weekly; do not pick the hourly preset), and stop immediately when `skip_unless` is not met. At most one item per run.
+1. **File.** One Automation per source. Cloud sessions only see MCP servers on the Cursor dashboard; `wk mcp --install` rewrites local host files only. Missing dashboard tools → stop **BLOCKED**. Restore `wk mcp default` before Linear create. Do not invent site tags, tokens or Linear URLs. Operator CLI: `wk loops status` / `wk loops setup --write` / `wk loops apply`. Desired state is `.waykit/loops.yaml`. Prompt bodies stay in the kit. Cursor has no per-Automation token cap: set a monthly Cloud Agent spend limit at [cursor.com/dashboard?tab=spending](https://cursor.com/dashboard?tab=spending), paste the catalog `cron` (Monday 08:00 UTC weekly; do not pick the hourly preset), and stop immediately when `skip_unless` is not met. At most one item per run.
 2. **Hygiene.** Same fingerprint or near-duplicate title+body: one stays playable. Rewrite Backlog/Todo that is missing Story, Work type or an observable Then. Leave Done/Canceled. Skip gated PostHog bets. Unsure: comment and leave. No PRs in hygiene.
 3. **Play.** The work picker reads the [allowlist](https://github.com/mzworthington/waykit/blob/main/lists/work-picker-allowlist.yaml). Claim one Backlog or Todo in `auto_play` (or with `auto-work`, without `hold`). This session is the only implementer. Stop when a merged pull request exists, the default branch already contains the issue id, or a human is the assignee. An open pull request means update that one. Bug → `agent-debug`. Security → `agent-security`. Performance → `agent-perf-opt`. Improvement → a write role. Draft PR only. Never merge, force-push, skip hooks or hide a CI failure. Before COMPLETE run the repo pre-commit hook, not a path-filtered test.
 
@@ -82,6 +82,7 @@ A green eval CI run is routing, not proof that the live agent is correct. Detail
 - Auto-filing PostHog funnel or bet rows.
 - Hiding a red required check behind a ticket.
 - A second unattended system (Claude agent teams or Ralph-style self-evolving loops). Evaluation: [ADR 0008](./ADRs/0008-no-claude-agent-teams-or-ralph-vs-wk-loops.md).
+- A Pulumi program or SDK checked into the applying repo. Ownership: [ADR 0009](./ADRs/0009-repo-loops-dsl-kit-owned-apply.md).
 
 Kill the loop if it hides a CI failure, duplicates outpace hygiene, or spend runs away.
 
@@ -90,25 +91,24 @@ Kill the loop if it hides a CI failure, duplicates outpace hygiene, or spend run
 ```bash
 wk loops status .
 wk loops setup --write
+wk loops apply
 wk loops sync .
 wk help loops
 ```
 
-`status` prints the catalog (one Automation per source), the dashboard MCP checklist, live IDs when the optional Pulumi stack is readable, and recorded UUIDs from `.cursor/waykit-loops/overlay.yaml`. Shared loops (`repo: none`) count once for the fleet. Per-repo loops count on that checkout. `setup --write` fills `.cursor/waykit-loops/` (never overwrites): per-loop prompts, `AUTOMATE.md` for Cursor `/automate`, and the overlay. `sync` writes live Pulumi workflow IDs into the overlay. The pack is the kit on disk. Connect GitHub, Linear, PostHog, Cloudflare Observability, and SonarQube on [cursor.com/agents](https://cursor.com/agents).
+`setup --write` writes `.waykit/loops.yaml` (never overwrites). Each loop names provider, model, trigger, tools and prompt id. Fleet loops (`scope: fleet`) live only in the mzworthington checkout. `apply` runs the kit Pulumi program against that DSL. `sync` writes live Pulumi workflow IDs into `.waykit/loops-state.yaml`. Connect GitHub, Linear, PostHog, Cloudflare Observability, and SonarQube on [cursor.com/agents](https://cursor.com/agents).
 
-## Optional Cursor + Pulumi path
+## Grok Build + Pulumi apply
 
-This path is **off by default**. Skip it. `wk loops setup --write` writes the dashboard pack only. Default `pnpm install` in the Waykit clone leaves the generated Cursor SDK unused.
-
-Use it only when you want Pulumi in the Waykit clone to manage Automations through the Cursor Terraform provider:
+The repo holds `.waykit/loops.yaml`. Waykit owns the Pulumi program, SDK and apply. Pulumi Cloud keeps one stack per repo, named from the repo slug.
 
 ```bash
-WAYKIT_CURSOR_PULUMI=1 pnpm install
-cd infra/cursor-automations
-pulumi preview
+wk loops setup --write
+wk loops preview
+wk loops apply
 ```
 
-Set the provider token with `pulumi config set --secret cursor:token`. The stack declares the eight catalog loops: four fleet-wide, and four per workspace repo. Filing loops use Composer 2.5. `vendor-pr` and `work-picker` use Grok 4.7. After `pulumi up`, run `wk loops sync` in each checkout. Dashboard MCP on [cursor.com/agents](https://cursor.com/agents) is still required. The `vendor-pr` Dependabot / CodeQL alert trigger is absent from the provider schema, so that loop uses a pull-request opened stand-in. Leave `WAYKIT_CURSOR_PULUMI` unset to stay on the default path.
+Set `CURSOR_TOKEN` or `cursor:token` on the kit stack. Filing loops use Composer 2.5. `vendor-pr` and `work-picker` use Grok 4.7. After `pulumi up`, run `wk loops sync`. Dashboard MCP on [cursor.com/agents](https://cursor.com/agents) is still required. The `vendor-pr` Dependabot / CodeQL alert trigger is absent from the provider schema, so that loop uses a pull-request opened stand-in. Decision: [ADR 0009](./ADRs/0009-repo-loops-dsl-kit-owned-apply.md).
 
 ## Related
 

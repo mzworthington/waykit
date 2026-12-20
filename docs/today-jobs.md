@@ -188,17 +188,17 @@ wk align .
 
 ## quality-loops | Turn on quality-loop Automations
 
-> Cursor Automations should file Linear tickets from CI, RUM, Lighthouse and Sonar. You want the catalog and a project pack, not a hunt through dashboard prompts.
+> Cursor Automations should file Linear tickets from CI, RUM, Lighthouse and Sonar. You want the repo DSL and apply, not a hunt through dashboard prompts.
 
-Quality loops are Cursor Automations. `wk` catalogs them and writes paste-ready prompts. Default create path is the Cursor dashboard or `/automate`.
+Quality loops are Cursor Automations. Desired state is `.waykit/loops.yaml`. Prompt bodies stay in the kit.
 
-1. **Report** with `wk loops status` (catalog, dashboard MCP checklist, recorded IDs).
-2. **Write the pack** with `wk loops setup --write` (never overwrites `.cursor/waykit-loops/`).
-3. **Create** them at [cursor.com/automations](https://cursor.com/automations) or paste `AUTOMATE.md` into `/automate`. Connect GitHub, Linear, PostHog, Cloudflare Observability, and SonarQube on [cursor.com/agents](https://cursor.com/agents). `wk mcp --install` does not wake Cloud sessions.
-4. **Skip** the optional Cursor + Pulumi path. It is off by default.
+1. **Report** with `wk loops status` (DSL loops, dashboard MCP checklist, recorded IDs).
+2. **Write the DSL** with `wk loops setup --write` (never overwrites `.waykit/loops.yaml`).
+3. **Apply** with `wk loops apply`. Waykit owns the Pulumi program. The repo keeps `.waykit/loops.yaml`. Connect GitHub, Linear, PostHog, Cloudflare Observability, and SonarQube on [cursor.com/agents](https://cursor.com/agents). `wk mcp --install` does not wake Cloud sessions.
 
-```
+```bash
 wk loops setup --write
+wk loops apply
 ```
 
 - [Quality loops](/docs/loops)

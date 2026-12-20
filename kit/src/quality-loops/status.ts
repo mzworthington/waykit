@@ -3,12 +3,12 @@ import path from 'node:path';
 import pc from 'picocolors';
 import { parse as parseYaml } from 'yaml';
 import type { QualityLoopCatalog } from './catalog.js';
-import { fleetLogicalName } from './cursorFleet.js';
-import { workspaceRepoFor, type LiveWorkflow } from './sync.js';
+import { loadLoopsDsl, loopsDslPresent, LOOPS_DSL_REL, type LoopsDslLoop } from './dsl.js';
+import { type LiveWorkflow } from './sync.js';
 import { cliOutcomeShouldColor, printCliOutcome, type CliOutcome } from '../cli/outcome.js';
 
-export const LOOPS_PACK_REL = '.cursor/waykit-loops';
-export const LOOPS_OVERLAY_REL = `${LOOPS_PACK_REL}/overlay.yaml`;
+export const LOOPS_PACK_REL = LOOPS_DSL_REL;
+export const LOOPS_OVERLAY_REL = '.waykit/loops-state.yaml';
 
 export type LoopsOverlay = {
   project: string | undefined;
@@ -106,7 +106,22 @@ export function readLoopsOverlay(targetDir: string): LoopsOverlay {
 }
 
 export function packPresent(targetDir: string): boolean {
-  return fs.existsSync(path.join(targetDir, LOOPS_PACK_REL));
+  return loopsDslPresent(targetDir);
+}
+
+function triggerLabel(loop: LoopsDslLoop): string {
+  switch (loop.trigger.kind) {
+    case 'schedule':
+      return 'Schedule';
+    case 'git_ci_completed':
+      return 'GitHub CI completed';
+    case 'git_pull_request':
+      return 'GitHub pull request opened';
+    default: {
+      const exhaustive: never = loop.trigger;
+      throw new Error(`unsupported trigger: ${JSON.stringify(exhaustive)}`);
+    }
+  }
 }
 
 function rowState(recordedId: string | undefined, liveId: string | undefined, liveKnown: boolean): LoopsRowState {
@@ -128,24 +143,24 @@ export function reportLoopsStatus(opts: {
   const overlay = readLoopsOverlay(opts.targetDir);
   const present = packPresent(opts.targetDir);
   const liveKnown = opts.live !== undefined;
-  const repo = workspaceRepoFor(opts.repoName ?? path.basename(path.resolve(opts.targetDir)), overlay.project);
   const liveByName = new Map((opts.live ?? []).map((item) => [item.logicalName, item.id]));
-  const rows: LoopsStatusRow[] = opts.catalog.automations.map((item) => {
+  const dsl = present ? loadLoopsDsl(opts.targetDir) : undefined;
+  const loops = dsl?.loops ?? [];
+  const rows: LoopsStatusRow[] = loops.map((item) => {
     const recordedId = overlay.automations.get(item.id);
-    const logicalName = repo ? fleetLogicalName(item.id, repo, item.repo) : item.id;
-    const liveId = liveKnown ? liveByName.get(logicalName) : undefined;
+    const liveId = liveKnown ? (liveByName.get(item.id) ?? liveByName.get(`${item.id}-${path.basename(opts.targetDir)}`)) : undefined;
     return {
       id: item.id,
       name: item.name,
-      trigger: item.trigger,
-      cron: item.cron,
+      trigger: triggerLabel(item),
+      cron: item.trigger.kind === 'schedule' ? item.trigger.cron : undefined,
       maxItemsPerRun: item.maxItemsPerRun,
-      mcp: item.mcp,
+      mcp: item.tools,
       opensPr: item.opensPr,
-      recordedId,
+      recordedId: recordedId ?? liveId,
       liveId,
-      state: rowState(recordedId, liveId, liveKnown),
-      scope: item.repo === 'none' ? 'shared' : 'repo'
+      state: rowState(recordedId ?? liveId, liveId, liveKnown),
+      scope: item.scope === 'fleet' ? 'shared' : 'repo'
     };
   });
   const missingIds = rows.filter((row) => row.state !== 'recorded').length;
@@ -169,7 +184,7 @@ export function reportLoopsStatus(opts: {
     return {
       outcome: 'fail',
       packPresent: false,
-      summary: `missing ${LOOPS_PACK_REL} pack`,
+      summary: `missing ${LOOPS_DSL_REL}`,
       ...shared
     };
   }
@@ -246,9 +261,7 @@ function printNextSteps(report: LoopsStatusReport, log: (msg: string) => void): 
       log('  wk loops sync');
     }
     if (missing > 0) {
-      log(`  Create each Automation at ${report.automationsUrl}`);
-      log(`  Paste prompts from ${LOOPS_PACK_REL}/AUTOMATE.md`);
-      log(`  Record each UUID in ${LOOPS_OVERLAY_REL}`);
+      log('  wk loops apply');
     } else if (stale === 0) {
       log(`  Inspect Automations at ${report.automationsUrl}`);
     }
@@ -259,7 +272,6 @@ function printNextSteps(report: LoopsStatusReport, log: (msg: string) => void): 
   log('  Set a monthly Cloud Agent spend limit');
   log(`    ${report.spendingUrl}`);
   log('  Cursor has no per-Automation token cap.');
-  log('  Skip the optional Cursor + Pulumi path; it is off by default.');
 }
 
 export function printLoopsStatus(
@@ -271,8 +283,8 @@ export function printLoopsStatus(
   const color = cliOutcomeShouldColor();
   log('Quality-loop Automations');
   if (!report.packPresent) {
-    log(`This project is missing ${LOOPS_PACK_REL}.`);
-    log('Write the pack, then open AUTOMATE.md (or Cursor /automate) to create each Automation.');
+    log(`This project is missing ${LOOPS_DSL_REL}.`);
+    log('Write the loop DSL, then run wk loops apply.');
     printNextSteps(report, log);
     printCliOutcome(report.outcome, 'loops', report.summary, { log, error });
     return;

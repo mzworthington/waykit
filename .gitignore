@@ -63,6 +63,9 @@ out/
 
 # TDD Guard session state (wk tdd-guard)
 .waykit/tdd-guard/
+.waykit/handover/
+.waykit/hooks/
+.waykit/loops-state.yaml
 
 # Claude local overrides (permissions / hooks; wk hooks allowlist apply)
 .claude/settings.local.json
@@ -85,5 +88,4 @@ infra/cursor-automations/sdks/cursor/**
 ontology/index.json
 assets/ontology-index.json
 web/public/assets/ontology-index.json
-.waykit/
 coverage/

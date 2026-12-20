@@ -1,0 +1,6 @@
+{
+  "disabled": false,
+  "lastTestOutcome": "pass",
+  "lastTestCommand": "pnpm exec vitest run src/landing/kitCommands.test.ts src/seo/siteSeo.test.ts",
+  "lastTestAt": "2026-11-30T07:46:50.686Z"
+}

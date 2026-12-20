@@ -4,6 +4,8 @@ import path from 'node:path';
 import { stringify as stringifyYaml } from 'yaml';
 import type { QualityLoopCatalog } from './catalog.js';
 import { fleetLogicalName, WORKSPACE_REPOS, type WorkspaceRepo } from './cursorFleet.js';
+import { loadLoopsDsl, loopsDslPresent } from './dsl.js';
+import { kitCursorPulumiDir, loopsStackName } from './pulumiInit.js';
 import { LOOPS_OVERLAY_REL, readLoopsOverlay } from './status.js';
 
 export type LiveWorkflow = {
@@ -20,9 +22,16 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
-export function readLiveWorkflows(kitRoot: string): LiveWorkflow[] | undefined {
-  const cwd = path.join(kitRoot, 'infra', 'cursor-automations');
+export function readLiveWorkflows(targetDir: string, kitRoot = targetDir): LiveWorkflow[] | undefined {
+  const cwd = kitCursorPulumiDir(kitRoot);
   if (!fs.existsSync(path.join(cwd, 'Pulumi.yaml'))) return undefined;
+  if (loopsDslPresent(targetDir)) {
+    const stackName = loopsStackName(loadLoopsDsl(targetDir).repo);
+    spawnSync('pulumi', ['stack', 'select', stackName], {
+      cwd,
+      encoding: 'utf8'
+    });
+  }
   const exported = spawnSync('pulumi', ['stack', 'export'], {
     cwd,
     encoding: 'utf8',
@@ -65,24 +74,22 @@ export function workspaceRepoFor(repoName: string, project: string | undefined):
 }
 
 export function overlayIdsFromLive(
-  catalog: QualityLoopCatalog,
-  repo: WorkspaceRepo,
+  loopIds: readonly string[],
   live: readonly LiveWorkflow[]
 ): Map<string, string> {
   const byName = new Map(live.map((item) => [item.logicalName, item.id]));
   const ids = new Map<string, string>();
-  for (const item of catalog.automations) {
-    const logicalName = fleetLogicalName(item.id, repo, item.repo);
-    const id = byName.get(logicalName);
-    if (id) ids.set(item.id, id);
+  for (const id of loopIds) {
+    const liveId = byName.get(id);
+    if (liveId) ids.set(id, liveId);
   }
   return ids;
 }
 
-function overlayBody(project: string, catalog: QualityLoopCatalog, ids: Map<string, string>): string {
+function overlayBody(project: string, loopIds: readonly string[], ids: Map<string, string>): string {
   const automations: Record<string, string> = {};
-  for (const item of catalog.automations) {
-    automations[item.id] = ids.get(item.id) ?? '';
+  for (const id of loopIds) {
+    automations[id] = ids.get(id) ?? '';
   }
   return `# Recorded Cursor Automation UUIDs. wk loops sync writes this file from live Automations.
 # wk loops status reads this file. Do not put secrets here.
@@ -97,14 +104,16 @@ export function syncLoopsOverlay(opts: {
   live: readonly LiveWorkflow[];
 }): SyncLoopsOverlayResult {
   const overlay = readLoopsOverlay(opts.targetDir);
-  const repo = workspaceRepoFor(opts.repoName, overlay.project);
-  if (!repo) {
+  const dslPath = path.join(opts.targetDir, '.waykit', 'loops.yaml');
+  if (!fs.existsSync(dslPath)) {
     return { written: false, recorded: overlay.automations.size };
   }
-  const ids = overlayIdsFromLive(opts.catalog, repo, opts.live);
-  const project = overlay.project ?? repo.slug;
+  const dsl = loadLoopsDsl(opts.targetDir);
+  const loopIds = dsl.loops.map((item) => item.id);
+  const ids = overlayIdsFromLive(loopIds, opts.live);
+  const project = overlay.project ?? dsl.repo ?? opts.repoName;
   const filePath = path.join(opts.targetDir, LOOPS_OVERLAY_REL);
   fs.mkdirSync(path.dirname(filePath), { recursive: true });
-  fs.writeFileSync(filePath, overlayBody(project, opts.catalog, ids), 'utf8');
+  fs.writeFileSync(filePath, overlayBody(project, loopIds, ids), 'utf8');
   return { written: true, recorded: ids.size };
 }

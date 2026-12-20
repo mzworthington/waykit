@@ -181,6 +181,30 @@ describe('parseKitArgv', () => {
     });
   });
 
+  it('parses loops apply, preview, and pulumi init', () => {
+    assert.deepEqual(parseKitArgv(['loops', 'apply', './app'], opts), {
+      kind: 'loops',
+      action: 'apply',
+      targetDir: path.resolve('/work', './app'),
+      write: false,
+      json: false
+    });
+    assert.deepEqual(parseKitArgv(['loops', 'preview'], opts), {
+      kind: 'loops',
+      action: 'preview',
+      targetDir: path.resolve('/work', '.'),
+      write: false,
+      json: false
+    });
+    assert.deepEqual(parseKitArgv(['loops', 'pulumi', 'init', './app'], opts), {
+      kind: 'loops',
+      action: 'pulumi-init',
+      targetDir: path.resolve('/work', './app'),
+      write: false,
+      json: false
+    });
+  });
+
   it('parses model resolve and requires skill or phase', () => {
     assert.equal(parseKitArgv(['model'], opts).kind, 'usage');
     assert.equal(parseKitArgv(['model', 'resolve'], opts).kind, 'usage');

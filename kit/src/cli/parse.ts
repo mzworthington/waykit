@@ -116,7 +116,7 @@ export type KitCommand =
     }
   | {
       kind: 'loops';
-      action: 'status' | 'setup' | 'sync';
+      action: 'status' | 'setup' | 'sync' | 'apply' | 'preview' | 'pulumi-init';
       targetDir: string;
       write: boolean;
       json: boolean;
@@ -483,9 +483,22 @@ export function parseKitArgv(argv: string[], opts: ParseKitArgvOptions): KitComm
     case 'loops':
     case 'automations': {
       const first = firstPositional(rest);
-      let action: 'status' | 'setup' | 'sync' = 'status';
+      let action: 'status' | 'setup' | 'sync' | 'apply' | 'preview' | 'pulumi-init' = 'status';
       let dirArgs = rest;
-      if (first === 'status' || first === 'setup' || first === 'sync') {
+      if (first === 'pulumi') {
+        const second = rest.filter((token) => !token.startsWith('--'))[1];
+        if (second !== 'init') {
+          return { kind: 'usage', message: 'loops pulumi init [dir]' };
+        }
+        action = 'pulumi-init';
+        dirArgs = rest.filter((token) => token !== 'pulumi' && token !== 'init');
+      } else if (
+        first === 'status' ||
+        first === 'setup' ||
+        first === 'sync' ||
+        first === 'apply' ||
+        first === 'preview'
+      ) {
         action = first;
         const idx = rest.indexOf(first);
         dirArgs = rest.filter((_, i) => i !== idx);
