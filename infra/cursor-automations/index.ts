@@ -1,14 +1,36 @@
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
-import type * as cursorSdk from "@pulumi/cursor";
 import * as pulumi from "@pulumi/pulumi";
 import { cursorWorkflowArgs, planCursorAutomations, WORKSPACE_REPOS } from "../../kit/src/quality-loops/cursorFleet.js";
 import { workflowLogicalNames } from "./program.js";
 
 const requireCursorSdk = createRequire(import.meta.url);
 
-function loadCursorSdk(): typeof cursorSdk {
-  return requireCursorSdk("@pulumi/cursor") as typeof cursorSdk;
+type CursorProvider = object;
+
+type CursorSdk = {
+  Provider: new (name: string, args: { token: pulumi.Input<string> }) => CursorProvider;
+  PlatformWorkflow: new (
+    name: string,
+    args: {
+      name: string;
+      prompt: string;
+      enabled: boolean;
+      memoryEnabled: boolean;
+      gitRepo?: string;
+      disabledDefaultTools?: string[];
+      triggers: Array<
+        | { cron: { schedule: string } }
+        | { gitPullRequest: { repos: string[]; prAction: string } }
+      >;
+      actions: Array<{ mcp: { server: string } } | { gitPr: Record<string, never> }>;
+    },
+    opts: { provider: CursorProvider }
+  ) => { id: pulumi.Output<string> };
+};
+
+function loadCursorSdk(): CursorSdk {
+  return requireCursorSdk("@pulumi/cursor") as CursorSdk;
 }
 
 export const stackEntryExportsPlan = workflowLogicalNames;
