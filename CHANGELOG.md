@@ -8,6 +8,7 @@
 - *(cli)* Make quality-loop status easier to scan
 - *(loops)* Keep Cursor + Pulumi path off by default
 - *(loops)* Sync live catalog automation IDs into overlay status
+- *(loops)* Pin filing automations to Composer 2.5
 
 ### 🐛 Bug Fixes
 
