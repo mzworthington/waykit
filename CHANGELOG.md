@@ -9,6 +9,7 @@
 - *(loops)* Keep Cursor + Pulumi path off by default
 - *(loops)* Sync live catalog automation IDs into overlay status
 - *(loops)* Pin filing automations to Composer 2.5
+- *(loops)* Keep repo DSL and kit-owned Pulumi apply
 
 ### 🐛 Bug Fixes
 
@@ -16,12 +17,14 @@
 - *(deps)* Pin semver past the range-parsing ReDoS
 - *(ci)* Install the Cursor SDK stub without generated postinstall files
 - *(ci)* Typecheck the kit without the generated Cursor SDK
+- *(sops)* Restore quality-loops spend phrase and jobs picker command
 
 ### 🧰 Maintenance & Dependencies
 
 - Auto-merge Dependabot development dependency PRs
 - Ignore backup files
 - *(mcp)* Restore the default kit server set
+- Ignore Pulumi loop stacks and keep quality-loops in getSop
 
 ## 2026-12-16
 
