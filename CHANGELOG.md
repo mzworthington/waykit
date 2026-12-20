@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-20
+
+### 🧰 Maintenance & Dependencies
+
+- Auto-merge Dependabot development dependency PRs
+
 ## 2026-12-16
 
 ### 🐛 Bug Fixes
