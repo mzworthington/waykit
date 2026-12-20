@@ -26,6 +26,7 @@ export type QualityLoopAutomation = {
   cron?: string;
   maxItemsPerRun: number;
   skipUnless?: string;
+  model: string;
 };
 
 export type QualityLoopCatalog = {
@@ -84,7 +85,8 @@ function parseAutomation(value: unknown, index: number): QualityLoopAutomation {
     promptHeading: stringField(value, 'prompt_heading'),
     cron,
     maxItemsPerRun,
-    skipUnless
+    skipUnless,
+    model: stringField(value, 'model')
   };
 }
 

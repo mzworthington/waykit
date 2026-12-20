@@ -5,6 +5,7 @@
 # Cursor has no per-Automation token cap. Cap spend at dashboard.spending, then
 # cron (scheduled) and skip_unless + max_items_per_run (every loop).
 # Scheduled default: Monday 08:00 UTC (`0 8 * * 1`).
+# Filing loops use composer-2.5. vendor-pr and work-picker use grok-4.7.
 
 dashboard:
   automations: https://cursor.com/automations
@@ -33,6 +34,7 @@ automations:
     cron: null
     max_items_per_run: 1
     skip_unless: the triggering required check is red
+    model: composer-2.5
   - id: scheduled-scout
     name: File typed tickets from a scheduled scout
     trigger: Schedule
@@ -43,6 +45,7 @@ automations:
     prompt_heading: File typed tickets from a scheduled scout
     cron: "0 8 * * 1"
     max_items_per_run: 1
+    model: composer-2.5
   - id: lighthouse-drop
     name: File from a Lighthouse drop
     trigger: Schedule
@@ -54,6 +57,7 @@ automations:
     prompt_heading: File from a Lighthouse drop
     cron: "0 8 * * 1"
     max_items_per_run: 1
+    model: composer-2.5
   - id: rum-break
     name: File from a Cloudflare RUM break
     trigger: Schedule
@@ -65,6 +69,7 @@ automations:
     prompt_heading: File from a Cloudflare RUM break
     cron: "0 8 * * 1"
     max_items_per_run: 1
+    model: composer-2.5
   - id: sonar-finding
     name: File from a Sonar finding
     trigger: Schedule
@@ -76,6 +81,7 @@ automations:
     prompt_heading: File from a Sonar finding
     cron: "0 8 * * 1"
     max_items_per_run: 1
+    model: composer-2.5
   - id: vendor-pr
     name: Keep Dependabot and CodeQL as vendor PRs
     trigger: GitHub Dependabot or CodeQL alert, or security-update pull request
@@ -87,6 +93,7 @@ automations:
     cron: null
     max_items_per_run: 1
     skip_unless: the event is a Dependabot security alert, a CodeQL alert, or a Dependabot security-update pull request
+    model: grok-4.7
   - id: hygiene
     name: Hygiene
     trigger: Schedule
@@ -97,6 +104,7 @@ automations:
     prompt_heading: Hygiene
     cron: "0 8 * * 1"
     max_items_per_run: 1
+    model: composer-2.5
   - id: work-picker
     name: Work picker
     trigger: Schedule
@@ -108,3 +116,4 @@ automations:
     prompt_heading: Work picker
     cron: "0 8 * * 1"
     max_items_per_run: 1
+    model: grok-4.7

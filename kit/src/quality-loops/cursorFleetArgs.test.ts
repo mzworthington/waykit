@@ -40,4 +40,20 @@ describe('cursor workflow provider args', () => {
     ]);
     assert.deepEqual(failedArgs.disabledDefaultTools, ['open_git_pr']);
   });
+
+  it('pins filing loops to Composer 2.5 and code-writing loops to Grok 4.7', () => {
+    const plan = planCursorAutomations(WORKSPACE_REPOS, kitRoot);
+    const hygiene = plan.find((item) => item.id === 'hygiene');
+    const failed = plan.find((item) => item.id === 'failed-check-archlens');
+    const vendor = plan.find((item) => item.id === 'vendor-pr-archlens');
+    const picker = plan.find((item) => item.id === 'work-picker-archlens');
+    assert.ok(hygiene);
+    assert.ok(failed);
+    assert.ok(vendor);
+    assert.ok(picker);
+    assert.equal(cursorWorkflowArgs(hygiene).model, 'composer-2.5');
+    assert.equal(cursorWorkflowArgs(failed).model, 'composer-2.5');
+    assert.equal(cursorWorkflowArgs(vendor).model, 'grok-4.7');
+    assert.equal(cursorWorkflowArgs(picker).model, 'grok-4.7');
+  });
 });

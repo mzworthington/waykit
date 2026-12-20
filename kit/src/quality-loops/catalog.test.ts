@@ -32,6 +32,7 @@ automations:
     mcp: [GitHub, Linear]
     opens_pr: false
     prompt_heading: File from a failed required check
+    model: composer-2.5
 `;
 
 describe('parseQualityLoopCatalog', () => {
@@ -57,7 +58,8 @@ describe('parseQualityLoopCatalog', () => {
       promptHeading: 'File from a failed required check',
       cron: undefined,
       maxItemsPerRun: 1,
-      skipUnless: undefined
+      skipUnless: undefined,
+      model: 'composer-2.5'
     });
   });
 
@@ -85,6 +87,7 @@ automations:
     cron: null
     max_items_per_run: 1
     skip_unless: the triggering required check is red
+    model: composer-2.5
   - id: hygiene
     name: Hygiene
     trigger: Schedule
@@ -94,6 +97,7 @@ automations:
     prompt_heading: Hygiene
     cron: "0 10 * * *"
     max_items_per_run: 1
+    model: composer-2.5
 `);
     assert.equal(catalog.dashboard.spending, 'https://cursor.com/dashboard?tab=spending');
     assert.equal(catalog.automations[0]?.cron, undefined);
@@ -184,5 +188,22 @@ describe('kit quality-loop catalog', () => {
       if (item.trigger !== 'Schedule') continue;
       assert.equal(item.cron, weekly, item.id);
     }
+  });
+
+  it('pins filing loops to Composer 2.5 and code-writing loops to Grok 4.7', () => {
+    const catalog = loadQualityLoopCatalog(kitRoot);
+    const filing = [
+      'failed-check',
+      'scheduled-scout',
+      'lighthouse-drop',
+      'rum-break',
+      'sonar-finding',
+      'hygiene'
+    ];
+    for (const id of filing) {
+      assert.equal(catalog.automations.find((item) => item.id === id)?.model, 'composer-2.5', id);
+    }
+    assert.equal(catalog.automations.find((item) => item.id === 'vendor-pr')?.model, 'grok-4.7');
+    assert.equal(catalog.automations.find((item) => item.id === 'work-picker')?.model, 'grok-4.7');
   });
 });

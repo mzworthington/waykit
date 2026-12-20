@@ -27,6 +27,7 @@ automations:
     mcp: [GitHub, Linear]
     opens_pr: false
     prompt_heading: File from a failed required check
+    model: composer-2.5
   - id: hygiene
     name: Hygiene
     trigger: Schedule
@@ -34,6 +35,7 @@ automations:
     mcp: [Linear]
     opens_pr: false
     prompt_heading: Hygiene
+    model: composer-2.5
 `;
 
 describe('parseLoopsOverlay', () => {

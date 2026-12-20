@@ -37,6 +37,7 @@ export type CursorWorkflowPlan = {
   ciRepos?: readonly string[];
   mcpServers: readonly string[];
   opensPr: boolean;
+  model: string;
 };
 
 export type CursorWorkflowArgs = {
@@ -46,6 +47,7 @@ export type CursorWorkflowArgs = {
   enabled: boolean;
   memoryEnabled: boolean;
   gitRepo?: string;
+  model: string;
   disabledDefaultTools?: readonly string[];
   triggers: readonly (
     | { cron: { schedule: string } }
@@ -101,6 +103,7 @@ export function cursorWorkflowArgs(plan: CursorWorkflowPlan): CursorWorkflowArgs
     enabled: true,
     memoryEnabled: true,
     gitRepo: plan.gitRepo,
+    model: plan.model,
     disabledDefaultTools: plan.opensPr ? undefined : ['open_git_pr'],
     triggers,
     actions
@@ -129,7 +132,8 @@ function planFor(
     name,
     prompt: promptFor(catalog, kitRoot, item),
     mcpServers: item.mcp,
-    opensPr: item.opensPr
+    opensPr: item.opensPr,
+    model: item.model
   };
   if (item.cron) {
     plan.cron = item.cron;

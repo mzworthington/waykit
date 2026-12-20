@@ -108,7 +108,7 @@ cd infra/cursor-automations
 pulumi preview
 ```
 
-Set the provider token with `pulumi config set --secret cursor:token`. The stack declares the eight catalog loops: four fleet-wide, and four per workspace repo. After `pulumi up`, run `wk loops sync` in each checkout. Dashboard MCP on [cursor.com/agents](https://cursor.com/agents) is still required. The `vendor-pr` Dependabot / CodeQL alert trigger is absent from the provider schema, so that loop uses a pull-request opened stand-in. Leave `WAYKIT_CURSOR_PULUMI` unset to stay on the default path.
+Set the provider token with `pulumi config set --secret cursor:token`. The stack declares the eight catalog loops: four fleet-wide, and four per workspace repo. Filing loops use Composer 2.5. `vendor-pr` and `work-picker` use Grok 4.7. After `pulumi up`, run `wk loops sync` in each checkout. Dashboard MCP on [cursor.com/agents](https://cursor.com/agents) is still required. The `vendor-pr` Dependabot / CodeQL alert trigger is absent from the provider schema, so that loop uses a pull-request opened stand-in. Leave `WAYKIT_CURSOR_PULUMI` unset to stay on the default path.
 
 ## Related
 
