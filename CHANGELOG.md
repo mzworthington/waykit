@@ -19,6 +19,7 @@
 
 - Auto-merge Dependabot development dependency PRs
 - Ignore backup files
+- *(mcp)* Restore the default kit server set
 
 ## 2026-12-16
 
