@@ -2,6 +2,10 @@
 
 ## 2026-12-20
 
+### 🐛 Bug Fixes
+
+- *(ci)* Fetch the base uv manifest without checking out code
+
 ### 🧰 Maintenance & Dependencies
 
 - Auto-merge Dependabot development dependency PRs
