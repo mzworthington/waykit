@@ -7,6 +7,7 @@
 - *(skills)* Require catalog tests to assert observable behavior
 - *(cli)* Make quality-loop status easier to scan
 - *(loops)* Keep Cursor + Pulumi path off by default
+- *(loops)* Sync live catalog automation IDs into overlay status
 
 ### 🐛 Bug Fixes
 
