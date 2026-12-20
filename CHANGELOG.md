@@ -2,6 +2,10 @@
 
 ## 2026-12-20
 
+### 🚀 Features
+
+- *(skills)* Require catalog tests to assert observable behavior
+
 ### 🐛 Bug Fixes
 
 - *(ci)* Fetch the base uv manifest without checking out code
