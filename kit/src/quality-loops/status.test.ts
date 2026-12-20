@@ -75,7 +75,7 @@ describe('reportLoopsStatus', () => {
     });
     assert.equal(report.outcome, 'warn');
     assert.equal(report.packPresent, true);
-    assert.match(report.summary, /no recorded id/);
+    assert.match(report.summary, /no recorded UUID/);
   });
 
   it('is ok when every Automation has a recorded id', () => {
@@ -137,7 +137,54 @@ describe('printLoopsStatus', () => {
     assert.match(report.mcpHint, /no per-Automation token cap/i);
     assert.equal(report.rows.find((row) => row.id === 'work-picker')?.cron, '0 8 * * 1');
     assert.equal(report.rows.find((row) => row.id === 'failed-check')?.maxItemsPerRun, 1);
-    assert.match(text, /work-picker {2}Schedule 0 8 \* \* 1/);
-    assert.match(text, /failed-check {2}GitHub CI completed · cap 1/);
+    assert.match(text, /work-picker/);
+    assert.match(text, /0 8 \* \* 1/);
+    assert.match(text, /failed-check/);
+    assert.match(text, /GitHub CI completed/);
+    assert.match(text, /at most 1 item/);
+    assert.match(text, /cursor.com\/dashboard\?tab=spending/);
+  });
+
+  it('prints human names, missing status, and next steps as a list', () => {
+    const catalog = loadQualityLoopCatalog(kitRoot);
+    const targetDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wk-loops-readable-'));
+    fs.mkdirSync(path.join(targetDir, '.cursor', 'waykit-loops'), { recursive: true });
+    const report = reportLoopsStatus({ catalog, targetDir });
+    const lines: string[] = [];
+    printLoopsStatus(report, (msg) => lines.push(msg), (msg) => lines.push(msg));
+    const text = stripAnsi(lines.join('\n'));
+    assert.match(text, /0 of 8 recorded/);
+    assert.match(text, /missing\s+failed-check\s+File from a failed required check/);
+    assert.match(text, /missing\s+work-picker\s+Work picker/);
+    assert.doesNotMatch(text, /\bmiss\b/);
+    assert.doesNotMatch(text, /no recorded id/);
+    assert.match(text, /^Next$/m);
+    assert.match(text, /cursor.com\/automations/);
+    assert.match(text, /\.cursor\/waykit-loops\/overlay\.yaml/);
+    assert.match(text, /cursor.com\/agents/);
+    assert.match(text, /wk mcp --install/);
+    assert.doesNotMatch(text, /Connect GitHub, Linear, PostHog/);
+  });
+
+  it('prints the recorded UUID beside a loop that has one', () => {
+    const catalog = parseQualityLoopCatalog(SAMPLE);
+    const targetDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wk-loops-uuid-'));
+    const pack = path.join(targetDir, '.cursor', 'waykit-loops');
+    fs.mkdirSync(pack, { recursive: true });
+    fs.writeFileSync(
+      path.join(pack, 'overlay.yaml'),
+      `project: demo
+automations:
+  failed-check: 6e0d261c-86a2-4383-89f0-9162c1c10662
+`
+    );
+    const report = reportLoopsStatus({ catalog, targetDir });
+    const lines: string[] = [];
+    printLoopsStatus(report, (msg) => lines.push(msg), (msg) => lines.push(msg));
+    const text = stripAnsi(lines.join('\n'));
+    assert.match(text, /1 of 2 recorded/);
+    assert.match(text, /recorded\s+failed-check\s+File from a failed required check/);
+    assert.match(text, /6e0d261c-86a2-4383-89f0-9162c1c10662/);
+    assert.match(text, /missing\s+hygiene\s+Hygiene/);
   });
 });

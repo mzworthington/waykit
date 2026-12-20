@@ -1,8 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import pc from 'picocolors';
 import { parse as parseYaml } from 'yaml';
 import type { QualityLoopCatalog } from './catalog.js';
-import { printCliOutcome, type CliOutcome } from '../cli/outcome.js';
+import { cliOutcomeShouldColor, printCliOutcome, type CliOutcome } from '../cli/outcome.js';
 
 export const LOOPS_PACK_REL = '.cursor/waykit-loops';
 export const LOOPS_OVERLAY_REL = `${LOOPS_PACK_REL}/overlay.yaml`;
@@ -28,8 +29,39 @@ export type LoopsStatusReport = {
   packPresent: boolean;
   summary: string;
   mcpHint: string;
+  automationsUrl: string;
+  agentsUrl: string;
+  mcp: readonly string[];
+  spendingUrl: string;
   rows: LoopsStatusRow[];
 };
+
+const WEEKDAYS = ['Sundays', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays'] as const;
+
+export function humanizeLoopCron(cron: string): string {
+  const parts = cron.trim().split(/\s+/);
+  if (parts.length !== 5) return cron;
+  const minute = parts[0];
+  const hour = parts[1];
+  const dayOfMonth = parts[2];
+  const month = parts[3];
+  const dayOfWeek = parts[4];
+  if (
+    minute === undefined ||
+    hour === undefined ||
+    dayOfMonth !== '*' ||
+    month !== '*' ||
+    dayOfWeek === undefined ||
+    !/^\d{1,2}$/.test(minute) ||
+    !/^\d{1,2}$/.test(hour) ||
+    !/^[0-6]$/.test(dayOfWeek)
+  ) {
+    return cron;
+  }
+  const weekday = WEEKDAYS[Number(dayOfWeek)];
+  if (weekday === undefined) return cron;
+  return `${weekday} ${hour.padStart(2, '0')}:${minute.padStart(2, '0')} UTC`;
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -94,32 +126,87 @@ export function reportLoopsStatus(opts: {
     `Create or inspect Automations at ${opts.catalog.dashboard.automations}.`,
     `Cursor has no per-Automation token cap; set a monthly Cloud Agent spend limit at ${spending}.`
   ].join(' ');
+  const shared = {
+    mcpHint,
+    automationsUrl: opts.catalog.dashboard.automations,
+    agentsUrl: opts.catalog.dashboard.agents,
+    mcp: opts.catalog.dashboard.mcp,
+    spendingUrl: spending,
+    rows
+  };
 
   if (!present) {
     return {
       outcome: 'fail',
       packPresent: false,
       summary: `missing ${LOOPS_PACK_REL} pack`,
-      mcpHint,
-      rows
+      ...shared
     };
   }
   if (missingIds > 0) {
     return {
       outcome: 'warn',
       packPresent: true,
-      summary: `${missingIds} automation(s) have no recorded id; paste UUIDs into ${LOOPS_OVERLAY_REL} after creating them`,
-      mcpHint,
-      rows
+      summary: `${missingIds} Automation(s) have no recorded UUID; paste them into ${LOOPS_OVERLAY_REL}`,
+      ...shared
     };
   }
   return {
     outcome: 'ok',
     packPresent: true,
     summary: `${rows.length} quality-loop automations recorded`,
-    mcpHint,
-    rows
+    ...shared
   };
+}
+
+function cadenceLine(row: LoopsStatusRow): string {
+  if (row.cron) {
+    const human = humanizeLoopCron(row.cron);
+    return human === row.cron ? `cron ${row.cron}` : `${human} · cron ${row.cron}`;
+  }
+  return `${row.trigger} · at most ${row.maxItemsPerRun} item`;
+}
+
+function printLoopRow(
+  row: LoopsStatusRow,
+  idWidth: number,
+  log: (msg: string) => void,
+  color: boolean
+): void {
+  const recorded = Boolean(row.recordedId);
+  const status = (recorded ? 'recorded' : 'missing').padEnd(8);
+  const painted = color ? (recorded ? pc.green(status) : pc.yellow(status)) : status;
+  const pr = row.opensPr ? 'draft PR' : 'no PR';
+  const detail = `${cadenceLine(row)} · ${row.mcp.join(', ')} · ${pr}`;
+  log(`  ${painted}  ${row.id.padEnd(idWidth)}  ${row.name}`);
+  log(`            ${color ? pc.dim(detail) : detail}`);
+  if (row.recordedId) {
+    log(`            ${color ? pc.dim(row.recordedId) : row.recordedId}`);
+  }
+}
+
+function printNextSteps(report: LoopsStatusReport, log: (msg: string) => void): void {
+  if (!report.packPresent) {
+    log('next:');
+    log('  wk loops setup --write');
+    log('');
+  } else {
+    log('Next');
+    const missing = report.rows.filter((row) => !row.recordedId).length;
+    if (missing > 0) {
+      log(`  Create each Automation at ${report.automationsUrl}`);
+      log(`  Paste prompts from ${LOOPS_PACK_REL}/AUTOMATE.md`);
+      log(`  Record each UUID in ${LOOPS_OVERLAY_REL}`);
+    } else {
+      log(`  Inspect Automations at ${report.automationsUrl}`);
+    }
+  }
+  log(`  Connect dashboard MCP at ${report.agentsUrl}`);
+  log(`    ${report.mcp.join(', ')}`);
+  log('  wk mcp --install rewrites local host files only; it does not wake Cloud Agent sessions.');
+  log('  Set a monthly Cloud Agent spend limit');
+  log(`    ${report.spendingUrl}`);
+  log('  Cursor has no per-Automation token cap.');
 }
 
 export function printLoopsStatus(
@@ -127,23 +214,21 @@ export function printLoopsStatus(
   log: (msg: string) => void = console.log,
   error: (msg: string) => void = console.error
 ): void {
-  log(`Quality-loop Automations (${report.rows.length})`);
+  const recorded = report.rows.filter((row) => row.recordedId).length;
+  const color = cliOutcomeShouldColor();
+  log('Quality-loop Automations');
   if (!report.packPresent) {
     log(`This project is missing ${LOOPS_PACK_REL}.`);
     log('Write the pack, then open AUTOMATE.md (or Cursor /automate) to create each Automation.');
-    log(report.mcpHint);
-    log('next:');
-    log('  wk loops setup --write');
+    printNextSteps(report, log);
     printCliOutcome(report.outcome, 'loops', report.summary, { log, error });
     return;
   }
+  log(`${recorded} of ${report.rows.length} recorded`);
+  const idWidth = report.rows.reduce((width, row) => Math.max(width, row.id.length), 0);
   for (const row of report.rows) {
-    const mark = row.recordedId ? 'ok  ' : 'miss';
-    const pr = row.opensPr ? 'draft PR' : 'no PR';
-    const id = row.recordedId ?? 'no recorded id';
-    const cadence = row.cron ? `${row.trigger} ${row.cron}` : `${row.trigger} · cap ${row.maxItemsPerRun}`;
-    log(`  ${mark}  ${row.id}  ${cadence} · ${row.mcp.join(', ')} · ${pr} · ${id}`);
+    printLoopRow(row, idWidth, log, color);
   }
-  log(report.mcpHint);
+  printNextSteps(report, log);
   printCliOutcome(report.outcome, 'loops', report.summary, { log, error });
 }
