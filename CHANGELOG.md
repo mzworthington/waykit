@@ -9,6 +9,7 @@
 ### 🐛 Bug Fixes
 
 - *(ci)* Fetch the base uv manifest without checking out code
+- *(deps)* Pin semver past the range-parsing ReDoS
 
 ### 🧰 Maintenance & Dependencies
 
