@@ -89,7 +89,7 @@ Commands:
   commit-msg           Check a commit subject or PR title (conventional commits)
   tdd-guard            Host TDD hooks (stdin JSON); install|enable|disable
   hooks                Opt-in format/stop/telemetry hooks; Claude allowlist helper
-  loops [status|setup] Cursor Automations catalog, dashboard MCP checklist, project pack (alias: automations)
+  loops [status|setup|sync] Cursor Automations catalog, dashboard MCP checklist, project pack (alias: automations)
   completion <shell>   Print a live tab-completion stub (zsh or bash)
   completion install   Write the stub once; verbs stay in sync with this wk
   help                 Display this help menu
@@ -259,17 +259,19 @@ ${CLI_BIN} commands generate|install
 `;
     case 'loops':
       return `
-${CLI_BIN} loops [status|setup] [dir] [--write] [--json]
+${CLI_BIN} loops [status|setup|sync] [dir] [--write] [--json]
 
   Catalog of quality-loop Cursor Automations. Default path: dashboard /automate.
   Optional Cursor + Pulumi path is off by default; skip it unless you opt in.
 
-  status            Report catalog, dashboard MCP, and recorded IDs (default)
+  status            Report catalog, dashboard MCP, live IDs, and recorded IDs (default)
   setup             Print the /automate prompt; --write fills .cursor/waykit-loops (never overwrites)
+  sync              Write live Automation UUIDs into .cursor/waykit-loops/overlay.yaml
   --json            Machine-readable findings
 
   ${CLI_BIN} loops status .
   ${CLI_BIN} loops setup --write
+  ${CLI_BIN} loops sync .
   ${CLI_BIN} automations status   (alias)
 
   Connect GitHub, Linear, PostHog, Cloudflare Observability, and SonarQube on cursor.com/agents.

@@ -30,7 +30,7 @@ describe('KIT_HELP', () => {
     assert.match(KIT_HELP, /commands install/);
     assert.match(KIT_HELP, /agents status/);
     assert.match(KIT_HELP, /launch-prompt/);
-    assert.match(KIT_HELP, /loops \[status\|setup\]/);
+    assert.match(KIT_HELP, /loops \[status\|setup\|sync\]/);
     assert.match(KIT_HELP, /Cursor \+ Pulumi/);
     assert.match(KIT_HELP, /off by default/i);
     assert.match(KIT_HELP, /refreshes user kit subagent stubs/);

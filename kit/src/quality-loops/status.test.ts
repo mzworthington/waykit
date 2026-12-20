@@ -104,6 +104,23 @@ automations:
     assert.equal(report.rows.length, 8);
     assert.match(report.mcpHint, /SonarQube/);
   });
+
+  it('marks a live Automation unrecorded when the overlay UUID is blank', () => {
+    const catalog = parseQualityLoopCatalog(SAMPLE);
+    const targetDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wk-loops-live-'));
+    fs.mkdirSync(path.join(targetDir, '.cursor', 'waykit-loops'), { recursive: true });
+    const report = reportLoopsStatus({
+      catalog,
+      targetDir,
+      live: [{ logicalName: 'failed-check-archlens', id: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa' }],
+      repoName: 'archlens'
+    });
+    const failed = report.rows.find((row) => row.id === 'failed-check');
+    assert.equal(failed?.liveId, 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa');
+    assert.equal(failed?.recordedId, undefined);
+    assert.equal(failed?.state, 'unrecorded');
+    assert.equal(report.outcome, 'warn');
+  });
 });
 
 describe('printLoopsStatus', () => {
@@ -189,5 +206,35 @@ automations:
     assert.match(text, /recorded\s+failed-check\s+File from a failed required check/);
     assert.match(text, /6e0d261c-86a2-4383-89f0-9162c1c10662/);
     assert.match(text, /missing\s+hygiene\s+Hygiene/);
+  });
+
+  it('prints unrecorded when a live Automation has no overlay UUID', () => {
+    const catalog = parseQualityLoopCatalog(SAMPLE);
+    const targetDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wk-loops-unrecorded-'));
+    fs.mkdirSync(path.join(targetDir, '.cursor', 'waykit-loops'), { recursive: true });
+    const report = reportLoopsStatus({
+      catalog,
+      targetDir,
+      live: [{ logicalName: 'failed-check-archlens', id: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa' }],
+      repoName: 'archlens'
+    });
+    const lines: string[] = [];
+    printLoopsStatus(report, (msg) => lines.push(msg), (msg) => lines.push(msg));
+    const text = stripAnsi(lines.join('\n'));
+    assert.match(text, /unrecorded\s+failed-check\s+File from a failed required check/);
+    assert.match(text, /aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa/);
+    assert.match(text, /wk loops sync/);
+  });
+
+  it('prints shared and per-repo recorded counts', () => {
+    const catalog = loadQualityLoopCatalog(kitRoot);
+    const targetDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wk-loops-scope-'));
+    fs.mkdirSync(path.join(targetDir, '.cursor', 'waykit-loops'), { recursive: true });
+    const report = reportLoopsStatus({ catalog, targetDir });
+    const lines: string[] = [];
+    printLoopsStatus(report, (msg) => lines.push(msg), (msg) => lines.push(msg));
+    const text = stripAnsi(lines.join('\n'));
+    assert.match(text, /0 of 4 shared recorded/);
+    assert.match(text, /0 of 4 repo recorded/);
   });
 });

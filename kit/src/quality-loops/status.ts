@@ -3,6 +3,8 @@ import path from 'node:path';
 import pc from 'picocolors';
 import { parse as parseYaml } from 'yaml';
 import type { QualityLoopCatalog } from './catalog.js';
+import { fleetLogicalName } from './cursorFleet.js';
+import { workspaceRepoFor, type LiveWorkflow } from './sync.js';
 import { cliOutcomeShouldColor, printCliOutcome, type CliOutcome } from '../cli/outcome.js';
 
 export const LOOPS_PACK_REL = '.cursor/waykit-loops';
@@ -13,6 +15,8 @@ export type LoopsOverlay = {
   automations: Map<string, string>;
 };
 
+export type LoopsRowState = 'missing' | 'unrecorded' | 'recorded' | 'drift';
+
 export type LoopsStatusRow = {
   id: string;
   name: string;
@@ -22,6 +26,9 @@ export type LoopsStatusRow = {
   mcp: readonly string[];
   opensPr: boolean;
   recordedId: string | undefined;
+  liveId: string | undefined;
+  state: LoopsRowState;
+  scope: 'shared' | 'repo';
 };
 
 export type LoopsStatusReport = {
@@ -102,23 +109,46 @@ export function packPresent(targetDir: string): boolean {
   return fs.existsSync(path.join(targetDir, LOOPS_PACK_REL));
 }
 
+function rowState(recordedId: string | undefined, liveId: string | undefined, liveKnown: boolean): LoopsRowState {
+  if (liveKnown) {
+    if (!liveId) return 'missing';
+    if (!recordedId) return 'unrecorded';
+    if (recordedId !== liveId) return 'drift';
+    return 'recorded';
+  }
+  return recordedId ? 'recorded' : 'missing';
+}
+
 export function reportLoopsStatus(opts: {
   catalog: QualityLoopCatalog;
   targetDir: string;
+  live?: readonly LiveWorkflow[];
+  repoName?: string;
 }): LoopsStatusReport {
   const overlay = readLoopsOverlay(opts.targetDir);
   const present = packPresent(opts.targetDir);
-  const rows: LoopsStatusRow[] = opts.catalog.automations.map((item) => ({
-    id: item.id,
-    name: item.name,
-    trigger: item.trigger,
-    cron: item.cron,
-    maxItemsPerRun: item.maxItemsPerRun,
-    mcp: item.mcp,
-    opensPr: item.opensPr,
-    recordedId: overlay.automations.get(item.id)
-  }));
-  const missingIds = rows.filter((row) => !row.recordedId).length;
+  const liveKnown = opts.live !== undefined;
+  const repo = workspaceRepoFor(opts.repoName ?? path.basename(path.resolve(opts.targetDir)), overlay.project);
+  const liveByName = new Map((opts.live ?? []).map((item) => [item.logicalName, item.id]));
+  const rows: LoopsStatusRow[] = opts.catalog.automations.map((item) => {
+    const recordedId = overlay.automations.get(item.id);
+    const logicalName = repo ? fleetLogicalName(item.id, repo, item.repo) : item.id;
+    const liveId = liveKnown ? liveByName.get(logicalName) : undefined;
+    return {
+      id: item.id,
+      name: item.name,
+      trigger: item.trigger,
+      cron: item.cron,
+      maxItemsPerRun: item.maxItemsPerRun,
+      mcp: item.mcp,
+      opensPr: item.opensPr,
+      recordedId,
+      liveId,
+      state: rowState(recordedId, liveId, liveKnown),
+      scope: item.repo === 'none' ? 'shared' : 'repo'
+    };
+  });
+  const missingIds = rows.filter((row) => row.state !== 'recorded').length;
   const spending = opts.catalog.dashboard.spending ?? 'https://cursor.com/dashboard?tab=spending';
   const mcpHint = [
     `Connect ${opts.catalog.dashboard.mcp.join(', ')} on ${opts.catalog.dashboard.agents}.`,
@@ -144,10 +174,14 @@ export function reportLoopsStatus(opts: {
     };
   }
   if (missingIds > 0) {
+    const unrecorded = rows.filter((row) => row.state === 'unrecorded' || row.state === 'drift').length;
     return {
       outcome: 'warn',
       packPresent: true,
-      summary: `${missingIds} Automation(s) have no recorded UUID; paste them into ${LOOPS_OVERLAY_REL}`,
+      summary:
+        unrecorded > 0
+          ? `${unrecorded} live Automation(s) are not recorded; run wk loops sync`
+          : `${missingIds} Automation(s) have no recorded UUID; paste them into ${LOOPS_OVERLAY_REL}`,
       ...shared
     };
   }
@@ -167,21 +201,35 @@ function cadenceLine(row: LoopsStatusRow): string {
   return `${row.trigger} · at most ${row.maxItemsPerRun} item`;
 }
 
+function statusLabel(state: LoopsRowState): string {
+  switch (state) {
+    case 'recorded':
+    case 'missing':
+    case 'unrecorded':
+    case 'drift':
+      return state;
+    default: {
+      const exhaustive: never = state;
+      return exhaustive;
+    }
+  }
+}
+
 function printLoopRow(
   row: LoopsStatusRow,
   idWidth: number,
   log: (msg: string) => void,
   color: boolean
 ): void {
-  const recorded = Boolean(row.recordedId);
-  const status = (recorded ? 'recorded' : 'missing').padEnd(8);
-  const painted = color ? (recorded ? pc.green(status) : pc.yellow(status)) : status;
+  const status = statusLabel(row.state).padEnd(11);
+  const painted = color ? (row.state === 'recorded' ? pc.green(status) : pc.yellow(status)) : status;
   const pr = row.opensPr ? 'draft PR' : 'no PR';
   const detail = `${cadenceLine(row)} · ${row.mcp.join(', ')} · ${pr}`;
   log(`  ${painted}  ${row.id.padEnd(idWidth)}  ${row.name}`);
   log(`            ${color ? pc.dim(detail) : detail}`);
-  if (row.recordedId) {
-    log(`            ${color ? pc.dim(row.recordedId) : row.recordedId}`);
+  const shownId = row.recordedId ?? row.liveId;
+  if (shownId) {
+    log(`            ${color ? pc.dim(shownId) : shownId}`);
   }
 }
 
@@ -192,12 +240,16 @@ function printNextSteps(report: LoopsStatusReport, log: (msg: string) => void): 
     log('');
   } else {
     log('Next');
-    const missing = report.rows.filter((row) => !row.recordedId).length;
+    const missing = report.rows.filter((row) => row.state === 'missing').length;
+    const stale = report.rows.filter((row) => row.state === 'unrecorded' || row.state === 'drift').length;
+    if (stale > 0) {
+      log('  wk loops sync');
+    }
     if (missing > 0) {
       log(`  Create each Automation at ${report.automationsUrl}`);
       log(`  Paste prompts from ${LOOPS_PACK_REL}/AUTOMATE.md`);
       log(`  Record each UUID in ${LOOPS_OVERLAY_REL}`);
-    } else {
+    } else if (stale === 0) {
       log(`  Inspect Automations at ${report.automationsUrl}`);
     }
   }
@@ -215,7 +267,7 @@ export function printLoopsStatus(
   log: (msg: string) => void = console.log,
   error: (msg: string) => void = console.error
 ): void {
-  const recorded = report.rows.filter((row) => row.recordedId).length;
+  const recorded = report.rows.filter((row) => row.state === 'recorded').length;
   const color = cliOutcomeShouldColor();
   log('Quality-loop Automations');
   if (!report.packPresent) {
@@ -226,6 +278,12 @@ export function printLoopsStatus(
     return;
   }
   log(`${recorded} of ${report.rows.length} recorded`);
+  const sharedRows = report.rows.filter((row) => row.scope === 'shared');
+  const repoRows = report.rows.filter((row) => row.scope === 'repo');
+  const sharedRecorded = sharedRows.filter((row) => row.state === 'recorded').length;
+  const repoRecorded = repoRows.filter((row) => row.state === 'recorded').length;
+  log(`${sharedRecorded} of ${sharedRows.length} shared recorded`);
+  log(`${repoRecorded} of ${repoRows.length} repo recorded`);
   const idWidth = report.rows.reduce((width, row) => Math.max(width, row.id.length), 0);
   for (const row of report.rows) {
     printLoopRow(row, idWidth, log, color);

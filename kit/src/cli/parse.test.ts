@@ -136,7 +136,7 @@ describe('parseKitArgv', () => {
     assert.deepEqual(parseKitArgv(['scan'], opts), { kind: 'audit' });
   });
 
-  it('parses loops status, setup --write, and the automations alias', () => {
+  it('parses loops status, setup --write, sync, and the automations alias', () => {
     assert.deepEqual(parseKitArgv(['loops'], opts), {
       kind: 'loops',
       action: 'status',
@@ -171,6 +171,13 @@ describe('parseKitArgv', () => {
       targetDir: path.resolve('/work', './app'),
       write: true,
       json: true
+    });
+    assert.deepEqual(parseKitArgv(['loops', 'sync', './app'], opts), {
+      kind: 'loops',
+      action: 'sync',
+      targetDir: path.resolve('/work', './app'),
+      write: false,
+      json: false
     });
   });
 

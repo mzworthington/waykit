@@ -2,7 +2,7 @@ import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import * as pulumi from "@pulumi/pulumi";
 import { cursorWorkflowArgs, planCursorAutomations, WORKSPACE_REPOS } from "../../kit/src/quality-loops/cursorFleet.js";
-import { workflowLogicalNames } from "./program.js";
+import { providerTriggers, workflowLogicalNames } from "./program.js";
 
 const requireCursorSdk = createRequire(import.meta.url);
 
@@ -22,6 +22,7 @@ type CursorSdk = {
       triggers: Array<
         | { cron: { schedule: string } }
         | { gitPullRequest: { repos: string[]; prAction: string } }
+        | { gitCiCompleted: { repos: string[]; condition: string; branch: string } }
       >;
       actions: Array<{ mcp: { server: string } } | { gitPr: Record<string, never> }>;
     },
@@ -57,17 +58,7 @@ function defineWorkflows(): pulumi.Output<string>[] {
         memoryEnabled: args.memoryEnabled,
         gitRepo: args.gitRepo,
         disabledDefaultTools: args.disabledDefaultTools ? [...args.disabledDefaultTools] : undefined,
-        triggers: args.triggers.map((trigger) => {
-          if ("cron" in trigger) {
-            return { cron: { schedule: trigger.cron.schedule } };
-          }
-          return {
-            gitPullRequest: {
-              repos: [...trigger.gitPullRequest.repos],
-              prAction: trigger.gitPullRequest.prAction
-            }
-          };
-        }),
+        triggers: providerTriggers(args.triggers),
         actions: args.actions.map((action) => {
           if ("mcp" in action) {
             return { mcp: { server: action.mcp.server } };

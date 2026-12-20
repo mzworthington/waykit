@@ -90,10 +90,11 @@ Kill the loop if it hides a CI failure, duplicates outpace hygiene, or spend run
 ```bash
 wk loops status .
 wk loops setup --write
+wk loops sync .
 wk help loops
 ```
 
-`status` prints the catalog (one Automation per source), the dashboard MCP checklist, and recorded UUIDs from `.cursor/waykit-loops/overlay.yaml`. `setup --write` fills `.cursor/waykit-loops/` (never overwrites): per-loop prompts, `AUTOMATE.md` for Cursor `/automate`, and the overlay. The pack is the kit on disk. Connect GitHub, Linear, PostHog, Cloudflare Observability, and SonarQube on [cursor.com/agents](https://cursor.com/agents).
+`status` prints the catalog (one Automation per source), the dashboard MCP checklist, live IDs when the optional Pulumi stack is readable, and recorded UUIDs from `.cursor/waykit-loops/overlay.yaml`. Shared loops (`repo: none`) count once for the fleet. Per-repo loops count on that checkout. `setup --write` fills `.cursor/waykit-loops/` (never overwrites): per-loop prompts, `AUTOMATE.md` for Cursor `/automate`, and the overlay. `sync` writes live Pulumi workflow IDs into the overlay. The pack is the kit on disk. Connect GitHub, Linear, PostHog, Cloudflare Observability, and SonarQube on [cursor.com/agents](https://cursor.com/agents).
 
 ## Optional Cursor + Pulumi path
 
@@ -107,7 +108,7 @@ cd infra/cursor-automations
 pulumi preview
 ```
 
-Set the provider token with `pulumi config set --secret cursor:token`. Dashboard MCP on [cursor.com/agents](https://cursor.com/agents) is still required. The `vendor-pr` Dependabot / CodeQL alert trigger is absent from the provider schema, so keep that loop on the dashboard path. Leave `WAYKIT_CURSOR_PULUMI` unset to stay on the default path.
+Set the provider token with `pulumi config set --secret cursor:token`. The stack declares the eight catalog loops: four fleet-wide, and four per workspace repo. After `pulumi up`, run `wk loops sync` in each checkout. Dashboard MCP on [cursor.com/agents](https://cursor.com/agents) is still required. The `vendor-pr` Dependabot / CodeQL alert trigger is absent from the provider schema, so that loop uses a pull-request opened stand-in. Leave `WAYKIT_CURSOR_PULUMI` unset to stay on the default path.
 
 ## Related
 

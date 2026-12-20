@@ -22,8 +22,22 @@ describe('cursor workflow provider args', () => {
     assert.equal(vendorArgs.disabledDefaultTools, undefined);
 
     const sonarArgs = cursorWorkflowArgs(sonar);
-    assert.deepEqual(sonarArgs.triggers, [{ cron: { schedule: '0 8 * * 0' } }]);
+    assert.deepEqual(sonarArgs.triggers, [{ cron: { schedule: '0 8 * * 1' } }]);
     assert.deepEqual(sonarArgs.disabledDefaultTools, ['open_git_pr']);
     assert.equal(sonarArgs.gitRepo, undefined);
+
+    const failed = plan.find((item) => item.id === 'failed-check-archlens');
+    assert.ok(failed);
+    const failedArgs = cursorWorkflowArgs(failed);
+    assert.deepEqual(failedArgs.triggers, [
+      {
+        gitCiCompleted: {
+          repos: ['mzworthington/archlens'],
+          condition: 'failure',
+          branch: 'main'
+        }
+      }
+    ]);
+    assert.deepEqual(failedArgs.disabledDefaultTools, ['open_git_pr']);
   });
 });

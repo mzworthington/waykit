@@ -116,7 +116,7 @@ export type KitCommand =
     }
   | {
       kind: 'loops';
-      action: 'status' | 'setup';
+      action: 'status' | 'setup' | 'sync';
       targetDir: string;
       write: boolean;
       json: boolean;
@@ -483,9 +483,9 @@ export function parseKitArgv(argv: string[], opts: ParseKitArgvOptions): KitComm
     case 'loops':
     case 'automations': {
       const first = firstPositional(rest);
-      let action: 'status' | 'setup' = 'status';
+      let action: 'status' | 'setup' | 'sync' = 'status';
       let dirArgs = rest;
-      if (first === 'status' || first === 'setup') {
+      if (first === 'status' || first === 'setup' || first === 'sync') {
         action = first;
         const idx = rest.indexOf(first);
         dirArgs = rest.filter((_, i) => i !== idx);

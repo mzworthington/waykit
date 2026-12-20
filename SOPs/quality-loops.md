@@ -56,7 +56,7 @@ Claim one Backlog or Todo ticket in `auto_play` or with an `override` label, no 
 
 ## Spend cap
 
-Cursor has no per-Automation token cap. Set a monthly Cloud Agent spend limit at [cursor.com/dashboard?tab=spending](https://cursor.com/dashboard?tab=spending). Cadence lives in [lists/quality-loop-automations.yaml](../lists/quality-loop-automations.yaml): `cron` (UTC) on scheduled loops defaults to Monday 08:00 (`0 8 * * 1`) — do not pick the hourly preset — `skip_unless` on event loops, and `max_items_per_run: 1` (at most one item per run). If `skip_unless` is not met, stop immediately without Linear. `wk loops status` prints cron and the spending URL. `wk loops setup --write` writes `.cursor/waykit-loops/` (never overwrites). Default create path is dashboard `/automate`. Optional Cursor + Pulumi path is off by default; skip it.
+Cursor has no per-Automation token cap. Set a monthly Cloud Agent spend limit at [cursor.com/dashboard?tab=spending](https://cursor.com/dashboard?tab=spending). Cadence lives in [lists/quality-loop-automations.yaml](../lists/quality-loop-automations.yaml): `cron` (UTC) on scheduled loops defaults to Monday 08:00 (`0 8 * * 1`) — do not pick the hourly preset — `skip_unless` on event loops, and `max_items_per_run: 1` (at most one item per run). If `skip_unless` is not met, stop immediately without Linear. `wk loops status` prints cron and the spending URL. `wk loops setup --write` writes `.cursor/waykit-loops/` (never overwrites). `wk loops sync` records live UUIDs. Default create path is dashboard `/automate`. Optional Cursor + Pulumi path is off by default; skip it.
 
 ## Out of scope
 

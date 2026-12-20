@@ -2,6 +2,7 @@ import {
   automationPrompt,
   loadPromptLibrary,
   loadQualityLoopCatalog,
+  type LoopRepo,
   type QualityLoopAutomation,
   type QualityLoopCatalog
 } from './catalog.js';
@@ -20,16 +21,20 @@ export const WORKSPACE_REPOS: readonly WorkspaceRepo[] = [
   { name: 'react-cloudflare-template', slug: 'mzworthington/react-cloudflare-template' },
   { name: 'edge-dns', slug: 'mzworthington/edge-dns' },
   { name: 'gpio-build-monitor', slug: 'mzworthington/gpio-build-monitor' },
-  { name: 'dotfiles', slug: 'mzworthington/dotfiles' }
+  { name: 'dotfiles', slug: 'mzworthington/dotfiles' },
+  { name: 'ticker', slug: 'mzworthington/ticker' },
+  { name: 'yusur', slug: 'mzworthington/yusur' }
 ];
 
 export type CursorWorkflowPlan = {
   id: string;
+  catalogId: string;
   name: string;
   prompt: string;
   cron?: string;
   gitRepo?: string;
   pullRequestRepos?: readonly string[];
+  ciRepos?: readonly string[];
   mcpServers: readonly string[];
   opensPr: boolean;
 };
@@ -45,18 +50,46 @@ export type CursorWorkflowArgs = {
   triggers: readonly (
     | { cron: { schedule: string } }
     | { gitPullRequest: { repos: readonly string[]; prAction: 'opened' } }
+    | { gitCiCompleted: { repos: readonly string[]; condition: 'failure'; branch: 'main' } }
   )[];
   actions: readonly ({ mcp: { server: string } } | { gitPr: Record<string, never> })[];
 };
 
+export function fleetLogicalName(catalogId: string, repo: WorkspaceRepo | undefined, scope: LoopRepo): string {
+  switch (scope) {
+    case 'none':
+      return catalogId;
+    case 'single':
+    case 'environment':
+      if (!repo) {
+        throw new Error(`quality-loop ${catalogId} needs a repository`);
+      }
+      return `${catalogId}-${repo.name}`;
+    default: {
+      const exhaustive: never = scope;
+      throw new Error(`unsupported loop repo scope: ${String(exhaustive)}`);
+    }
+  }
+}
+
 export function cursorWorkflowArgs(plan: CursorWorkflowPlan): CursorWorkflowArgs {
   const triggers = plan.cron
     ? [{ cron: { schedule: plan.cron } } as const]
-    : [
-        {
-          gitPullRequest: { repos: plan.pullRequestRepos ?? [], prAction: 'opened' as const }
-        }
-      ];
+    : plan.ciRepos
+      ? [
+          {
+            gitCiCompleted: {
+              repos: plan.ciRepos,
+              condition: 'failure' as const,
+              branch: 'main' as const
+            }
+          }
+        ]
+      : [
+          {
+            gitPullRequest: { repos: plan.pullRequestRepos ?? [], prAction: 'opened' as const }
+          }
+        ];
   const actions = [
     ...plan.mcpServers.map((server) => ({ mcp: { server } })),
     ...(plan.opensPr ? [{ gitPr: {} }] : [])
@@ -74,12 +107,6 @@ export function cursorWorkflowArgs(plan: CursorWorkflowPlan): CursorWorkflowArgs
   };
 }
 
-const SUNDAY_MORNING = {
-  'sonar-finding': '0 8 * * 0',
-  hygiene: '0 9 * * 0',
-  'work-picker': '0 10 * * 0'
-} as const;
-
 function promptFor(catalog: QualityLoopCatalog, kitRoot: string, item: QualityLoopAutomation): string {
   const prompts = loadPromptLibrary(kitRoot);
   const skip = item.skipUnless
@@ -88,12 +115,42 @@ function promptFor(catalog: QualityLoopCatalog, kitRoot: string, item: QualityLo
   return `${automationPrompt(catalog, prompts, item)}\n\nCap: at most ${item.maxItemsPerRun} item this run, then stop.${skip}`;
 }
 
-function fleetItem(catalog: QualityLoopCatalog, id: string): QualityLoopAutomation {
-  const item = catalog.automations.find((entry) => entry.id === id);
-  if (!item) {
-    throw new Error(`quality-loop catalog is missing ${id}`);
+function planFor(
+  catalog: QualityLoopCatalog,
+  kitRoot: string,
+  item: QualityLoopAutomation,
+  repo: WorkspaceRepo | undefined
+): CursorWorkflowPlan {
+  const id = fleetLogicalName(item.id, repo, item.repo);
+  const name = repo ? `${item.name} (${repo.name})` : item.name;
+  const plan: CursorWorkflowPlan = {
+    id,
+    catalogId: item.id,
+    name,
+    prompt: promptFor(catalog, kitRoot, item),
+    mcpServers: item.mcp,
+    opensPr: item.opensPr
+  };
+  if (item.cron) {
+    plan.cron = item.cron;
+    if (repo) {
+      plan.gitRepo = `github.com/${repo.slug}`;
+    }
+    return plan;
   }
-  return item;
+  if (!repo) {
+    throw new Error(`quality-loop ${item.id} has no cron and no repository`);
+  }
+  switch (item.id) {
+    case 'failed-check':
+      plan.ciRepos = [repo.slug];
+      return plan;
+    case 'vendor-pr':
+      plan.pullRequestRepos = [repo.slug];
+      return plan;
+    default:
+      throw new Error(`quality-loop ${item.id} has no Pulumi trigger mapping`);
+  }
 }
 
 export function planCursorAutomations(
@@ -101,50 +158,13 @@ export function planCursorAutomations(
   kitRoot: string
 ): CursorWorkflowPlan[] {
   const catalog = loadQualityLoopCatalog(kitRoot);
-  const sonar = fleetItem(catalog, 'sonar-finding');
-  const hygiene = fleetItem(catalog, 'hygiene');
-  const picker = fleetItem(catalog, 'work-picker');
-  const vendor = fleetItem(catalog, 'vendor-pr');
-
-  const shared: CursorWorkflowPlan[] = [
-    {
-      id: sonar.id,
-      name: sonar.name,
-      prompt: promptFor(catalog, kitRoot, sonar),
-      cron: SUNDAY_MORNING['sonar-finding'],
-      mcpServers: sonar.mcp,
-      opensPr: sonar.opensPr
-    },
-    {
-      id: hygiene.id,
-      name: hygiene.name,
-      prompt: promptFor(catalog, kitRoot, hygiene),
-      cron: SUNDAY_MORNING.hygiene,
-      mcpServers: hygiene.mcp,
-      opensPr: hygiene.opensPr
-    }
-  ];
-
-  const perRepo = repos.flatMap((repo) => {
-    const pickerPlan: CursorWorkflowPlan = {
-      id: `${picker.id}-${repo.name}`,
-      name: `${picker.name} (${repo.name})`,
-      prompt: promptFor(catalog, kitRoot, picker),
-      cron: SUNDAY_MORNING['work-picker'],
-      gitRepo: `github.com/${repo.slug}`,
-      mcpServers: picker.mcp,
-      opensPr: picker.opensPr
-    };
-    const vendorPlan: CursorWorkflowPlan = {
-      id: `${vendor.id}-${repo.name}`,
-      name: `${vendor.name} (${repo.name})`,
-      prompt: promptFor(catalog, kitRoot, vendor),
-      pullRequestRepos: [repo.slug],
-      mcpServers: vendor.mcp,
-      opensPr: vendor.opensPr
-    };
-    return [pickerPlan, vendorPlan];
-  });
-
+  const shared = catalog.automations
+    .filter((item) => item.repo === 'none')
+    .map((item) => planFor(catalog, kitRoot, item, undefined));
+  const perRepo = repos.flatMap((repo) =>
+    catalog.automations
+      .filter((item) => item.repo !== 'none')
+      .map((item) => planFor(catalog, kitRoot, item, repo))
+  );
   return [...shared, ...perRepo];
 }

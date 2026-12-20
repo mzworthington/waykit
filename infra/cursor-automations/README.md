@@ -23,4 +23,6 @@ pulumi preview
 
 `WAYKIT_CURSOR_PULUMI=1` generates the Cursor SDK during `pnpm install`. Leave the variable unset to keep the path off.
 
-Connect GitHub, Linear, PostHog, Cloudflare Observability, and SonarQube on [cursor.com/agents](https://cursor.com/agents). The `vendor-pr` Dependabot / CodeQL alert trigger is absent from the provider schema; keep that loop on the dashboard.
+The stack declares the eight catalog loops for every workspace repo. After `pulumi up`, run `wk loops sync` in each checkout so `wk loops status` can read the live UUIDs.
+
+Connect GitHub, Linear, PostHog, Cloudflare Observability, and SonarQube on [cursor.com/agents](https://cursor.com/agents). The `vendor-pr` Dependabot / CodeQL alert trigger is absent from the provider schema; that loop uses a pull-request opened stand-in.
