@@ -85,7 +85,48 @@ describe('cursor automation pulumi entry', () => {
     assert.equal(ignoredStub.status, 1, ignoredStub.stdout);
   });
 
-  it('regenerates a missing cursor SDK from Pulumi.yaml during pnpm install', () => {
+  it('leaves the Cursor + Pulumi SDK unused on a default pnpm install', () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cursor-sdk-off-'));
+    const project = path.join(tmp, 'infra', 'cursor-automations');
+    fs.mkdirSync(project, { recursive: true });
+    fs.copyFileSync(path.join(projectDir, 'Pulumi.yaml'), path.join(project, 'Pulumi.yaml'));
+    const log = path.join(tmp, 'args.txt');
+    const fake = path.join(tmp, 'pulumi');
+    fs.writeFileSync(
+      fake,
+      `#!${process.execPath}
+const fs = require('node:fs');
+fs.writeFileSync(${JSON.stringify(log)}, process.argv.slice(2).join('\\n'));
+fs.mkdirSync('sdks/cursor', { recursive: true });
+fs.writeFileSync('sdks/cursor/package.json', '{"name":"@pulumi/cursor","main":"bin/index.js"}\\n');
+`
+    );
+    fs.chmodSync(fake, 0o755);
+
+    const skipped = ensureCursorSdk({
+      root: tmp,
+      pulumiBin: fake,
+      env: { ...process.env, WAYKIT_CURSOR_PULUMI: undefined }
+    });
+    assert.equal(skipped.generated, false);
+    assert.equal(skipped.skipped, true);
+    assert.equal(fs.existsSync(log), false);
+
+    const root = path.resolve(projectDir, '../..');
+    const rootHooks = require(path.join(root, '.pnpmfile.cjs')) as {
+      hooks: { preResolution: () => void };
+    };
+    const previous = process.env.WAYKIT_CURSOR_PULUMI;
+    delete process.env.WAYKIT_CURSOR_PULUMI;
+    try {
+      rootHooks.hooks.preResolution();
+    } finally {
+      if (previous === undefined) delete process.env.WAYKIT_CURSOR_PULUMI;
+      else process.env.WAYKIT_CURSOR_PULUMI = previous;
+    }
+  });
+
+  it('regenerates a missing cursor SDK from Pulumi.yaml when the Cursor + Pulumi path is opted in', () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cursor-sdk-'));
     const project = path.join(tmp, 'infra', 'cursor-automations');
     fs.mkdirSync(project, { recursive: true });
@@ -103,14 +144,15 @@ fs.writeFileSync('sdks/cursor/package.json', '{"name":"@pulumi/cursor","main":"b
     );
     fs.chmodSync(fake, 0o755);
 
-    const first = ensureCursorSdk({ root: tmp, pulumiBin: fake });
+    const optedIn = { ...process.env, WAYKIT_CURSOR_PULUMI: '1' };
+    const first = ensureCursorSdk({ root: tmp, pulumiBin: fake, env: optedIn });
     assert.equal(first.generated, true);
     assert.equal(fs.readFileSync(path.join(project, 'sdks/cursor/package.json'), 'utf8').includes('@pulumi/cursor'), true);
     assert.equal(fs.readFileSync(log, 'utf8'), 'install\n--no-dependencies\n--non-interactive');
 
     fs.writeFileSync(path.join(project, 'sdks', 'cursor', 'package.json'), '{"name":"@pulumi/cursor"}\n');
     fs.writeFileSync(log, '');
-    const stub = ensureCursorSdk({ root: tmp, pulumiBin: fake });
+    const stub = ensureCursorSdk({ root: tmp, pulumiBin: fake, env: optedIn });
     assert.equal(stub.generated, true);
     assert.equal(fs.readFileSync(log, 'utf8'), 'install\n--no-dependencies\n--non-interactive');
     const preserved = JSON.parse(
@@ -121,7 +163,7 @@ fs.writeFileSync('sdks/cursor/package.json', '{"name":"@pulumi/cursor","main":"b
     assert.equal(preserved.exports, undefined);
 
     fs.writeFileSync(log, '');
-    const second = ensureCursorSdk({ root: tmp, pulumiBin: fake });
+    const second = ensureCursorSdk({ root: tmp, pulumiBin: fake, env: optedIn });
     assert.equal(second.generated, false);
     assert.equal(fs.readFileSync(log, 'utf8'), '');
 
@@ -152,7 +194,7 @@ fs.writeFileSync('sdks/cursor/package.json', '{"name":"@pulumi/cursor"}\\n');
     let installed = 0;
     const result = ensureCursorSdk({
       root: tmp,
-      env: { ...process.env, PATH: path.dirname(process.execPath) },
+      env: { ...process.env, PATH: path.dirname(process.execPath), WAYKIT_CURSOR_PULUMI: '1' },
       installPulumi: () => {
         installed += 1;
         return fake;
@@ -208,7 +250,8 @@ fs.writeFileSync('sdks/cursor/package.json', '{"name":"@pulumi/cursor"}\\n');
     const childEnv: NodeJS.ProcessEnv = {
       ...process.env,
       PATH: `${decoyBin}${path.delimiter}/usr/bin:/bin`,
-      PNPM_HOME: pnpmHome
+      PNPM_HOME: pnpmHome,
+      WAYKIT_CURSOR_PULUMI: '1'
     };
     delete childEnv.npm_execpath;
 
@@ -233,6 +276,38 @@ fs.writeFileSync('sdks/cursor/package.json', '{"name":"@pulumi/cursor"}\\n');
     const wrapperMode = Number(fs.readFileSync(modeLog, 'utf8'));
     assert.equal(wrapperMode & 0o027, 0);
     assert.equal(wrapperMode & 0o100, 0o100);
+  });
+
+  it('loads the Pulumi entry on a default install without the generated Cursor SDK', () => {
+    const sdkDir = path.join(projectDir, 'sdks', 'cursor');
+    const linked = path.join(projectDir, 'node_modules', '@pulumi', 'cursor');
+    const hiddenSdk = `${sdkDir}.hidden-default-install`;
+    const hiddenLinked = `${linked}.hidden-default-install`;
+    const moved: Array<[string, string]> = [];
+    const hide = (from: string, to: string) => {
+      if (!fs.existsSync(from)) return;
+      fs.renameSync(from, to);
+      moved.push([from, to]);
+    };
+    try {
+      hide(sdkDir, hiddenSdk);
+      hide(linked, hiddenLinked);
+      fs.mkdirSync(sdkDir, { recursive: true });
+      fs.copyFileSync(path.join(hiddenSdk, 'package.json'), path.join(sdkDir, 'package.json'));
+      const result = spawnSync(process.execPath, ['--import', 'tsx/esm', 'index.ts'], {
+        cwd: projectDir,
+        env: { ...process.env, PULUMI_NODEJS_STACK: '' },
+        encoding: 'utf8'
+      });
+      assert.equal(result.status, 0, result.stderr);
+    } finally {
+      if (moved.some(([from]) => from === sdkDir)) {
+        fs.rmSync(sdkDir, { recursive: true, force: true });
+      }
+      for (const [from, to] of moved.reverse()) {
+        if (fs.existsSync(to)) fs.renameSync(to, from);
+      }
+    }
   });
 
   it('loads under the Node args Pulumi is configured to pass', () => {

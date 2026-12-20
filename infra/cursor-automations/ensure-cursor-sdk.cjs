@@ -186,11 +186,19 @@ function writeEntryShim(sdkDir, generatedManifest) {
   fs.writeFileSync(path.join(sdkDir, 'index.js'), contents);
 }
 
+function cursorPulumiEnabled(env) {
+  return (env ?? process.env).WAYKIT_CURSOR_PULUMI === '1';
+}
+
 function ensureCursorSdk(options = {}) {
+  const env = options.env ?? process.env;
+  if (!cursorPulumiEnabled(env)) {
+    return { generated: false, skipped: true };
+  }
   const root = options.root ?? path.resolve(__dirname, '..', '..');
   const sdkPackage = path.join(root, SDK_RELATIVE);
   if (cursorSdkIsGenerated(sdkPackage)) {
-    return { generated: false };
+    return { generated: false, skipped: false };
   }
   const projectDir = path.join(root, 'infra', 'cursor-automations');
   const sdkDir = path.dirname(sdkPackage);
@@ -202,7 +210,6 @@ function ensureCursorSdk(options = {}) {
     if (preserveStub) restoreStub(sdkPackage, priorBytes);
     if (priorWorkspace) fs.writeFileSync(workspaceFile, priorWorkspace);
   };
-  const env = options.env ?? process.env;
   const pulumiBin = options.pulumiBin ?? findPulumi(env) ?? (options.installPulumi ?? defaultInstallPulumi)();
   const { env: installEnv, binDir } = pulumiInstallEnv(env);
   let result;
@@ -233,11 +240,11 @@ function ensureCursorSdk(options = {}) {
     writeEntryShim(sdkDir, generatedManifest);
   }
   if (priorWorkspace) fs.writeFileSync(workspaceFile, priorWorkspace);
-  return { generated: true };
+  return { generated: true, skipped: false };
 }
 
 function preResolution() {
   ensureCursorSdk();
 }
 
-module.exports = { ensureCursorSdk, preResolution };
+module.exports = { ensureCursorSdk, preResolution, cursorPulumiEnabled };

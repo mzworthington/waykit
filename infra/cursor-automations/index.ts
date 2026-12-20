@@ -1,8 +1,15 @@
-import * as cursor from "@pulumi/cursor";
-import * as pulumi from "@pulumi/pulumi";
+import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
+import type * as cursorSdk from "@pulumi/cursor";
+import * as pulumi from "@pulumi/pulumi";
 import { cursorWorkflowArgs, planCursorAutomations, WORKSPACE_REPOS } from "../../kit/src/quality-loops/cursorFleet.js";
 import { workflowLogicalNames } from "./program.js";
+
+const requireCursorSdk = createRequire(import.meta.url);
+
+function loadCursorSdk(): typeof cursorSdk {
+  return requireCursorSdk("@pulumi/cursor") as typeof cursorSdk;
+}
 
 export const stackEntryExportsPlan = workflowLogicalNames;
 
@@ -13,6 +20,7 @@ function insidePulumi(): boolean {
 }
 
 function defineWorkflows(): pulumi.Output<string>[] {
+  const cursor = loadCursorSdk();
   const provider = new cursor.Provider("cursor", {
     token: new pulumi.Config("cursor").requireSecret("token")
   });

@@ -207,6 +207,7 @@ function printNextSteps(report: LoopsStatusReport, log: (msg: string) => void): 
   log('  Set a monthly Cloud Agent spend limit');
   log(`    ${report.spendingUrl}`);
   log('  Cursor has no per-Automation token cap.');
+  log('  Skip the optional Cursor + Pulumi path; it is off by default.');
 }
 
 export function printLoopsStatus(

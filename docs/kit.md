@@ -112,7 +112,7 @@ Every **report** command starts with `ok`, `warn`, or `fail` in a fixed column (
 |---------|------------------------------|
 | `wk align` | Consumer handshake, host pointers, kit MCP, commit-msg (`--write` seeds missing AGENTS.md and pointers; `--owned --scan` for a worktree farm; `--json` for findings) |
 | `wk doctor` | Community files on owned GitHub sources (`--owned`, `--write`; `--json` for findings) |
-| `wk loops` | Quality-loop Cursor Automations (`status` catalog + MCP checklist; `setup --write` project pack) |
+| `wk loops` | Quality-loop Cursor Automations (`status` catalog + MCP checklist; `setup --write` project pack). Optional Cursor + Pulumi path is off by default. |
 | `wk check` | Boundaries, audit, ontology, evals, EDD CI, context budget (`--json` for findings) |
 | `wk boundaries check` | Fail when a TypeScript import crosses a forbidden layer in `boundaries.yaml` |
 | `wk version` | Waykit package/git describe and whether `~/.agents` is this clone (`--check` warns if origin is weeks ahead) |

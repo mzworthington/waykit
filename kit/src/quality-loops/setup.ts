@@ -102,12 +102,14 @@ function readmeBody(catalog: QualityLoopCatalog, repo: string): string {
 
 Project: \`${repo}\`
 
-Cursor has no Automations create/list API. This pack is the kit catalog on disk.
+Default path: create each Automation on the Cursor dashboard or with \`/automate\`. This pack is the kit catalog on disk.
 
 1. Connect ${catalog.dashboard.mcp.join(', ')} on ${catalog.dashboard.agents} (team: ${catalog.dashboard.integrations}). \`wk mcp --install\` does not wake Cloud sessions.
 2. Set a monthly Cloud Agent spend limit at ${spendingUrl(catalog)}. Cursor has no per-Automation token cap.
 3. Paste \`AUTOMATE.md\` into Cursor \`/automate\`, or create one Automation per file at ${catalog.dashboard.automations}. Use the listed cron; do not pick the hourly preset.
 4. Record each UUID in \`overlay.yaml\`, then run \`wk loops status\`.
+
+Skip the optional Cursor + Pulumi path. It is off by default. \`wk loops setup --write\` writes this pack only. Opt in later with \`WAYKIT_CURSOR_PULUMI=1\` in the Waykit clone if you want that path.
 
 ${rows}
 `;

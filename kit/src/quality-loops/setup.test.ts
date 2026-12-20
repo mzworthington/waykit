@@ -92,4 +92,24 @@ describe('setupQualityLoops', () => {
     assert.match(result.preview, /Cap: at most 1 item this run/);
     assert.doesNotMatch(result.preview, /every hour/i);
   });
+
+  it('writes the dashboard pack and leaves the Cursor + Pulumi path unused', () => {
+    const targetDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wk-loops-no-pulumi-'));
+    const catalog = loadQualityLoopCatalog(kitRoot);
+    const result = setupQualityLoops({
+      catalog,
+      kitRoot,
+      targetDir,
+      write: true,
+      repo: 'mzworthington/archlens'
+    });
+    const readme = fs.readFileSync(path.join(targetDir, LOOPS_PACK_REL, 'README.md'), 'utf8');
+    assert.equal(result.written.some((rel) => rel.includes('Pulumi') || rel.includes('pulumi')), false);
+    assert.equal(fs.existsSync(path.join(targetDir, 'infra', 'cursor-automations')), false);
+    assert.equal(fs.existsSync(path.join(targetDir, 'Pulumi.yaml')), false);
+    assert.match(readme, /cursor.com\/automations/);
+    assert.match(readme, /Cursor \+ Pulumi/);
+    assert.match(readme, /off by default/i);
+    assert.match(readme, /skip/i);
+  });
 });

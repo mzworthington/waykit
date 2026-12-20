@@ -44,6 +44,7 @@ Day-to-day:
   Fresh repo setup          ${CLI_BIN} bootstrap .
   Handshake / hygiene       ${CLI_BIN} align .    /  ${CLI_BIN} doctor  /  ${CLI_BIN} status
   Quality-loop Automations   ${CLI_BIN} loops status  /  ${CLI_BIN} loops setup --write
+                             Dashboard /automate is the default. Optional Cursor + Pulumi path is off by default.
   Merge bar                 ${CLI_BIN} check
 
 Commands:
@@ -260,7 +261,8 @@ ${CLI_BIN} commands generate|install
       return `
 ${CLI_BIN} loops [status|setup] [dir] [--write] [--json]
 
-  Catalog of quality-loop Cursor Automations. Cursor has no create/list API.
+  Catalog of quality-loop Cursor Automations. Default path: dashboard /automate.
+  Optional Cursor + Pulumi path is off by default; skip it unless you opt in.
 
   status            Report catalog, dashboard MCP, and recorded IDs (default)
   setup             Print the /automate prompt; --write fills .cursor/waykit-loops (never overwrites)

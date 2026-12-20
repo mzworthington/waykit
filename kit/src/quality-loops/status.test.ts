@@ -164,6 +164,9 @@ describe('printLoopsStatus', () => {
     assert.match(text, /cursor.com\/agents/);
     assert.match(text, /wk mcp --install/);
     assert.doesNotMatch(text, /Connect GitHub, Linear, PostHog/);
+    assert.doesNotMatch(text, /pulumi up/i);
+    assert.match(text, /Cursor \+ Pulumi/);
+    assert.match(text, /off by default/i);
   });
 
   it('prints the recorded UUID beside a loop that has one', () => {

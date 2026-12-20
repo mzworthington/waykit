@@ -3,6 +3,6 @@ export function ensureCursorSdk(options?: {
   pulumiBin?: string;
   env?: NodeJS.ProcessEnv;
   installPulumi?: () => string;
-}): { generated: boolean };
+}): { generated: boolean; skipped: boolean };
 
 export function preResolution(): void;

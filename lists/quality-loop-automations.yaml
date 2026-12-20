@@ -1,6 +1,7 @@
 # Quality-loop Cursor Automations. `wk loops status` / `wk loops setup` read this file.
 # Prompt bodies live in templates/quality-loops.md (heading = prompt_heading).
-# Cursor has no Automations create/list API; setup writes a project pack to paste.
+# Default create path is dashboard /automate; setup writes a project pack to paste.
+# Optional Cursor + Pulumi path is off by default.
 # Cursor has no per-Automation token cap. Cap spend at dashboard.spending, then
 # cron (scheduled) and skip_unless + max_items_per_run (every loop).
 # Scheduled default: Monday 08:00 UTC (`0 8 * * 1`).
