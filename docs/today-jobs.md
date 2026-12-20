@@ -196,9 +196,8 @@ Quality loops are Cursor Automations. Desired state is `.waykit/loops.yaml`. Pro
 2. **Write the DSL** with `wk loops setup --write` (never overwrites `.waykit/loops.yaml`).
 3. **Apply** with `wk loops apply`. Waykit owns the Pulumi program. The repo keeps `.waykit/loops.yaml`. Connect GitHub, Linear, PostHog, Cloudflare Observability, and SonarQube on [cursor.com/agents](https://cursor.com/agents). `wk mcp --install` does not wake Cloud sessions.
 
-```bash
+```
 wk loops setup --write
-wk loops apply
 ```
 
 - [Quality loops](/docs/loops)

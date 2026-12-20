@@ -56,7 +56,7 @@ Claim one Backlog or Todo ticket in `auto_play` or with an `override` label, no 
 
 ## Spend cap
 
-Cursor has no per-Automation token cap. Set a monthly Cloud Agent spend limit at [cursor.com/dashboard?tab=spending](https://cursor.com/dashboard?tab=spending). Cadence lives in [lists/quality-loop-automations.yaml](../lists/quality-loop-automations.yaml): `cron` (UTC) defaults to Monday 08:00 (`0 8 * * 1`); skip the hourly preset. Event loops use `skip_unless`. Cap work with `max_items_per_run: 1`. If `skip_unless` is not met, stop without Linear. `wk loops status` prints cron and the spending URL. `wk loops setup --write` writes `.waykit/loops.yaml` (never overwrites). `wk loops apply` creates or updates Automations from that DSL using the kit Pulumi program. `wk loops sync` records live UUIDs. Prompt bodies stay in the kit until a Waykit release. The repo does not hold Pulumi code.
+Cursor has no per-Automation token cap. Set a monthly Cloud Agent spend limit at [cursor.com/dashboard?tab=spending](https://cursor.com/dashboard?tab=spending). Cadence lives in [lists/quality-loop-automations.yaml](../lists/quality-loop-automations.yaml): `cron` (UTC) defaults to Monday 08:00 (`0 8 * * 1`); skip the hourly preset. Event loops use `skip_unless`. At most one item per run (`max_items_per_run: 1`). If `skip_unless` is not met, stop without Linear. `wk loops status` prints cron and the spending URL. `wk loops setup --write` writes `.waykit/loops.yaml` (never overwrites). `wk loops apply` creates or updates Automations from that DSL using the kit Pulumi program. `wk loops sync` records live UUIDs. Prompt bodies stay in the kit until a Waykit release. The repo does not hold Pulumi code.
 
 ## Out of scope
 
