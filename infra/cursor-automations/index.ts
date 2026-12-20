@@ -18,6 +18,7 @@ type CursorSdk = {
       enabled: boolean;
       memoryEnabled: boolean;
       gitRepo?: string;
+      model?: string;
       disabledDefaultTools?: string[];
       triggers: Array<
         | { cron: { schedule: string } }
@@ -57,6 +58,7 @@ function defineWorkflows(): pulumi.Output<string>[] {
         enabled: args.enabled,
         memoryEnabled: args.memoryEnabled,
         gitRepo: args.gitRepo,
+        model: args.model,
         disabledDefaultTools: args.disabledDefaultTools ? [...args.disabledDefaultTools] : undefined,
         triggers: providerTriggers(args.triggers),
         actions: args.actions.map((action) => {
