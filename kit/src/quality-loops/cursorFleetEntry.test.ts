@@ -278,6 +278,33 @@ fs.writeFileSync('sdks/cursor/package.json', '{"name":"@pulumi/cursor"}\\n');
     assert.equal(wrapperMode & 0o100, 0o100);
   });
 
+  it('installs the kit workspace when the default path leaves only the Cursor SDK stub', () => {
+    const root = path.resolve(projectDir, '../..');
+    const sdkDir = path.join(projectDir, 'sdks', 'cursor');
+    const stub = fs.readFileSync(path.join(sdkDir, 'package.json'));
+    const hidden = `${sdkDir}.hidden-default-stub-install`;
+    const env = { ...process.env };
+    delete env.WAYKIT_CURSOR_PULUMI;
+    fs.renameSync(sdkDir, hidden);
+    fs.mkdirSync(sdkDir, { recursive: true });
+    fs.writeFileSync(path.join(sdkDir, 'package.json'), stub);
+    try {
+      const result = spawnSync('pnpm', ['install', '--frozen-lockfile'], {
+        cwd: root,
+        encoding: 'utf8',
+        env
+      });
+      assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+    } finally {
+      fs.rmSync(sdkDir, { recursive: true, force: true });
+      fs.renameSync(hidden, sdkDir);
+      spawnSync('pnpm', ['install', '--frozen-lockfile'], {
+        cwd: root,
+        encoding: 'utf8'
+      });
+    }
+  });
+
   it('loads the Pulumi entry on a default install without the generated Cursor SDK', () => {
     const sdkDir = path.join(projectDir, 'sdks', 'cursor');
     const linked = path.join(projectDir, 'node_modules', '@pulumi', 'cursor');

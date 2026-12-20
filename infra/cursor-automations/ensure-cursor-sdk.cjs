@@ -190,12 +190,20 @@ function cursorPulumiEnabled(env) {
   return (env ?? process.env).WAYKIT_CURSOR_PULUMI === '1';
 }
 
+function writeStubPostinstallIfMissing(sdkDir) {
+  const script = path.join(sdkDir, 'scripts', 'postinstall.js');
+  if (fs.existsSync(script)) return;
+  fs.mkdirSync(path.dirname(script), { recursive: true });
+  fs.writeFileSync(script, "'use strict';\n");
+}
+
 function ensureCursorSdk(options = {}) {
   const env = options.env ?? process.env;
+  const root = options.root ?? path.resolve(__dirname, '..', '..');
   if (!cursorPulumiEnabled(env)) {
+    writeStubPostinstallIfMissing(path.dirname(path.join(root, SDK_RELATIVE)));
     return { generated: false, skipped: true };
   }
-  const root = options.root ?? path.resolve(__dirname, '..', '..');
   const sdkPackage = path.join(root, SDK_RELATIVE);
   if (cursorSdkIsGenerated(sdkPackage)) {
     return { generated: false, skipped: false };
