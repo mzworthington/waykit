@@ -77,6 +77,11 @@ infra/cursor-automations/sdks/**
 infra/cursor-automations/sdks/cursor/**
 !infra/cursor-automations/sdks/cursor/package.json
 
+# Pulumi stack config holds encrypted tokens after apply. Keep the program file.
+infra/cursor-automations/.pulumi/
+infra/cursor-automations/Pulumi.*.yaml
+!infra/cursor-automations/Pulumi.yaml
+
 # OS / editor
 .DS_Store
 *.swp
