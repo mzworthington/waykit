@@ -3,7 +3,8 @@ name: Dependabot auto-merge
 # Squash-merge Dependabot development-dependency pull requests after every
 # reported check has passed. Production, GitHub Actions, and mixed groups stay
 # manual. pull_request_target runs this policy from the base branch so a pull
-# request cannot rewrite the merge rules. Do not check out the pull request head.
+# request cannot rewrite the merge rules. Do not check out repository code in
+# this privileged job. Fetch the base-branch uv manifest through the Contents API.
 
 on:
   pull_request_target:
@@ -31,12 +32,45 @@ jobs:
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Check out base branch for uv manifests
+      - name: Fetch base-branch pyproject for uv manifests
         if: steps.metadata.outputs.package-ecosystem == 'uv'
-        uses: actions/checkout@v7
-        with:
-          ref: ${{ github.event.pull_request.base.sha }}
-          persist-credentials: false
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          MANIFEST_DIR: ${{ steps.metadata.outputs.directory }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import pathlib
+          import subprocess
+          import sys
+          import urllib.parse
+
+          manifest_dir = os.environ.get("MANIFEST_DIR", "/") or "/"
+          relative = "" if manifest_dir in ("/", "") else manifest_dir.strip("/")
+          parts = [part for part in relative.split("/") if part]
+          if any(part in (".", "..") for part in parts):
+              print(f"Skipping uv manifest fetch: unsafe directory {manifest_dir}")
+              sys.exit(0)
+
+          dest_dir = pathlib.Path("." if not parts else "/".join(parts))
+          repo_path = "pyproject.toml" if not parts else "/".join([*parts, "pyproject.toml"])
+          encoded = "/".join(urllib.parse.quote(part, safe="") for part in repo_path.split("/"))
+          url = f"repos/{os.environ['REPOSITORY']}/contents/{encoded}?ref={os.environ['BASE_SHA']}"
+
+          dest_dir.mkdir(parents=True, exist_ok=True)
+          result = subprocess.run(
+              ["gh", "api", "-H", "Accept: application/vnd.github.raw+json", url],
+              check=False,
+              capture_output=True,
+          )
+          if result.returncode != 0:
+              sys.stderr.write(result.stderr.decode("utf-8", errors="replace"))
+              print(f"Base-branch {repo_path} was not fetched; eligibility will skip if the file is missing")
+              sys.exit(0)
+          (dest_dir / "pyproject.toml").write_bytes(result.stdout)
+          PY
 
       - name: Decide whether this pull request is development-only
         id: eligible
