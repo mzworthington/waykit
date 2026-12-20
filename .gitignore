@@ -78,6 +78,10 @@ infra/cursor-automations/sdks/cursor/**
 .DS_Store
 *.swp
 *.swo
+*.bak
+*.bak.*
+**/*.bak
+**/*.bak.*
 ontology/index.json
 assets/ontology-index.json
 web/public/assets/ontology-index.json
