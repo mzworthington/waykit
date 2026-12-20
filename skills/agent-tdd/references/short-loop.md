@@ -7,7 +7,7 @@ Load this when running the TDD phase. The skill body states goals and constraint
 Complete this before writing new failing tests or changing production code. See [CODING_PHILOSOPHY.md](../../../CODING_PHILOSOPHY.md) §6.
 
 1. **Inventory** - Locate existing unit and slice tests for the feature and nearby slices. Note related XFN suites for `agent-xfn`; do not own rewriting them here.
-2. **Impact map** - Classify each relevant functional case as **keep**, **extend**, **rewrite**, or **retire**. Note new cases the feature requires.
+2. **Impact map** - Classify each relevant functional case as **keep**, **extend**, **rewrite**, or **retire**. Note new cases the feature requires. Each row is a behavior with an observable result, not a file assertion.
 3. **Align** - Present the impact map to the user as part of the design plan. Do not silently rewrite or delete failing tests to make a feature pass. Behavior changes need explicit agreement.
 4. **Handover** - Record the agreed impact map in `handover_tdd.md`. After design-only (impact + first reds), **Next agent** is `agent-xfn` (plan). After the short loop greens gear 1(+2), **Next agent** is `agent-xfn` (green) when apply rows remain.
 
@@ -19,7 +19,7 @@ When sketching slice boundaries or request flows in docs, use Mermaid - not ASCI
 
 ## Gear loop (Red / Green / Refactor)
 
-1. **Red** - Write failing tests first: domain unit tests for invariants; handler/slice tests for the use case. **Run tests and confirm failure** before implementation.
+1. **Red** - Write failing tests first: domain unit tests for invariants; handler/slice tests for the use case. Assert the observable result through the public surface. **Run tests and confirm failure** before implementation. The red fails because that behavior is missing, not because a source file lacks a string.
 2. **Green (gear 1)** - Minimal implementation to pass tests. Ports are interfaces only; mock them in slice tests.
 3. **Green (gear 2)** - If a new/changed outbound port is required, implement one thin adapter + integration test in the **same session**. Prefer extending an existing adapter.
 4. **Refactor** - Apply clean-code rules only when tests for the current gear are green.

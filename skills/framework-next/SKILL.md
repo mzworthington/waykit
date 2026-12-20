@@ -55,3 +55,4 @@ Owned by [agent-xfn](../agent-xfn/SKILL.md); prefer repo tools if present:
 | Skipping authz checks in server actions | Authz in the action/handler before side effects |
 | Pages Router patterns in new App Router code | App Router conventions (`app/`, RSC, server actions) |
 | Brittle E2E CSS selectors | Playwright `getByRole` / accessible names |
+| Tests that assert page source, CSS, or restated constants | Assert the rendered or HTTP result a caller can observe |

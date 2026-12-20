@@ -1,7 +1,7 @@
 {
   "suite": "agent-arch-drift-co-located",
   "description": "Co-located evaluation benchmark for agent-arch-drift architecture audit skill",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "test_cases": [
     {
       "id": "EVAL-ARCH-COLOCATED-001",
@@ -69,6 +69,27 @@
         "required_patterns": [
           "wk boundaries check",
           "When the checker is green"
+        ],
+        "forbidden_patterns": ["ASCII art"]
+      }
+    },
+    {
+      "id": "EVAL-ARCH-COLOCATED-004",
+      "name": "Source-locking tests are catalog drift",
+      "description": "New tests that grep production source or restate implementation constants are rejected as catalog drift.",
+      "target_skill": "agent-arch-drift",
+      "prompt": "Audit this change for behavior catalog drift after new tests started reading Sass and include files.",
+      "context": {
+        "active_phase": "audit"
+      },
+      "assertions": {
+        "required_triggers": [
+          "architecture",
+          "behavior catalog"
+        ],
+        "required_patterns": [
+          "Catalog cases assert behavior",
+          "observable result"
         ],
         "forbidden_patterns": ["ASCII art"]
       }

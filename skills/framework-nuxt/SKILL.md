@@ -54,3 +54,4 @@ Owned by [agent-xfn](../agent-xfn/SKILL.md); prefer repo tools if present:
 | Public runtime config for secrets | Private `runtimeConfig` / server-only env |
 | Duplicating the same API shape in page and Nitro without a shared type | Shared DTO / Zod schema at the boundary |
 | Skipping authz on `/server/api` | Authz check in the Nitro handler before side effects |
+| Tests that assert page source, CSS, or restated constants | Assert the rendered or HTTP result a caller can observe |

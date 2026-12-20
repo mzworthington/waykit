@@ -114,7 +114,7 @@ Prefer project tooling, then stack profile defaults:
 ### Guardrails
 
 1. **Risk-based, not ceremonial** - Only suites justified by the matrix.
-2. **Catalog discipline** - Same alignment rules as unit tests.
+2. **Catalog discipline** - Same alignment rules as unit tests. Assert the observable journey, rendered page, or HTTP result; do not lock production source.
 3. **Isolation** - E2E/load use dedicated fixtures/environments; never destructive load on shared prod.
 4. **No secrets in suites** - Credentials via env.
 5. **Functional first** - Do not replace domain/slice tests with browser E2E.

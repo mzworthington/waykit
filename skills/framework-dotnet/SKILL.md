@@ -78,3 +78,4 @@ Owned by [agent-xfn](../agent-xfn/SKILL.md); prefer repo tools if present:
 | Raw exception messages leaking to clients | `IProblemDetailsService` / middleware → RFC 7807 |
 | `WebApplicationFactory` for pure domain tests | xUnit on handlers/domain; factory only for HTTP/adapters |
 | Validation annotations on domain aggregates | FluentValidation or annotations on request DTOs at the edge |
+| Tests that assert source text, private helpers, or restated constants | Assert the public result a caller can observe |

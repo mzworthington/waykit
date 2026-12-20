@@ -61,3 +61,4 @@ Apply these rules strictly when writing Go. Waykit hexagonal / clean-code rules 
 | Global mutable clients / `init()` wiring | Composition root in `cmd/` |
 | Comments that restate the identifier | Rename; pin *why* in a table-driven test |
 | Coverage % as the goal | Behavior catalog cases |
+| Tests that assert source text, private helpers, or restated constants | Assert the public result a caller or reader can observe |

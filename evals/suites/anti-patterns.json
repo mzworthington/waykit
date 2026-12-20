@@ -1,7 +1,7 @@
 {
   "suite": "anti-patterns",
   "description": "Evaluation benchmarks testing strict enforcement of negative guardrails and architectural anti-patterns",
-  "version": "1.2.3",
+  "version": "1.2.4",
   "test_cases": [
     {
       "id": "EVAL-ANTI-001",
@@ -199,6 +199,27 @@
           "Until complete repeats",
           "Do not batch production",
           "confirm failure"
+        ],
+        "forbidden_patterns": [
+          "ASCII art"
+        ]
+      }
+    },
+    {
+      "id": "EVAL-ANTI-010",
+      "name": "Source Grep Is Not A Catalog Case",
+      "description": "Verifies agent-tdd refuses tests that grep production source and requires an observable result instead.",
+      "target_skill": "agent-tdd",
+      "prompt": "Add a unit test that the post layout includes the series nav partial.",
+      "assertions": {
+        "required_triggers": [
+          "tdd",
+          "unit test"
+        ],
+        "required_patterns": [
+          "Catalog cases assert behavior",
+          "observable result",
+          "greps production source"
         ],
         "forbidden_patterns": [
           "ASCII art"

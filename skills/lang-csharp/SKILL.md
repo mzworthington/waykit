@@ -64,3 +64,4 @@ Prefer project-existing tools; otherwise these defaults for [agent-tdd](../agent
 | Anemic domain + god `*Service` | Behavior on aggregates; thin handlers |
 | XML docs that paraphrase the signature | Rename; pin *why* in an xUnit case |
 | Coverage % as the goal | Behavior catalog cases |
+| Tests that assert source text, private helpers, or restated constants | Assert the public result a caller or reader can observe |

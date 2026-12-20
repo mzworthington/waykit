@@ -94,14 +94,15 @@ See [SOPs/behavior-catalog-and-xfn.md](../../SOPs/behavior-catalog-and-xfn.md). 
 16. **Apply suites exist** - Browser E2E, a11y, and load rows marked apply have suite paths on disk (not only planned stubs left red without BLOCKED). Missing → **REJECT** (route to `agent-xfn`).
 17. **No silent catalog rewrites** - Diff must not weaken assertions or delete catalog cases unless the impact map shows rewrite/retire with Aligned = yes. Unaligned changes → **REJECT**.
 18. **Functional impact aligned** - `handover_tdd.md` impact rows are Aligned = yes for touched slices.
+19. **Catalog cases assert behavior** - New tests that grep production source, CSS, or include names, or that restate implementation constants, are drift → **REJECT**. Catalog cases assert an observable result.
 
 ### Documentation diagrams
 
-19. **Mermaid over ASCII in docs** - Architecture, sequence, flow, and context-map diagrams in docs/ADRs/READMEs must be Mermaid. Flag new or edited ASCII/box-drawing **diagrams** as drift; remediate by converting to Mermaid (see [CODING_PHILOSOPHY.md](../../CODING_PHILOSOPHY.md) §8). Simple indented directory listings are exempt. TTY CLI banners, panels, and prompt frames are allowed and expected.
+20. **Mermaid over ASCII in docs** - Architecture, sequence, flow, and context-map diagrams in docs/ADRs/READMEs must be Mermaid. Flag new or edited ASCII/box-drawing **diagrams** as drift; remediate by converting to Mermaid (see [CODING_PHILOSOPHY.md](../../CODING_PHILOSOPHY.md) §8). Simple indented directory listings are exempt. TTY CLI banners, panels, and prompt frames are allowed and expected.
 
 ### ADR completeness (sparse)
 
-20. **Norm exceptions** - If the change intentionally breaks hexagonal/DDD/slice norms or locks a hard-to-reverse boundary **without** a matching `docs/ADRs/NNNN-*.md`, flag and recommend `agent-adr`. Do not demand ADRs for routine work.
+21. **Norm exceptions** - If the change intentionally breaks hexagonal/DDD/slice norms or locks a hard-to-reverse boundary **without** a matching `docs/ADRs/NNNN-*.md`, flag and recommend `agent-adr`. Do not demand ADRs for routine work.
 
 ## Output mandate
 

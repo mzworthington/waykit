@@ -10,7 +10,7 @@ A bug fix starts with a test that reproduces the bug.
 
 ## What to pin
 
-Observable behavior through the public type or handler: inputs, outputs, raised exceptions, port calls you care about. Do not assert on private helpers or incidental mock call counts.
+Observable behavior through the public type or handler: inputs, outputs, raised exceptions, port calls you care about. Do not assert on private helpers or incidental mock call counts. Do not read production source to assert the same strings the implementation just wrote.
 
 Cover: happy path, empty/one/limit, and the error type the caller must see. Untested branches are unproven.
 

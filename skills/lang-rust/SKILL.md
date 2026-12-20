@@ -54,6 +54,7 @@ Prefer project-existing tools; otherwise these defaults for [agent-tdd](../agent
 | ORM / HTTP client types inside `src/domain/` | Trait ports + adapter crates |
 | Coverage % as the goal | Behavior catalog cases |
 | Comments that restate the identifier | Rename; pin *why* in a `cargo test` |
+| Tests that assert source text, private helpers, or restated constants | Assert the public result a caller or reader can observe |
 
 ## 1. Mindset
 

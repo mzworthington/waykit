@@ -53,3 +53,4 @@ Owned by [agent-xfn](../agent-xfn/SKILL.md); prefer repo tools if present:
 | Fat `main.py` with every route | `APIRouter` per slice under `features/<slice>/` |
 | Skipping response_model / status_code | Declare OpenAPI shapes that match the contract |
 | `TestClient` for every domain assertion | Protocol fakes for handlers; ASGI client for the HTTP adapter |
+| Tests that assert source text, private helpers, or restated constants | Assert the public result a caller can observe |

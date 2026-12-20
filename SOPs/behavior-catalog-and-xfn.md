@@ -18,6 +18,15 @@ tools:
 
 Follow these steps for any non-trivial change. Tests are the source of truth for intended behavior above documentation. Full detail lives in [agent-tdd](../skills/agent-tdd/SKILL.md) and [agent-xfn](../skills/agent-xfn/SKILL.md).
 
+## Catalog cases
+
+A catalog case names an actor, an action, and an **observable result**: a return value, rendered page, CLI stdout, HTTP body, domain event, or published artifact a caller or reader can see.
+
+- Assert that result through the public surface (handler, CLI, built HTML, HTTP). Translate the Gherkin Then; do not lock the diff.
+- The test should still pass after a behavior-preserving refactor.
+- Reading production source to assert the same strings, selectors, CSS, include names, or structure the implementation just wrote is not a catalog case.
+- Copy, bios, and narrative stay with [agent-copy](../skills/agent-copy/SKILL.md): read them; do not lock the sentence in a unit test.
+
 ## 1. Inventory
 
 - Locate related **unit** and **slice** tests (functional catalog).
@@ -76,4 +85,5 @@ Before Release:
 - [ ] XFN matrix complete (every quality apply or skip + rationale)
 - [ ] Every **apply** row has suite paths; suites exist and were greened (or BLOCKED with owner)
 - [ ] No silent catalog rewrites (assertions weakened / cases deleted without alignment)
+- [ ] New catalog cases assert an observable result, not production source, CSS, or restated constants
 - [ ] Load SLOs (if any) handed to telemetry for metrics/alerts

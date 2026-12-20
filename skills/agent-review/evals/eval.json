@@ -1,7 +1,7 @@
 {
   "suite": "agent-review-co-located",
   "description": "Co-located evaluation benchmark for agent-review PR / diff review skill",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "test_cases": [
     {
       "id": "EVAL-REVIEW-COLOCATED-001",
@@ -69,6 +69,24 @@
           "Say how many findings were dropped",
           "a second model is not configured",
           "that slug is the second pass"
+        ],
+        "forbidden_patterns": ["ASCII art"]
+      }
+    },
+    {
+      "id": "EVAL-REVIEW-COLOCATED-005",
+      "name": "Source-locking tests are must-fix",
+      "description": "A new test that only restates implementation is must-fix even when the suite is green.",
+      "target_skill": "agent-review",
+      "prompt": "Review this pull request that adds tests which read layout and Sass source.",
+      "context": {
+        "active_phase": "audit"
+      },
+      "assertions": {
+        "required_triggers": ["pr review", "diff review"],
+        "required_patterns": [
+          "A new test that only restates implementation",
+          "must-fix"
         ],
         "forbidden_patterns": ["ASCII art"]
       }

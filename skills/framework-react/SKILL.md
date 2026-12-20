@@ -73,3 +73,4 @@ Owned by [agent-xfn](../agent-xfn/SKILL.md); prefer repo tools if present:
 | `any` on props, mocks, or store setters | Real prop types / `Partial<T>` / typed fakes ([lang-typescript](../lang-typescript/SKILL.md)) |
 | 200+ line JSX trees in one component | Extract sub-components; keep a single responsibility |
 | Fetch-and-cache reinvented in Context | Repo-standard query library or server-driven data |
+| Tests that assert CSS class soup or component source | Query by role/label; assert the rendered result a user can observe |

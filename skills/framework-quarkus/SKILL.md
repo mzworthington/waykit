@@ -73,3 +73,4 @@ Owned by [agent-xfn](../agent-xfn/SKILL.md); prefer repo tools if present:
 | `@QuarkusTest` for pure domain unit tests | JUnit 5 + Mockito; Quarkus test for REST/DB edges |
 | Fat resource classes owning persistence | Vertical-slice packages; repository behind a port |
 | Skipping Bean Validation on inbound payloads | Jakarta Validation on REST resource parameters/DTOs |
+| Tests that assert source text, private helpers, or restated constants | Assert the public result a caller can observe |

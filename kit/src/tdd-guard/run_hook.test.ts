@@ -31,6 +31,8 @@ describe('runTddGuardHook', () => {
     });
     assert.match(write.stdout, /"permission":"allow"/);
     assert.match(write.stdout, /do not add tests that only lock wording/i);
+    assert.match(write.stdout, /do not add tests that only grep production source/i);
+    assert.match(write.stdout, /assert the observable result/i);
   });
 
   it('denies a production Write before red and allows it after a failing test run', () => {

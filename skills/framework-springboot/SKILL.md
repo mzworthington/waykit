@@ -74,3 +74,4 @@ Owned by [agent-xfn](../agent-xfn/SKILL.md); prefer repo tools if present:
 | Raw stack traces or internal exceptions to clients | `@RestControllerAdvice` → RFC 7807 Problem Details |
 | `@SpringBootTest` for pure domain logic | JUnit/Mockito; reserve Spring test slices for adapters |
 | Mixing Jakarta Validation on domain aggregates | `@Valid` on request DTOs at the controller edge |
+| Tests that assert source text, private helpers, or restated constants | Assert the public result a caller can observe |

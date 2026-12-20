@@ -67,6 +67,7 @@ Prefer project-existing tools; otherwise these defaults for [agent-tdd](../agent
 | Dropped promises / fire-and-forget without handling | `await`, `.catch`, or explicit `void` with a reason |
 | JSDoc that paraphrases the identifier | Rename; pin *why* in a Vitest case |
 | Coverage % as the goal | Behavior catalog cases |
+| Tests that assert source text, private helpers, or restated constants | Assert the public result a caller or reader can observe |
 
 ## Anti-patterns
 
@@ -82,3 +83,4 @@ Prefer project-existing tools; otherwise these defaults for [agent-tdd](../agent
 | Wall of `as any` in tests | Typed fakes, `Partial<T>`, `vi.fn<typeof impl>` |
 | JSDoc that paraphrases the identifier | Rename; pin *why* in a Vitest case |
 | Coverage % as the goal | Behavior catalog cases |
+| Tests that assert source text, private helpers, or restated constants | Assert the public result a caller or reader can observe |

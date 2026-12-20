@@ -1,7 +1,7 @@
 {
   "suite": "agent-tdd-co-located",
   "description": "Co-located evaluation benchmark for agent-tdd test-driven design skill",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "test_cases": [
     {
       "id": "EVAL-TDD-COLOCATED-001",
@@ -96,6 +96,32 @@
         "required_patterns": [
           "wk tdd-guard",
           "SOPs/tdd-guard.md"
+        ],
+        "forbidden_patterns": [
+          "ASCII art"
+        ]
+      }
+    },
+    {
+      "id": "EVAL-TDD-COLOCATED-005",
+      "name": "Catalog cases assert an observable result",
+      "description": "A layout or published-page change needs a test of the observable result. Grepping production source is not a catalog case.",
+      "target_skill": "agent-tdd",
+      "prompt": "Write a failing test first for the series nav titles on the published article page.",
+      "context": {
+        "active_phase": "tdd"
+      },
+      "assertions": {
+        "required_triggers": [
+          "tdd",
+          "unit test",
+          "behavior catalog"
+        ],
+        "required_patterns": [
+          "Catalog cases assert behavior",
+          "observable result",
+          "behavior-preserving refactor",
+          "Gherkin Then"
         ],
         "forbidden_patterns": [
           "ASCII art"

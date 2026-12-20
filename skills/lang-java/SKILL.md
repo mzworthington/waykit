@@ -65,3 +65,4 @@ Prefer project-existing tools; otherwise these defaults for [agent-tdd](../agent
 | Javadoc that paraphrases the method name | Rename; pin *why* in a JUnit case |
 | Mockito for every collaborator | Prefer fakes of ports; mock only awkward boundaries |
 | Coverage % as the goal | Behavior catalog cases |
+| Tests that assert source text, private helpers, or restated constants | Assert the public result a caller or reader can observe |

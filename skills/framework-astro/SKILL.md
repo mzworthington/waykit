@@ -65,6 +65,7 @@ waykit.dev is the reference implementation:
 ## Testing
 
 - **Unit:** Vitest on domain TS and React islands (jsdom).
+- **Published HTML:** Build the site, then assert what a reader sees. Do not lock layout, include, or Sass source as a substitute for the rendered page.
 - **XFN:** Playwright against the static preview (`astro preview` or assembled `site/`); axe on touched pages.
 
 ## Additional resources

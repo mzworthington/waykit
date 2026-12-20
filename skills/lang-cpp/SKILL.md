@@ -70,6 +70,8 @@ Prefer tools already in the repo.
 | Security regression | Bounds, lifetime, and parser-boundary tests; no `reinterpret_cast` in domain |
 | Load / performance | Measure before changing algorithms; P.9. Clever partition/sort tricks need a benchmark in the catalog, not folklore |
 
+Assert the public result a caller can observe. Tests that read production source, private helpers, or restated constants are not catalog cases.
+
 ## Additional resources
 
 - Rule-id map: [references/core-guidelines.md](references/core-guidelines.md)

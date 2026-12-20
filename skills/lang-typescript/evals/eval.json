@@ -24,7 +24,8 @@
           "Anti-patterns",
           "Ports & adapters",
           "Zero-trust parsing",
-          "satisfies"
+          "satisfies",
+          "Assert the public result a caller or reader can observe"
         ],
         "forbidden_patterns": [
           "prefer as any for speed",

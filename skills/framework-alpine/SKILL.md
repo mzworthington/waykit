@@ -84,6 +84,7 @@ Load [agent-ui](../agent-ui/SKILL.md) for landmarks and copy. Alpine specifics:
 | `@click.away` | `@click.outside` |
 | `@entangle` / Livewire in this stack | Snapshot HTTP + Alpine |
 | Fetch GitHub from the browser | Existing hub snapshot |
+| Tests that assert markup source or CSS instead of the page | Build or preview, then assert the rendered result a reader can observe |
 
 ## Additional resources
 

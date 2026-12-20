@@ -35,7 +35,7 @@ You review change sets for craft and catalog honesty - not style nitpicks.
 ## Checklist
 
 1. **Boundaries** - No domain imports of infrastructure; adapters stay thin ([agent-arch-drift](../agent-arch-drift/SKILL.md)).
-2. **Catalog** - Functional + XFN impact aligned; no silent assertion weakenings or deleted cases.
+2. **Catalog** - Functional + XFN impact aligned; no silent assertion weakenings or deleted cases. A new test that only restates implementation (source text, CSS, private helpers, restated constants) is **must-fix**.
 3. **XFN** - Apply rows have suites or BLOCKED owners; skip rows have rationales.
 4. **Security** - Trust boundaries, validation, secrets ([agent-security](../agent-security/SKILL.md)). Sonar comments on the PR follow [sonarqube-findings](../../SOPs/sonarqube-findings.md); do not SHA-pin Actions. The diff must already satisfy the default quality profile at BLOCKER, HIGH, and MEDIUM, including `typescript:S9383` and `typescript:S8786`.
 5. **Minimal change** - No speculative abstractions ([CODING_PHILOSOPHY.md](../../CODING_PHILOSOPHY.md) §4).
@@ -52,5 +52,6 @@ Grouped findings: **must-fix** / **should-fix** / **nit**. Cite paths. Prefer Gi
 ## Gotchas
 
 - Rubber-stamping without catalog/XFN impact.
+- Accepting source-locking tests as catalog coverage.
 - Rewriting the feature instead of must-fix / should-fix / nit findings.
 - Skipping hexagonal / narrative-comment checks.

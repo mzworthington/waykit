@@ -69,3 +69,4 @@ Owned by [agent-xfn](../agent-xfn/SKILL.md); prefer repo tools if present:
 | No rate limit on login/signup | `express-rate-limit` on auth and sensitive routes |
 | Importing Prisma/TypeORM inside `router.get` | Bind adapters in composition root; inject into handlers |
 | Giant monolithic `routes/index.ts` | Router per capability / vertical slice |
+| Tests that assert source text, private helpers, or restated constants | Assert the public HTTP result a caller can observe |

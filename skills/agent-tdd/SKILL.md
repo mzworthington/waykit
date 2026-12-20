@@ -70,6 +70,8 @@ Unit and slice tests are the **functional** half of the **behavior catalog**. Cr
 
 **Wording is not a catalog case.** Skip the micro-loop for prose-only edits. A test belongs only when behavior changes.
 
+**Catalog cases assert behavior.** Name the actor, the action, and the observable result (return value, rendered page, CLI stdout, HTTP body). Assert that result through the public surface. Translate the Gherkin Then; do not lock the diff. A test that greps production source, CSS, or include names for the strings the implementation just wrote is not a catalog case. The test should still pass after a behavior-preserving refactor.
+
 **Host hooks:** Cursor and Claude Code call `wk tdd-guard` on Write/Edit ([SOPs/tdd-guard.md](../../SOPs/tdd-guard.md)). Production source is denied until a failing test run is recorded. Install with `wk tdd-guard install`. Do not patch files from the shell to skip the hook.
 
 **Green / self-documenting:** Prefer extending modules; no speculative APIs; no ORM/framework types in `domain/` / `core/`; no `: any` / `as any`. Encode non-obvious intent in a test name ([CODING_PHILOSOPHY.md](../../CODING_PHILOSOPHY.md) §4).
@@ -86,6 +88,7 @@ Unit and slice tests are the **functional** half of the **behavior catalog**. Cr
 - Greening flag-on only when the spec named a feature flag.
 - Skipping `wk tdd-guard` / editing production before a confirmed red.
 - Narrative comments that restate names instead of self-documenting tests.
+- Grepping production source, CSS, or include names instead of asserting the observable result.
 
 ## Handover
 

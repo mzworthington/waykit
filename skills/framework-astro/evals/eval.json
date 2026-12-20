@@ -16,7 +16,9 @@
           "github pages"
         ],
         "required_patterns": [
-          "framework-astro"
+          "framework-astro",
+          "Published HTML",
+          "assert what a reader sees"
         ]
       }
     }

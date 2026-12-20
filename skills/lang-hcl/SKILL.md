@@ -99,6 +99,7 @@ variable "environment" {
 | `ignore_changes` without a ticket/ADR marker | Annotate with the decision id; prefer fixing drift |
 | Clever nested ternary expressions | Named `locals` + explicit comparisons |
 | Coverage % as the goal | Behavior catalog / plan assertions |
+| Tests that snapshot module source instead of plan behavior | Assert planned resources, outputs, and policy results |
 
 ## Anti-patterns
 
