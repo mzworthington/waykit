@@ -3,7 +3,9 @@
 # Apply reads the repo DSL and resolves prompts from the kit.
 # Cursor has no per-Automation token cap. Cap spend at dashboard.spending, then
 # cron (scheduled) and skip_unless + max_items_per_run (every loop).
-# Scheduled default: Monday 08:00 UTC (`0 8 * * 1`).
+# Filing default: Monday 08:00 UTC (`0 8 * * 1`).
+# Hygiene: Monday 09:00. Work picker: Monday 10:00.
+# vendor-pr also sweeps daily at 07:00 UTC.
 # Filing loops use composer-2.5. vendor-pr and work-picker use grok-4.7.
 
 dashboard:
@@ -89,9 +91,9 @@ automations:
       - GitHub
     opens_pr: true
     prompt_heading: Keep Dependabot and CodeQL as vendor PRs
-    cron: null
+    cron: "0 7 * * *"
     max_items_per_run: 1
-    skip_unless: the event is a Dependabot security alert, a CodeQL alert, or a Dependabot security-update pull request
+    skip_unless: the event is a Dependabot security alert, a CodeQL alert, a Dependabot security-update pull request, or a daily sweep with an open alert
     model: grok-4.7
   - id: hygiene
     name: Hygiene
@@ -101,7 +103,7 @@ automations:
       - Linear
     opens_pr: false
     prompt_heading: Hygiene
-    cron: "0 8 * * 1"
+    cron: "0 9 * * 1"
     max_items_per_run: 1
     model: composer-2.5
   - id: work-picker
@@ -113,6 +115,6 @@ automations:
       - GitHub
     opens_pr: true
     prompt_heading: Work picker
-    cron: "0 8 * * 1"
+    cron: "0 10 * * 1"
     max_items_per_run: 1
     model: grok-4.7

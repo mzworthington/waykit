@@ -26,6 +26,7 @@ type CursorSdk = {
         | { cron: { schedule: string } }
         | { gitPullRequest: { repos: string[]; prAction: string } }
         | { gitCiCompleted: { repos: string[]; condition: string; branch: string } }
+        | { webhook: Record<string, never> }
       >;
       actions: Array<{ mcp: { server: string } } | { gitPr: Record<string, never> }>;
     },
