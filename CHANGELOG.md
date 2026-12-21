@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-21
+
+### 🚀 Features
+
+- *(loops)* Wake vendor-pr from alerts and stagger Monday (#185)
+
+### 🐛 Bug Fixes
+
+- *(ci)* Keep quality-loops in getSop and run unit tests on commit
+
 ## 2026-12-20
 
 ### 🚀 Features
