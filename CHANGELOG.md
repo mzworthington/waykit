@@ -11,6 +11,10 @@
 
 - *(ci)* Keep quality-loops in getSop and run unit tests on commit
 
+### ⚙️ Refactoring & Performance
+
+- *(ci)* Move dependabot check waiting into a tested script
+
 ## 2026-12-20
 
 ### 🚀 Features
