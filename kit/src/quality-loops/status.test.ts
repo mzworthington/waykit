@@ -125,7 +125,8 @@ describe('printLoopsStatus', () => {
     const lines: string[] = [];
     printLoopsStatus(report, (msg) => lines.push(msg), (msg) => lines.push(msg));
     const text = stripAnsi(lines.join('\n'));
-    assert.equal(report.rows.find((row) => row.id === 'work-picker')?.cron, '0 8 * * 1');
+    assert.equal(report.rows.find((row) => row.id === 'work-picker')?.cron, '0 10 * * 1');
+    assert.equal(report.rows.find((row) => row.id === 'vendor-pr')?.cron, '0 7 * * *');
     assert.equal(report.rows.some((row) => row.id === 'hygiene'), false);
     assert.match(text, /work-picker/);
     assert.match(text, /wk loops apply/);

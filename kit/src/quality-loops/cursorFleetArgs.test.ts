@@ -16,8 +16,11 @@ describe('cursor workflow provider args', () => {
 
     const vendorArgs = cursorWorkflowArgs(vendor);
     assert.deepEqual(vendorArgs.triggers, [
-      { gitPullRequest: { repos: ['mzworthington/archlens'], prAction: 'opened' } }
+      { webhook: {} },
+      { gitPullRequest: { repos: ['mzworthington/archlens'], prAction: 'opened' } },
+      { cron: { schedule: '0 7 * * *' } }
     ]);
+    assert.equal(vendorArgs.gitRepo, 'github.com/mzworthington/archlens');
     assert.deepEqual(vendorArgs.actions, [{ mcp: { server: 'GitHub' } }, { gitPr: {} }]);
     assert.equal(vendorArgs.disabledDefaultTools, undefined);
 

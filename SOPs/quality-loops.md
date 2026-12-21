@@ -40,7 +40,7 @@ Fingerprint tickets (`source:repo:stable-id`; RUM `source:<owning-repo>:rum:<hos
 
 ## Vendor PRs
 
-Merge-ready hygiene. Do not rewrite the lockfile. No auto-merge. The loop starts from a Dependabot security alert, a CodeQL alert, or a Dependabot security-update pull request. Skip a grouped Dependabot version bump. High alert with file and line: update the vendor PR or one draft keyed to the alert number (`dependabot|codeql:<repo>:<n>`). Duplicate tick updates that PR. Next: agent-security. Draft PR only. Noisy: comment why. Do not churn code.
+Merge-ready hygiene. Do not rewrite the lockfile. No auto-merge. The loop starts from a Dependabot security alert, a CodeQL alert, a Dependabot security-update pull request, a GitHub webhook hint, or a daily sweep of open alerts. Refresh the live alert; treat a webhook payload as a hint only. Skip a grouped Dependabot version bump. Dependabot alert with a patched version: update the vendor PR or one draft bump keyed to the alert number, including low and medium. High or critical CodeQL alert with file and line: update the vendor PR or one draft keyed to the alert number (`dependabot|codeql:<repo>:<n>`). Duplicate tick updates that PR. Next: agent-security. Draft PR only. Noisy: comment why. Do not churn code.
 
 ## Allowlist
 
@@ -56,7 +56,7 @@ Claim one Backlog or Todo ticket in `auto_play` or with an `override` label, no 
 
 ## Spend cap
 
-Cursor has no per-Automation token cap. Set a monthly Cloud Agent spend limit at [cursor.com/dashboard?tab=spending](https://cursor.com/dashboard?tab=spending). Cadence lives in [lists/quality-loop-automations.yaml](../lists/quality-loop-automations.yaml): `cron` (UTC) defaults to Monday 08:00 (`0 8 * * 1`); skip the hourly preset. Event loops use `skip_unless`. At most one item per run (`max_items_per_run: 1`). If `skip_unless` is not met, stop without Linear. `wk loops status` prints cron and the spending URL. `wk loops setup --write` writes `.waykit/loops.yaml` (never overwrites). `wk loops apply` creates or updates Automations from that DSL using the kit Pulumi program. `wk loops sync` records live UUIDs. Prompt bodies stay in the kit until a Waykit release. The repo does not hold Pulumi code.
+Cursor has no per-Automation token cap. Set a monthly Cloud Agent spend limit at [cursor.com/dashboard?tab=spending](https://cursor.com/dashboard?tab=spending). Cadence lives in [lists/quality-loop-automations.yaml](../lists/quality-loop-automations.yaml): filing loops Monday 08:00 (`0 8 * * 1`), hygiene Monday 09:00 (`0 9 * * 1`), work picker Monday 10:00 (`0 10 * * 1`); `vendor-pr` also sweeps daily at 07:00 (`0 7 * * *`). Skip the hourly preset. Event loops use `skip_unless`. At most one item per run (`max_items_per_run: 1`). If `skip_unless` is not met, stop without Linear. `wk loops status` prints cron and the spending URL. `wk loops setup --write` writes `.waykit/loops.yaml` (never overwrites). `wk loops apply` creates or updates Automations from that DSL using the kit Pulumi program. `wk loops sync` records live UUIDs. Prompt bodies stay in the kit until a Waykit release. The repo does not hold Pulumi code. After apply, copy the `vendor-pr` webhook URL from the Cursor Automation and point GitHub `dependabot_alert` and `code_scanning_alert` webhooks at it.
 
 ## Out of scope
 

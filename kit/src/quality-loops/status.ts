@@ -60,14 +60,20 @@ export function humanizeLoopCron(cron: string): string {
     month !== '*' ||
     dayOfWeek === undefined ||
     !/^\d{1,2}$/.test(minute) ||
-    !/^\d{1,2}$/.test(hour) ||
-    !/^[0-6]$/.test(dayOfWeek)
+    !/^\d{1,2}$/.test(hour)
   ) {
+    return cron;
+  }
+  const clock = `${hour.padStart(2, '0')}:${minute.padStart(2, '0')} UTC`;
+  if (dayOfWeek === '*') {
+    return `Daily ${clock}`;
+  }
+  if (!/^[0-6]$/.test(dayOfWeek)) {
     return cron;
   }
   const weekday = WEEKDAYS[Number(dayOfWeek)];
   if (weekday === undefined) return cron;
-  return `${weekday} ${hour.padStart(2, '0')}:${minute.padStart(2, '0')} UTC`;
+  return `${weekday} ${clock}`;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -109,19 +115,25 @@ export function packPresent(targetDir: string): boolean {
   return loopsDslPresent(targetDir);
 }
 
-function triggerLabel(loop: LoopsDslLoop): string {
-  switch (loop.trigger.kind) {
+function triggerKindLabel(kind: LoopsDslLoop['trigger']['kind']): string {
+  switch (kind) {
     case 'schedule':
       return 'Schedule';
     case 'git_ci_completed':
       return 'GitHub CI completed';
     case 'git_pull_request':
       return 'GitHub pull request opened';
+    case 'webhook':
+      return 'Webhook';
     default: {
-      const exhaustive: never = loop.trigger;
-      throw new Error(`unsupported trigger: ${JSON.stringify(exhaustive)}`);
+      const exhaustive: never = kind;
+      throw new Error(`unsupported trigger: ${String(exhaustive)}`);
     }
   }
+}
+
+function triggerLabel(loop: LoopsDslLoop): string {
+  return loop.triggers.map((trigger) => triggerKindLabel(trigger.kind)).join(' · ');
 }
 
 function rowState(recordedId: string | undefined, liveId: string | undefined, liveKnown: boolean): LoopsRowState {
@@ -153,7 +165,7 @@ export function reportLoopsStatus(opts: {
       id: item.id,
       name: item.name,
       trigger: triggerLabel(item),
-      cron: item.trigger.kind === 'schedule' ? item.trigger.cron : undefined,
+      cron: item.triggers.find((trigger) => trigger.kind === 'schedule')?.cron,
       maxItemsPerRun: item.maxItemsPerRun,
       mcp: item.tools,
       opensPr: item.opensPr,

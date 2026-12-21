@@ -19,6 +19,7 @@ export type VendorLoopInput =
       severity: VendorSeverity;
       file?: string;
       line?: number;
+      patchedVersion?: string;
       inScope?: boolean;
       noisy?: boolean;
       needsProductDecision?: boolean;
@@ -71,12 +72,15 @@ export function decideVendorLoop(input: VendorLoopInput): VendorLoopDecision {
   if (input.needsProductDecision) {
     return { action: 'comment', reason: 'product-decision', churnCode: false };
   }
-  if (input.severity === 'informational' || !FIX_SEVERITIES.has(input.severity)) {
+
+  const patchedVersion = input.patchedVersion?.trim() ?? '';
+  const dependabotBump = input.source === 'dependabot' && patchedVersion.length > 0;
+  if (!dependabotBump && (input.severity === 'informational' || !FIX_SEVERITIES.has(input.severity))) {
     return { action: 'comment', reason: 'informational', churnCode: false };
   }
 
   const hasLocation = Boolean(input.file) && typeof input.line === 'number' && input.line > 0;
-  if (!hasLocation) {
+  if (!dependabotBump && !hasLocation) {
     return { action: 'comment', reason: 'unclear-location', churnCode: false };
   }
   if (input.inScope === false) {

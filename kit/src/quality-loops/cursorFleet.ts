@@ -36,6 +36,7 @@ export type CursorWorkflowPlan = {
   gitRepo?: string;
   pullRequestRepos?: readonly string[];
   ciRepos?: readonly string[];
+  webhook?: boolean;
   mcpServers: readonly string[];
   opensPr: boolean;
   model: string;
@@ -54,6 +55,7 @@ export type CursorWorkflowArgs = {
     | { cron: { schedule: string } }
     | { gitPullRequest: { repos: readonly string[]; prAction: 'opened' } }
     | { gitCiCompleted: { repos: readonly string[]; condition: 'failure'; branch: 'main' } }
+    | { webhook: Record<string, never> }
   )[];
   actions: readonly ({ mcp: { server: string } } | { gitPr: Record<string, never> })[];
 };
@@ -76,23 +78,30 @@ export function fleetLogicalName(catalogId: string, repo: WorkspaceRepo | undefi
 }
 
 export function cursorWorkflowArgs(plan: CursorWorkflowPlan): CursorWorkflowArgs {
-  const triggers = plan.cron
-    ? [{ cron: { schedule: plan.cron } } as const]
-    : plan.ciRepos
-      ? [
-          {
-            gitCiCompleted: {
-              repos: plan.ciRepos,
-              condition: 'failure' as const,
-              branch: 'main' as const
-            }
-          }
-        ]
-      : [
-          {
-            gitPullRequest: { repos: plan.pullRequestRepos ?? [], prAction: 'opened' as const }
-          }
-        ];
+  const triggers: CursorWorkflowArgs['triggers'][number][] = [];
+  if (plan.webhook) {
+    triggers.push({ webhook: {} });
+  }
+  if (plan.ciRepos) {
+    triggers.push({
+      gitCiCompleted: {
+        repos: plan.ciRepos,
+        condition: 'failure',
+        branch: 'main'
+      }
+    });
+  }
+  if (plan.pullRequestRepos) {
+    triggers.push({
+      gitPullRequest: { repos: plan.pullRequestRepos, prAction: 'opened' }
+    });
+  }
+  if (plan.cron) {
+    triggers.push({ cron: { schedule: plan.cron } });
+  }
+  if (triggers.length === 0) {
+    throw new Error(`quality-loop ${plan.id} has no Cursor trigger`);
+  }
   const actions = [
     ...plan.mcpServers.map((server) => ({ mcp: { server } })),
     ...(plan.opensPr ? [{ gitPr: {} }] : [])
@@ -136,6 +145,18 @@ function planFor(
     opensPr: item.opensPr,
     model: item.model
   };
+  if (item.id === 'vendor-pr') {
+    if (!repo) {
+      throw new Error(`quality-loop ${item.id} needs a repository`);
+    }
+    plan.pullRequestRepos = [repo.slug];
+    plan.webhook = true;
+    plan.gitRepo = `github.com/${repo.slug}`;
+    if (item.cron) {
+      plan.cron = item.cron;
+    }
+    return plan;
+  }
   if (item.cron) {
     plan.cron = item.cron;
     if (repo) {
@@ -149,9 +170,6 @@ function planFor(
   switch (item.id) {
     case 'failed-check':
       plan.ciRepos = [repo.slug];
-      return plan;
-    case 'vendor-pr':
-      plan.pullRequestRepos = [repo.slug];
       return plan;
     default:
       throw new Error(`quality-loop ${item.id} has no Pulumi trigger mapping`);
@@ -207,24 +225,31 @@ function planFromDslLoop(
     opensPr: loop.opensPr,
     model: loop.model
   };
-  switch (loop.trigger.kind) {
-    case 'schedule':
-      plan.cron = loop.trigger.cron;
-      if (loop.scope === 'repo') {
+  for (const trigger of loop.triggers) {
+    switch (trigger.kind) {
+      case 'schedule':
+        plan.cron = trigger.cron;
+        if (loop.scope === 'repo') {
+          plan.gitRepo = `github.com/${repoSlug}`;
+        }
+        break;
+      case 'git_ci_completed':
+        plan.ciRepos = [repoSlug];
+        break;
+      case 'git_pull_request':
+        plan.pullRequestRepos = [repoSlug];
+        break;
+      case 'webhook':
+        plan.webhook = true;
         plan.gitRepo = `github.com/${repoSlug}`;
+        break;
+      default: {
+        const exhaustive: never = trigger;
+        throw new Error(`unsupported trigger: ${JSON.stringify(exhaustive)}`);
       }
-      return plan;
-    case 'git_ci_completed':
-      plan.ciRepos = [repoSlug];
-      return plan;
-    case 'git_pull_request':
-      plan.pullRequestRepos = [repoSlug];
-      return plan;
-    default: {
-      const exhaustive: never = loop.trigger;
-      throw new Error(`unsupported trigger: ${JSON.stringify(exhaustive)}`);
     }
   }
+  return plan;
 }
 
 export function planCursorAutomationsFromDsl(

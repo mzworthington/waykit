@@ -80,6 +80,36 @@ describe('renderLoopsDsl', () => {
     assert.equal(fleet.loops.some((item) => item.id === 'failed-check'), true);
     assert.equal(app.defaults.provider, 'grok-build');
     assert.equal(app.loops.find((item) => item.id === 'work-picker')?.model, 'grok-4.7');
+    assert.deepEqual(app.loops.find((item) => item.id === 'vendor-pr')?.triggers, [
+      { kind: 'webhook' },
+      { kind: 'git_pull_request', prAction: 'opened' },
+      { kind: 'schedule', cron: '0 7 * * *' }
+    ]);
+  });
+
+  it('reads a webhook trigger and a triggers list', () => {
+    const dsl = parseLoopsDsl(`
+version: 1
+repo: mzworthington/archlens
+defaults:
+  provider: grok-build
+  model: composer-2.5
+loops:
+  - id: vendor-pr
+    name: Keep Dependabot and CodeQL as vendor PRs
+    triggers:
+      - kind: webhook
+      - kind: git_pull_request
+        pr_action: opened
+    tools: [GitHub]
+    opens_pr: true
+    prompt: vendor-pr
+`);
+    assert.deepEqual(dsl.loops[0]?.triggers, [
+      { kind: 'webhook' },
+      { kind: 'git_pull_request', prAction: 'opened' }
+    ]);
+    assert.deepEqual(dsl.loops[0]?.trigger, { kind: 'webhook' });
   });
 
   it('writes provider grok-build on every rendered loop so a loop can pick its own provider', () => {

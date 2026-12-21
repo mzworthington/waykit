@@ -16,7 +16,7 @@ describe('cursor automation fleet', () => {
     assert.equal(sonar?.cron, '0 8 * * 1');
     assert.equal(sonar?.opensPr, false);
     assert.deepEqual(sonar?.mcpServers, ['SonarQube', 'Linear']);
-    assert.equal(hygiene?.cron, '0 8 * * 1');
+    assert.equal(hygiene?.cron, '0 9 * * 1');
     assert.equal(hygiene?.opensPr, false);
     assert.equal(scout?.cron, '0 8 * * 1');
     assert.equal(rum?.cron, '0 8 * * 1');
@@ -28,11 +28,13 @@ describe('cursor automation fleet', () => {
       const vendor = plan.find((item) => item.id === `vendor-pr-${repo.name}`);
       const failed = plan.find((item) => item.id === `failed-check-${repo.name}`);
       const lighthouse = plan.find((item) => item.id === `lighthouse-drop-${repo.name}`);
-      assert.equal(picker?.cron, '0 8 * * 1');
+      assert.equal(picker?.cron, '0 10 * * 1');
       assert.equal(picker?.gitRepo, `github.com/${repo.slug}`);
       assert.equal(picker?.opensPr, true);
       assert.deepEqual(vendor?.pullRequestRepos, [repo.slug]);
-      assert.equal(vendor?.cron, undefined);
+      assert.equal(vendor?.cron, '0 7 * * *');
+      assert.equal(vendor?.webhook, true);
+      assert.equal(vendor?.gitRepo, `github.com/${repo.slug}`);
       assert.equal(vendor?.opensPr, true);
       assert.deepEqual(failed?.ciRepos, [repo.slug]);
       assert.equal(failed?.opensPr, false);

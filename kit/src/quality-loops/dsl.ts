@@ -12,13 +12,14 @@ export type LoopProvider = (typeof LOOP_PROVIDERS)[number];
 export const LOOP_SCOPES = ['repo', 'fleet'] as const;
 export type LoopScope = (typeof LOOP_SCOPES)[number];
 
-export const LOOP_TRIGGER_KINDS = ['schedule', 'git_ci_completed', 'git_pull_request'] as const;
+export const LOOP_TRIGGER_KINDS = ['schedule', 'git_ci_completed', 'git_pull_request', 'webhook'] as const;
 export type LoopTriggerKind = (typeof LOOP_TRIGGER_KINDS)[number];
 
 export type LoopTrigger =
   | { kind: 'schedule'; cron: string }
   | { kind: 'git_ci_completed'; condition: 'failure'; branch: 'main' }
-  | { kind: 'git_pull_request'; prAction: 'opened' };
+  | { kind: 'git_pull_request'; prAction: 'opened' }
+  | { kind: 'webhook' };
 
 export type LoopsDslDefaults = {
   provider: LoopProvider;
@@ -33,6 +34,7 @@ export type LoopsDslLoop = {
   model: string;
   scope: LoopScope;
   trigger: LoopTrigger;
+  triggers: readonly LoopTrigger[];
   tools: readonly string[];
   opensPr: boolean;
   maxItemsPerRun: number;
@@ -90,7 +92,9 @@ function parseTrigger(value: unknown, index: number): LoopTrigger {
   }
   const kind = stringField(value, 'kind', `loops DSL loops[${index}].trigger`);
   if (!isTriggerKind(kind)) {
-    throw new Error(`loops DSL loops[${index}].trigger.kind must be schedule|git_ci_completed|git_pull_request`);
+    throw new Error(
+      `loops DSL loops[${index}].trigger.kind must be schedule|git_ci_completed|git_pull_request|webhook`
+    );
   }
   switch (kind) {
     case 'schedule':
@@ -110,11 +114,23 @@ function parseTrigger(value: unknown, index: number): LoopTrigger {
       }
       return { kind, prAction };
     }
+    case 'webhook':
+      return { kind };
     default: {
       const exhaustive: never = kind;
       throw new Error(`unsupported trigger kind: ${String(exhaustive)}`);
     }
   }
+}
+
+function parseTriggers(value: Record<string, unknown>, index: number): LoopTrigger[] {
+  if (value.triggers !== undefined) {
+    if (!Array.isArray(value.triggers) || value.triggers.length === 0) {
+      throw new Error(`loops DSL loops[${index}].triggers must be a non-empty list`);
+    }
+    return value.triggers.map((item, triggerIndex) => parseTrigger(item, index));
+  }
+  return [parseTrigger(value.trigger, index)];
 }
 
 function parseLoop(
@@ -147,13 +163,19 @@ function parseLoop(
   if (typeof maxItems !== 'number' || !Number.isInteger(maxItems) || maxItems < 1) {
     throw new Error(`loops DSL loops[${index}].max_items_per_run must be a positive integer`);
   }
+  const triggers = parseTriggers(value, index);
+  const trigger = triggers[0];
+  if (!trigger) {
+    throw new Error(`loops DSL loops[${index}] needs a trigger`);
+  }
   return {
     id: stringField(value, 'id', `loops DSL loops[${index}]`),
     name: stringField(value, 'name', `loops DSL loops[${index}]`),
     provider: canonicalProvider(providerRaw),
     model: optionalString(value, 'model') ?? defaults.model,
     scope: scopeRaw,
-    trigger: parseTrigger(value.trigger, index),
+    trigger,
+    triggers,
     tools,
     opensPr: value.opens_pr === true,
     maxItemsPerRun: maxItems,
@@ -209,17 +231,50 @@ export function loopsDslPresent(targetDir: string): boolean {
   return fs.existsSync(path.join(targetDir, LOOPS_DSL_REL));
 }
 
-function triggerFromCatalog(item: QualityLoopAutomation): LoopTrigger {
+function triggersFromCatalog(item: QualityLoopAutomation): LoopTrigger[] {
+  if (item.id === 'vendor-pr') {
+    const triggers: LoopTrigger[] = [
+      { kind: 'webhook' },
+      { kind: 'git_pull_request', prAction: 'opened' }
+    ];
+    if (item.cron) {
+      triggers.push({ kind: 'schedule', cron: item.cron });
+    }
+    return triggers;
+  }
   if (item.cron) {
-    return { kind: 'schedule', cron: item.cron };
+    return [{ kind: 'schedule', cron: item.cron }];
   }
   switch (item.id) {
     case 'failed-check':
-      return { kind: 'git_ci_completed', condition: 'failure', branch: 'main' };
-    case 'vendor-pr':
-      return { kind: 'git_pull_request', prAction: 'opened' };
+      return [{ kind: 'git_ci_completed', condition: 'failure', branch: 'main' }];
     default:
       throw new Error(`quality-loop ${item.id} has no trigger mapping`);
+  }
+}
+
+function triggerFromCatalog(item: QualityLoopAutomation): LoopTrigger {
+  const trigger = triggersFromCatalog(item)[0];
+  if (!trigger) {
+    throw new Error(`quality-loop ${item.id} has no trigger mapping`);
+  }
+  return trigger;
+}
+
+function renderTrigger(trigger: LoopTrigger): Record<string, unknown> {
+  switch (trigger.kind) {
+    case 'schedule':
+      return { kind: 'schedule', cron: trigger.cron };
+    case 'git_ci_completed':
+      return { kind: 'git_ci_completed', condition: trigger.condition, branch: trigger.branch };
+    case 'git_pull_request':
+      return { kind: 'git_pull_request', pr_action: trigger.prAction };
+    case 'webhook':
+      return { kind: 'webhook' };
+    default: {
+      const exhaustive: never = trigger;
+      throw new Error(`unsupported trigger: ${JSON.stringify(exhaustive)}`);
+    }
   }
 }
 
@@ -232,20 +287,20 @@ function includeCatalogLoop(item: QualityLoopAutomation, repo: string): boolean 
 
 export function renderLoopsDsl(catalog: QualityLoopCatalog, repo: string): string {
   const loops = catalog.automations.filter((item) => includeCatalogLoop(item, repo)).map((item) => {
+    const triggers = triggersFromCatalog(item);
     const row: Record<string, unknown> = {
       id: item.id,
       name: item.name,
       provider: 'grok-build',
-      trigger:
-        item.cron !== undefined
-          ? { kind: 'schedule', cron: item.cron }
-          : item.id === 'failed-check'
-            ? { kind: 'git_ci_completed', condition: 'failure', branch: 'main' }
-            : { kind: 'git_pull_request', pr_action: 'opened' },
       tools: [...item.mcp],
       opens_pr: item.opensPr,
       prompt: item.id
     };
+    if (triggers.length === 1 && triggers[0]) {
+      row.trigger = renderTrigger(triggers[0]);
+    } else {
+      row.triggers = triggers.map((trigger) => renderTrigger(trigger));
+    }
     if (item.repo === 'none') {
       row.scope = 'fleet';
     }

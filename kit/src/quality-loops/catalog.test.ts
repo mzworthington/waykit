@@ -162,11 +162,11 @@ describe('kit quality-loop catalog', () => {
     assert.equal(catalog.dashboard.spending, 'https://cursor.com/dashboard?tab=spending');
     for (const item of catalog.automations) {
       assert.equal(item.maxItemsPerRun, 1, item.id);
-      const scheduled = item.trigger === 'Schedule';
+      const scheduled = item.trigger === 'Schedule' || Boolean(item.cron);
       if (scheduled) {
         assert.match(item.cron ?? '', /^\S+ \S+ \S+ \S+ \S+$/, item.id);
-      } else {
-        assert.equal(item.cron, undefined, item.id);
+      }
+      if (item.trigger !== 'Schedule') {
         assert.ok(item.skipUnless && item.skipUnless.length > 0, item.id);
       }
     }
@@ -174,20 +174,22 @@ describe('kit quality-loop catalog', () => {
     const vendor = catalog.automations.find((item) => item.id === 'vendor-pr');
     assert.equal(vendor?.trigger, 'GitHub Dependabot or CodeQL alert, or security-update pull request');
     assert.equal(vendor?.opensPr, true);
+    assert.equal(vendor?.cron, '0 7 * * *');
     assert.equal(
       vendor?.skipUnless,
-      'the event is a Dependabot security alert, a CodeQL alert, or a Dependabot security-update pull request'
+      'the event is a Dependabot security alert, a CodeQL alert, a Dependabot security-update pull request, or a daily sweep with an open alert'
     );
-    assert.equal(catalog.automations.find((item) => item.id === 'work-picker')?.cron, '0 8 * * 1');
+    assert.equal(catalog.automations.find((item) => item.id === 'work-picker')?.cron, '0 10 * * 1');
   });
 
-  it('defaults scheduled loops to once a week on Monday 08:00 UTC', () => {
+  it('files on Monday 08:00, hygiene at 09:00, and plays at 10:00 UTC', () => {
     const catalog = loadQualityLoopCatalog(kitRoot);
-    const weekly = '0 8 * * 1';
-    for (const item of catalog.automations) {
-      if (item.trigger !== 'Schedule') continue;
-      assert.equal(item.cron, weekly, item.id);
+    for (const id of ['scheduled-scout', 'lighthouse-drop', 'rum-break', 'sonar-finding']) {
+      assert.equal(catalog.automations.find((item) => item.id === id)?.cron, '0 8 * * 1', id);
     }
+    assert.equal(catalog.automations.find((item) => item.id === 'hygiene')?.cron, '0 9 * * 1');
+    assert.equal(catalog.automations.find((item) => item.id === 'work-picker')?.cron, '0 10 * * 1');
+    assert.equal(catalog.automations.find((item) => item.id === 'vendor-pr')?.cron, '0 7 * * *');
   });
 
   it('pins filing loops to Composer 2.5 and code-writing loops to Grok 4.7', () => {

@@ -18,6 +18,7 @@ export function providerTriggers(
   | { cron: { schedule: string } }
   | { gitPullRequest: { repos: string[]; prAction: string } }
   | { gitCiCompleted: { repos: string[]; condition: string; branch: string } }
+  | { webhook: Record<string, never> }
 > {
   return triggers.map((trigger) => {
     if ("cron" in trigger) {
@@ -39,6 +40,9 @@ export function providerTriggers(
           prAction: trigger.gitPullRequest.prAction
         }
       };
+    }
+    if ("webhook" in trigger) {
+      return { webhook: {} };
     }
     const exhaustive: never = trigger;
     throw new Error(`unsupported trigger: ${JSON.stringify(exhaustive)}`);

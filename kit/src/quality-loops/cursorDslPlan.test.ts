@@ -23,7 +23,11 @@ describe('planCursorAutomationsFromDsl', () => {
     assert.match(failed?.prompt ?? '', /File or update one Bug ticket/);
     const picker = plan.find((item) => item.id === 'work-picker');
     assert.equal(picker?.model, 'grok-4.7');
-    assert.equal(picker?.cron, '0 8 * * 1');
+    assert.equal(picker?.cron, '0 10 * * 1');
+    const vendor = plan.find((item) => item.id === 'vendor-pr');
+    assert.equal(vendor?.cron, '0 7 * * *');
+    assert.equal(vendor?.webhook, true);
+    assert.deepEqual(vendor?.pullRequestRepos, ['mzworthington/archlens']);
     assert.equal(picker?.gitRepo, 'github.com/mzworthington/archlens');
   });
 });

@@ -85,6 +85,24 @@ describe('vendor PR loop (Dependabot / CodeQL)', () => {
     assert.equal(again.fingerprint, first.fingerprint);
   });
 
+  it('opens a draft bump for a Dependabot alert that has a patched version and no source line', () => {
+    assert.deepEqual(
+      decideVendorLoop(
+        alert({
+          source: 'dependabot',
+          alertNumber: 25,
+          severity: 'low',
+          patchedVersion: '11.0.10'
+        })
+      ),
+      {
+        action: 'open-draft-pr',
+        fingerprint: 'dependabot:waykit:25',
+        autoMerge: false
+      }
+    );
+  });
+
   it('comments why and does not churn code when the finding is not a scoped high or critical fix', () => {
     const cases: Array<{
       input: Parameters<typeof alert>[0];
@@ -140,6 +158,9 @@ describe('vendor PR catalog (SOP and Automation prompt)', () => {
     assert.match(prompt, /Noisy or product-decision findings: comment why and do not churn code/);
     assert.match(prompt, /No auto-merge/);
     assert.match(prompt, /Do not rewrite Actions pins from tags to SHAs/);
+    assert.match(prompt, /patched version/);
+    assert.match(sop, /webhook/);
+    assert.match(sop, /daily sweep/);
     assert.match(sop, /grouped Dependabot version bump/i);
     assert.match(sop, /agent-security/);
     assert.match(prompt, /grouped Dependabot version bump/i);
