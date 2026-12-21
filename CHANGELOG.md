@@ -5,6 +5,7 @@
 ### 🚀 Features
 
 - *(loops)* Wake vendor-pr from alerts and stagger Monday (#185)
+- Improve pipelines for waykit
 
 ### 🐛 Bug Fixes
 
