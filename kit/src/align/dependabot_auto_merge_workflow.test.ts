@@ -58,4 +58,18 @@ describe('dependabot auto-merge workflow', () => {
       assert.doesNotMatch(raw, /python3 - <</);
     }
   });
+
+  it('waits and squash-merges through the tested shell script', () => {
+    for (const filePath of workflowPaths) {
+      const raw = fs.readFileSync(filePath, 'utf8');
+      const parsed = parseYaml(raw) as AutoMergeWorkflow;
+      const steps = parsed.jobs?.automerge?.steps ?? [];
+      const merge = steps.find((step) => step.name === 'Wait for checks and squash-merge');
+      assert.ok(merge, `${filePath} waits for checks`);
+      assert.equal(merge?.run, 'bash .github/scripts/dependabot_automerge.sh');
+      assert.equal(merge?.env?.PR_URL, '${{ github.event.pull_request.html_url }}');
+      assert.doesNotMatch(raw, /\bgh pr merge\b/);
+      assert.doesNotMatch(raw, /\bjq\b/);
+    }
+  });
 });

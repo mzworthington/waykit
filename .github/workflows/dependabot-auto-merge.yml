@@ -4,7 +4,7 @@ name: Dependabot auto-merge
 # reported check has passed. Production, GitHub Actions, and mixed groups stay
 # manual. pull_request_target runs this policy from the base branch so a pull
 # request cannot rewrite the merge rules. Check out the base SHA only; never
-# the pull request head. Eligibility lives in the tested script, not in YAML.
+# the pull request head. Eligibility and merge policy live in tested scripts, not in YAML.
 
 on:
   pull_request_target:
@@ -52,46 +52,4 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_URL: ${{ github.event.pull_request.html_url }}
-        run: |
-          set -euo pipefail
-          echo "Waiting for checks on $PR_URL"
-
-          other_checks() {
-            gh pr checks "$PR_URL" --json name,bucket,workflow \
-              | jq '[.[] | select(.workflow != "Dependabot auto-merge" and .name != "automerge")]'
-          }
-
-          checks_json="[]"
-          for attempt in $(seq 1 30); do
-            checks_json="$(other_checks || echo '[]')"
-            if [ "$checks_json" != "[]" ]; then
-              break
-            fi
-            echo "No checks reported yet (attempt $attempt/30)"
-            sleep 10
-          done
-
-          if [ "$checks_json" = "[]" ]; then
-            echo "No checks appeared; refusing to merge"
-            exit 1
-          fi
-
-          for attempt in $(seq 1 360); do
-            checks_json="$(other_checks)"
-            echo "$checks_json" | jq -r '.[] | "\(.bucket)\t\(.name)"'
-            fail_count="$(echo "$checks_json" | jq '[.[] | select(.bucket == "fail" or .bucket == "cancel")] | length')"
-            pending_count="$(echo "$checks_json" | jq '[.[] | select(.bucket == "pending")] | length')"
-            if [ "$fail_count" -gt 0 ]; then
-              echo "Checks did not all pass; leaving pull request open"
-              exit 0
-            fi
-            if [ "$pending_count" -eq 0 ]; then
-              gh pr merge --squash "$PR_URL"
-              exit 0
-            fi
-            echo "Checks still pending (attempt $attempt/360)"
-            sleep 15
-          done
-
-          echo "Timed out waiting for checks"
-          exit 1
+        run: bash .github/scripts/dependabot_automerge.sh
