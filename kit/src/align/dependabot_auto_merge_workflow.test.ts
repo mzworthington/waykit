@@ -17,6 +17,7 @@ type WorkflowStep = {
   run?: string;
   if?: string;
   env?: Record<string, string>;
+  with?: Record<string, string | boolean>;
 };
 
 type AutoMergeWorkflow = {
@@ -30,34 +31,31 @@ type AutoMergeWorkflow = {
 };
 
 describe('dependabot auto-merge workflow', () => {
-  it('never checks out repository code in the privileged pull_request_target job', () => {
+  it('checks out only the base SHA in the privileged pull_request_target job', () => {
     for (const filePath of workflowPaths) {
       const raw = fs.readFileSync(filePath, 'utf8');
       const parsed = parseYaml(raw) as AutoMergeWorkflow;
       assert.ok(parsed.on?.pull_request_target, `${filePath} stays on pull_request_target`);
       assert.match(parsed.jobs?.automerge?.if ?? '', /dependabot\[bot\]/);
       const steps = parsed.jobs?.automerge?.steps ?? [];
-      assert.equal(
-        steps.some((step) => (step.uses ?? '').startsWith('actions/checkout@')),
-        false,
-        `${filePath} must not check out code under pull_request_target`,
-      );
-      assert.doesNotMatch(raw, /actions\/checkout@/);
+      const checkout = steps.find((step) => (step.uses ?? '').startsWith('actions/checkout@'));
+      assert.ok(checkout, `${filePath} checks out the trusted base commit`);
+      assert.equal(checkout?.with?.ref, '${{ github.event.pull_request.base.sha }}');
+      assert.equal(checkout?.with?.['persist-credentials'], false);
+      assert.doesNotMatch(raw, /github\.event\.pull_request\.head\.sha/);
+      assert.doesNotMatch(raw, /allow-unsafe-pr-checkout/);
     }
   });
 
-  it('reads the uv manifest from the base commit through the Contents API', () => {
+  it('runs eligibility from a tested script instead of inline Python', () => {
     for (const filePath of workflowPaths) {
       const raw = fs.readFileSync(filePath, 'utf8');
       const parsed = parseYaml(raw) as AutoMergeWorkflow;
       const steps = parsed.jobs?.automerge?.steps ?? [];
-      const fetch = steps.find((step) => step.name === 'Fetch base-branch pyproject for uv manifests');
-      assert.ok(fetch, `${filePath} fetches the base-branch uv manifest`);
-      assert.equal(fetch?.if, "steps.metadata.outputs.package-ecosystem == 'uv'");
-      assert.equal(fetch?.env?.BASE_SHA, '${{ github.event.pull_request.base.sha }}');
-      assert.match(fetch?.run ?? '', /application\/vnd\.github\.raw\+json/);
-      assert.match(fetch?.run ?? '', /contents\//);
-      assert.match(fetch?.run ?? '', /BASE_SHA/);
+      const eligible = steps.find((step) => step.name === 'Decide whether this pull request is development-only');
+      assert.ok(eligible, `${filePath} decides eligibility`);
+      assert.equal(eligible?.run, 'python3 .github/scripts/dependabot_eligibility.py');
+      assert.doesNotMatch(raw, /python3 - <</);
     }
   });
 });

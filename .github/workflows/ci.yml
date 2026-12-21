@@ -39,6 +39,9 @@ jobs:
           tar -xzf actionlint.tgz actionlint
           ./actionlint -color
 
+      - name: Test pipeline scripts
+        run: python3 -m unittest discover -s .github/scripts -p 'test_*.py'
+
       - name: Install pnpm
         uses: pnpm/action-setup@v6
 

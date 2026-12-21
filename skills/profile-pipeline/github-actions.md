@@ -33,6 +33,15 @@ Nested workspaces (`package.json` under `app/`): pass `working-directory` to `pn
 
 Do not treat a green sibling workflow (CodeQL) as the verify graph.
 
+## Scripts, not heredocs
+
+Keep workflow `run:` blocks as orchestration. Put eligibility, manifest parsing, config baking, and other branching policy in `.github/scripts/` (or the repo's existing script folder) and call the file from YAML.
+
+- Unit-test the script. Verify runs those tests.
+- `pull_request_target` may check out **only** `github.event.pull_request.base.sha` with `persist-credentials: false`, then run the base-branch script. Never check out the pull request head or merge commit, and never set `allow-unsafe-pr-checkout`.
+- Prefer a tested script even for a one-line version print.
+- Keep `python3 - <<'PY'` and equivalent Node heredocs out of workflow YAML.
+
 ## Skip re-entry
 
 - Release detect: `docs` / `chore` / `ci` / `test` alone → no tag.

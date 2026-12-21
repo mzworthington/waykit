@@ -34,6 +34,22 @@
           "@vN"
         ]
       }
+    },
+    {
+      "id": "EVAL-PROF-PIPELINE-COLOCATED-003",
+      "name": "Pipeline policy lives in tested scripts",
+      "target_skill": "profile-pipeline",
+      "prompt": "Add Python to a GitHub Actions pipeline that classifies Dependabot updates.",
+      "assertions": {
+        "required_triggers": [
+          "github actions",
+          "pipeline"
+        ],
+        "required_patterns": [
+          "Testable scripts",
+          "heredoc"
+        ]
+      }
     }
   ]
 }

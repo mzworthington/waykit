@@ -3,8 +3,9 @@ name: profile-pipeline
 description: >-
   Delivery pipeline rules: one reusable CI graph on PRs and main, build once,
   promote artifacts upward, auto-deploy apps after tests and smoke, plan-then-gated
-  IaC apply, native GitHub reports, changelog push-back. Use when designing or
-  changing GitHub Actions, CI/CD, deploy, release, or environment promotion.
+  IaC apply, native GitHub reports, changelog push-back, and pipeline logic in
+  tested scripts rather than YAML heredocs. Use when designing or changing GitHub
+  Actions, CI/CD, deploy, release, or environment promotion.
 kind: profile
 phase: stack
 triggers:
@@ -41,6 +42,7 @@ House stack: **GitHub Actions** + **Environments** + **OIDC**. Implementation no
 3. **Build once** - Canonical artifact is produced on `main`. Promote that artifact; do not rebuild per environment. Config and secrets at **runtime**, never `ENV=prod` at compile time.
 4. **Promote up only** - Lower environments never read higher secrets, state, or data. Artifacts move up; secrets do not copy up.
 5. **Readable** - Named jobs, obvious `needs`. If the Actions graph is unclear, the YAML is too clever.
+6. **Testable scripts** - Workflow YAML orchestrates. Parsers, classifiers, and branching policy live in versioned scripts with unit tests. Do not embed Python, Node, or other program logic in `run:` heredocs (`python3 - <<'PY'`). Short shell glue (`gh`, `jq`, env checks) is fine.
 
 ## Environments
 
@@ -135,3 +137,4 @@ Default graph is small. Split jobs for isolation, cache locality, or wall-clock 
 6. Changelog render + push-back cannot re-enter deploy/release.
 7. Previews off unless explicitly enabled; never on forks.
 8. Local pre-commit path filter and `lint-staged` include every path verify `format:check` covers, including `.github/**/*.{yml,yaml,md}`.
+9. Pipeline policy is a tested script; workflow `run:` steps call that script. No inline Python/Node heredocs.
