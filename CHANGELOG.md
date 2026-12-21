@@ -10,6 +10,7 @@
 ### 🐛 Bug Fixes
 
 - *(ci)* Keep quality-loops in getSop and run unit tests on commit
+- *(security)* Use trustedBin for pulumi and pin dependabot-auto-merge actions
 
 ### ⚙️ Refactoring & Performance
 
