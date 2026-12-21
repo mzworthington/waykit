@@ -39,7 +39,7 @@ Husky `.husky/commit-msg` (and `wk commit-msg`) reject a non-conventional **comm
 | Typecheck | `pnpm typecheck` |
 | Unit tests | `pnpm test` / `pnpm test:ci` |
 | Waykit gate | `pnpm wk check` (boundaries, audit, layout, EDD routing thresholds, context budget) |
-| Pre-commit | Husky: audit, validate, verify (skill layout + role line budget), **measure-context**, ontology, typecheck, mermaid |
+| Pre-commit | Husky: audit, validate, verify (skill layout + role line budget), **measure-context**, ontology, typecheck, **unit tests**, mermaid |
 | Commit message | Husky `commit-msg` → `wk commit-msg`; PR title checked in Verify |
 
 ## Docs and ADRs

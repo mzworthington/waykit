@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import {
   getPhilosophySection,
   getSop,
+  MAX_SOP_CHARS,
   getHandover,
   getKitEntity,
   getKitRelated,
@@ -105,6 +106,11 @@ describe("kit-knowledge", () => {
     assert.match(sop!.body, /INVEST/);
     assert.match(sop!.body, /Done/);
     assert.match(sop!.body, /Canceled/);
+    const raw = fs.readFileSync(path.join(kitRoot, "SOPs", "quality-loops.md"), "utf8");
+    assert.ok(
+      raw.length <= MAX_SOP_CHARS,
+      `quality-loops is ${raw.length} chars; getSop cap is ${MAX_SOP_CHARS}`
+    );
     assert.ok(!sop!.body.includes("…truncated"), "quality-loops must fit getSop without truncation");
   });
 
@@ -143,6 +149,11 @@ describe("kit-knowledge", () => {
     assert.match(sop!.body, /cursor\.conversation\.id/);
     assert.match(sop!.body, /Cloud Agent/);
     assert.doesNotMatch(sop!.body, /signoz-ingestion-key=[A-Za-z0-9_-]{8,}/);
+    const raw = fs.readFileSync(path.join(kitRoot, "SOPs", "coding-agent-observability.md"), "utf8");
+    assert.ok(
+      raw.length <= MAX_SOP_CHARS,
+      `coding-agent-observability is ${raw.length} chars; getSop cap is ${MAX_SOP_CHARS}`
+    );
     assert.ok(!sop!.body.includes("…truncated"), "coding-agent-observability must fit getSop without truncation");
   });
 
@@ -159,6 +170,11 @@ describe("kit-knowledge", () => {
     assert.match(sop!.body, /Do not create issues while the sonar profile is on/);
     assert.match(sop!.body, /\|\s*BUG\s*\|\s*Bug\s*\|/);
     assert.match(sop!.body, /Do \*\*not\*\* open a PR/);
+    const raw = fs.readFileSync(path.join(kitRoot, "SOPs", "sonarqube-findings.md"), "utf8");
+    assert.ok(
+      raw.length <= MAX_SOP_CHARS,
+      `sonarqube-findings is ${raw.length} chars; getSop cap is ${MAX_SOP_CHARS}`
+    );
     assert.ok(!sop!.body.includes("…truncated"), "sonarqube-findings must fit getSop without truncation");
   });
 

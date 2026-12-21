@@ -37,7 +37,7 @@ export interface PhilosophySection {
 const MAX_EXCERPT = 600;
 const MAX_HITS = 8;
 /** quality-loops, sonarqube-findings, and coding-agent-observability must still fit (see knowledge.test.ts). */
-const MAX_SOP_CHARS = 5200;
+export const MAX_SOP_CHARS = 6400;
 
 export function resolveKitRoot(env: NodeJS.ProcessEnv = process["env"]): string {
   if (env.KIT_ROOT && env.KIT_ROOT.trim()) {

@@ -27,6 +27,11 @@ describe('husky pre-commit', () => {
     const hook = fs.readFileSync(path.join(repoDir, '.husky/pre-commit'), 'utf8');
     assert.match(hook, /bin\/kit" eval$/m);
   });
+
+  it('runs unit tests so getSop size and catalog regressions fail before CI', () => {
+    const hook = fs.readFileSync(path.join(repoDir, '.husky/pre-commit'), 'utf8');
+    assert.match(hook, /\(cd "\$\{REPO_DIR\}" && pnpm test\)/);
+  });
 });
 
 describe('husky commit-msg', () => {
