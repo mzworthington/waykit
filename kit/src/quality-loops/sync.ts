@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { stringify as stringifyYaml } from 'yaml';
+import { trustedBin, trustedSpawnEnv } from '../shared/trusted_bin.js';
 import type { QualityLoopCatalog } from './catalog.js';
 import { fleetLogicalName, WORKSPACE_REPOS, type WorkspaceRepo } from './cursorFleet.js';
 import { loadLoopsDsl, loopsDslPresent } from './dsl.js';
@@ -22,19 +23,26 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
-export function readLiveWorkflows(targetDir: string, kitRoot = targetDir): LiveWorkflow[] | undefined {
+export function readLiveWorkflows(
+  targetDir: string,
+  kitRoot = targetDir,
+  pulumiBin = trustedBin('pulumi')
+): LiveWorkflow[] | undefined {
   const cwd = kitCursorPulumiDir(kitRoot);
   if (!fs.existsSync(path.join(cwd, 'Pulumi.yaml'))) return undefined;
+  const env = trustedSpawnEnv();
   if (loopsDslPresent(targetDir)) {
     const stackName = loopsStackName(loadLoopsDsl(targetDir).repo);
-    spawnSync('pulumi', ['stack', 'select', stackName], {
+    spawnSync(pulumiBin, ['stack', 'select', stackName], {
       cwd,
-      encoding: 'utf8'
+      encoding: 'utf8',
+      env
     });
   }
-  const exported = spawnSync('pulumi', ['stack', 'export'], {
+  const exported = spawnSync(pulumiBin, ['stack', 'export'], {
     cwd,
     encoding: 'utf8',
+    env,
     maxBuffer: 16 * 1024 * 1024
   });
   if (exported.status !== 0 || !exported.stdout) return undefined;

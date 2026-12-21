@@ -101,16 +101,10 @@ cat "${exportPath}"
 `
     );
     fs.chmodSync(path.join(bin, 'pulumi'), 0o755);
-    const previous = process.env.PATH;
-    process.env.PATH = `${bin}${path.delimiter}${previous ?? ''}`;
-    try {
-      const live = readLiveWorkflows(kitRootFake);
-      assert.equal(live?.length, 1);
-      assert.equal(live?.[0]?.logicalName, 'sonar-finding');
-      assert.equal(live?.[0]?.id, 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb');
-    } finally {
-      process.env.PATH = previous;
-    }
+    const live = readLiveWorkflows(kitRootFake, kitRootFake, path.join(bin, 'pulumi'));
+    assert.equal(live?.length, 1);
+    assert.equal(live?.[0]?.logicalName, 'sonar-finding');
+    assert.equal(live?.[0]?.id, 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb');
   });
 
   it('reads live workflows from the kit stack even when the repo still has a leftover Pulumi tree', () => {
@@ -188,15 +182,9 @@ exit 1
 `
     );
     fs.chmodSync(path.join(bin, 'pulumi'), 0o755);
-    const previous = process.env.PATH;
-    process.env.PATH = `${bin}${path.delimiter}${previous ?? ''}`;
-    try {
-      const live = readLiveWorkflows(targetDir, kitRootFake);
-      assert.equal(live?.length, 1);
-      assert.equal(live?.[0]?.logicalName, 'failed-check');
-      assert.equal(live?.[0]?.id, 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa');
-    } finally {
-      process.env.PATH = previous;
-    }
+    const live = readLiveWorkflows(targetDir, kitRootFake, path.join(bin, 'pulumi'));
+    assert.equal(live?.length, 1);
+    assert.equal(live?.[0]?.logicalName, 'failed-check');
+    assert.equal(live?.[0]?.id, 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa');
   });
 });
