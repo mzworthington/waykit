@@ -15,7 +15,7 @@
     "@astrojs/react": "7.1.9",
     "astro": "7.4.13",
     "d3": "7.9.2",
-    "mermaid": "12.3.0",
+    "mermaid": "13.0.0",
     "posthog-js": "1.451.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",
