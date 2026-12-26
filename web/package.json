@@ -12,11 +12,11 @@
     "test:mermaid": "vitest run src/components/MermaidPreview.test.ts"
   },
   "dependencies": {
-    "@astrojs/react": "7.1.9",
-    "astro": "7.4.13",
+    "@astrojs/react": "7.1.10",
+    "astro": "7.5.2",
     "d3": "7.9.2",
     "mermaid": "12.3.0",
-    "posthog-js": "1.451.2",
+    "posthog-js": "1.467.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-markdown": "10.1.0",
