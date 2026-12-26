@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-26
+
+### 🧰 Maintenance & Dependencies
+
+- *(deps)* Bump es-toolkit (#189)
+
 ## 2026-12-21
 
 ### 🚀 Features
