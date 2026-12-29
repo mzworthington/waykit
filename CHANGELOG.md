@@ -5,6 +5,7 @@
 ### 🧰 Maintenance & Dependencies
 
 - *(deps-dev)* Bump the npm-dev-minor-patch group across 1 directory with 9 updates (#186)
+- *(deps)* Bump the npm-prod-minor-patch group across 1 directory with 4 updates (#187)
 
 ## 2026-12-26
 
