@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-29
+
+### 🧰 Maintenance & Dependencies
+
+- *(deps-dev)* Bump the npm-dev-minor-patch group across 1 directory with 9 updates (#186)
+
 ## 2026-12-26
 
 ### 🧰 Maintenance & Dependencies
