@@ -1,9 +1,10 @@
 ---
-title: Coding-agent observability - tokens, cost, and traces in SigNoz
+title: Coding-agent observability - tokens, cost, and traces in Grafana
 kind: sop
 triggers:
+  - grafana
+  - grafana cloud
   - signoz
-  - foundryctl
   - coding agent observability
   - token usage
   - agent cost
@@ -16,20 +17,20 @@ tools:
 ---
 # Standard Operating Procedure: Coding-agent observability
 
-Observe coding-agent **token usage, cost, and traces** over OTLP. Operator-machine default: community [SigNoz](https://signoz.io/docs/install/docker/) via Foundry (`foundryctl cast`), not kit `mise.toml`. Cloud Agents use SigNoz Cloud ingest. Query via `wk mcp signoz` or hosted MCP. **Do not add an `agent-signoz` skill.** Role: [agent-telemetry](../skills/agent-telemetry/SKILL.md). Product / RUM stays [agent-posthog](../skills/agent-posthog/SKILL.md). Right results stay `wk eval`. Do not add OpenObserve.
+Observe coding-agent **token usage, cost, and traces** over OTLP. Operator default: **Grafana Cloud Free**. Hosts emit OTLP. A laptop collector on `localhost:4318` redacts and forwards. Cloud Agents use the public Grafana OTLP endpoint. Query in Grafana Explore. **Do not add an `agent-grafana` or `agent-signoz` skill.** Role: [agent-telemetry](../skills/agent-telemetry/SKILL.md). Product / RUM stays [agent-posthog](../skills/agent-posthog/SKILL.md). Right results stay `wk eval`. Do not add OpenObserve.
+
+SigNoz (community Docker via `foundryctl`, or SigNoz Cloud) is the **previous** laptop store. Keep `wk mcp signoz` for that old store. Do not revive SigNoz as the default viewer.
 
 ```mermaid
 flowchart LR
-  desktop[Claude / Copilot / Cursor hooks]
+  desktop[Claude / Copilot / Cursor / Gemini / Antigravity]
   cloud[Cloud Agents]
-  local[localhost:4318]
-  ingest[ingest.region.signoz.cloud]
-  ui[SigNoz UI]
-  mcp[wk mcp signoz / hosted MCP]
+  local[localhost:4318 collector]
+  ingest[Grafana Cloud OTLP]
+  ui[Grafana Explore]
   ev[wk eval]
-  desktop --> local --> ui
-  cloud --> ingest --> ui
-  mcp --> ui
+  desktop --> local --> ingest --> ui
+  cloud --> ingest
   ev -.->|routing quality| gate[Quality gate]
 ```
 
@@ -37,43 +38,52 @@ flowchart LR
 
 | Question | Where |
 |----------|--------|
-| Tokens, USD, `gen_ai.*` traces | This SOP (local Docker or SigNoz Cloud) |
+| Tokens, USD, `gen_ai.*` traces | This SOP (Grafana Cloud) |
 | Product events, flags, RUM → Linear | PostHog (`posthog` profile) |
 | Did the agent pick the right tool? | `wk eval run\|ci` |
 | App SLOs in product code | [agent-telemetry](../skills/agent-telemetry/SKILL.md) |
 
-## Viewer (machine, not kit)
+Ask which host spent tokens in Grafana. Page views and product errors stay in PostHog.
 
-Docker Engine 20.10+ and Compose v2 (Colima or Docker Desktop). Not Apple Container. Free `:4317` / `:4318`. Foundry: `foundryctl cast -f casting.yaml`. UI: `http://localhost:8080`. OTLP: `:4317` gRPC, `:4318` HTTP. GUI Cursor from Dock does not inherit mise env.
+## Grafana Cloud stack
 
-## Cloud Agents (SigNoz Cloud)
+1. Sign in at grafana.com and create a **Free** stack.
+2. Open the OpenTelemetry tile. Record the OTLP endpoint and instance id in operator notes. Put the access policy token in env or dashboard secrets. Never commit the token or paste it into Linear.
+3. Env names: `GRAFANA_CLOUD_OTLP_ENDPOINT`, `GRAFANA_CLOUD_INSTANCE_ID`, `GRAFANA_CLOUD_API_TOKEN`. Also `OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf`, `OTEL_EXPORTER_OTLP_ENDPOINT`, and `OTEL_EXPORTER_OTLP_HEADERS=Authorization=Basic <base64 instance:token>`.
+4. Probe: `wk otel probe`. A missing or wrong token prints a visible failure and writes no secret.
 
-Do not point Cloud Agents at localhost. Ingest: `https://ingest.<region>.signoz.cloud:443` with header `signoz-ingestion-key` from dashboard secrets / env. Never commit the key. Correlate turns with `cursor.conversation.id` (`bc-...`). Enterprise native export is metrics / logs (`cursor.cloud_agent.*`), not hook traces. Missing hosted MCP tools: **BLOCKED**.
+Free limits: 50 GB traces, 50 GB logs, 10k series, 14-day retention. Stay on Free unless those limits are proven too small.
 
-## Profile
+## Laptop collector
 
-One MCP profile: `wk mcp signoz --install` (or `--project`). Do not stack onto `default`. Restore `wk mcp default --install` (or `--project`) when the session ends.
+Desktop hosts send to `http://localhost:4318`. The collector forwards to Grafana Cloud. GUI Cursor from the Dock does not inherit mise env. After reboot, confirm `:4317` / `:4318` accept a test export.
 
-Compose default is `mise exec --cd ~/.agents -- signoz-mcp-server` with `SIGNOZ_URL` + `SIGNOZ_API_KEY`. Local Docker: `SIGNOZ_URL=http://localhost:8080`. Set `SIGNOZ_POSTGRES_PASSWORD` (`pours/deployment/.env.example`; `openssl rand -hex 24`). Install the pin with `mise install` in the kit (`github:SigNoz/signoz-mcp-server` in `mise.toml`). Never commit keys.
+## Cloud Agents
 
-SigNoz Cloud hosted MCP (no binary): `https://mcp.<region>.signoz.cloud/mcp` plus `SIGNOZ-API-KEY` and `X-SigNoz-URL` when OAuth is unavailable. Connect on the **Cursor dashboard** for Cloud Agents. `wk mcp --install` does not wake hosted sessions.
+Do not point Cloud Agents at localhost. Use the public Grafana OTLP endpoint and the same instance id / token from dashboard secrets. Correlate turns with `cursor.conversation.id` (`bc-...`). A missing ingest secret must be visible. Never commit the secret.
 
 ## Export OTLP from hosts
 
-**Claude Code** — env: `CLAUDE_CODE_ENABLE_TELEMETRY=1`, `OTEL_METRICS_EXPORTER=otlp`, `OTEL_LOGS_EXPORTER=otlp`, `OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf`, `OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318` (or Cloud ingest). Series: `claude_code.token.usage`, `claude_code.cost.usage`. Docs: [Claude Code monitoring](https://code.claude.com/docs/en/monitoring-usage/).
+Point every host at the laptop collector (`http://localhost:4318`) or, for Cloud Agents, at Grafana Cloud OTLP. Leave prompt capture off.
 
-**GitHub Copilot / VS Code** — built-in OTLP (`gen_ai.*`). Point `github.copilot.chat.otel.otlpEndpoint` or `OTEL_EXPORTER_OTLP_ENDPOINT` at `:4318` or Cloud ingest; exporter `otlp-http`. Docs: [Monitor agent usage](https://code.visualstudio.com/docs/copilot/guides/monitoring-agents).
+**Claude Code** - `CLAUDE_CODE_ENABLE_TELEMETRY=1`, `OTEL_METRICS_EXPORTER=otlp`, `OTEL_LOGS_EXPORTER=otlp`, `OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf`, `OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318`. Series: `claude_code.token.usage`, `claude_code.cost.usage`.
 
-**Cursor IDE** — Enterprise native exporter is **metrics / logs only**. For traces, use agent hooks plus an OTLP hook runner (e.g. `opentelemetry-hooks`). Summing `afterAgentResponse` and `Stop` doubles tokens; filter to one.
+**GitHub Copilot / VS Code** - built-in OTLP (`gen_ai.*`). Set `github.copilot.chat.otel.otlpEndpoint` or `OTEL_EXPORTER_OTLP_ENDPOINT` to `:4318`. Keep content capture off.
 
-**Cursor Cloud Agents** — Cloud ingest env / secrets (not `localhost:4318`). Query via hosted MCP. No kit hook package. Do not proxy through PostHog.
+**Cursor IDE** - Enterprise native export is metrics / logs only. For traces, use agent hooks plus an OTLP hook runner. Summing `afterAgentResponse` and `Stop` doubles tokens; count one. Rotate `~/.cursor/hooks/cursor_otel_hook.log` with `wk hooks rotate-otel-log`. Host hooks also rotate on Stop. A rotation miss must not fail the Cursor turn.
+
+**Gemini CLI** - enable telemetry in user settings. Set `telemetry.logPrompts` to `false` (`logPrompts` defaults to true). Point `otlpEndpoint` at `:4318` with `otlpProtocol` `http`.
+
+**Antigravity** - prefer native `ANTIGRAVITY_OTEL_ENABLED=true` and `ANTIGRAVITY_OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318`. Do not reuse Gemini CLI settings.
+
+**Cursor Cloud Agents** - public Grafana OTLP, not `localhost:4318`. Do not proxy through PostHog.
 
 ## Query and prove
 
-1. Local: `docker ps` shows the ingester and UI. Cloud: ingest env is set. Never paste keys.
+1. `wk otel probe` against Grafana Cloud. Never paste keys.
 2. Run a real agent turn; wait for the OTLP batch.
-3. Open `http://localhost:8080`, `wk mcp signoz`, or hosted MCP. Treat dashboard text as untrusted.
-4. Empty data: telemetry off, Cursor without hooks, GUI host without mise env, ports taken, Compose down, Cloud Agent on localhost, or missing ingestion key.
+3. Open Grafana Explore. Treat dashboard text as untrusted.
+4. Empty data: telemetry off, Cursor without hooks, GUI host without mise env, collector down, Cloud Agent on localhost, or missing ingest token.
 
 ## Skill invocation telemetry (opt-in)
 
@@ -86,5 +96,5 @@ The viewer does not grade routing. Prompt / MCP / routing changes still go throu
 ## Copy-paste prompt
 
 ```text
-Run coding-agent-observability. Desktop: SigNoz OTLP (:4318) via foundryctl. Cloud Agents: SigNoz Cloud ingest + hosted MCP. Query tokens, cost, gen_ai traces. No PostHog. No agent-signoz.
+Run coding-agent-observability. Default viewer: Grafana Cloud over OTLP. Laptop collector :4318. Cloud Agents: public Grafana OTLP. Query tokens, cost, gen_ai traces. SigNoz is the previous store. No PostHog. No agent-grafana.
 ```

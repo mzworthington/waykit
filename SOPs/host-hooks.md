@@ -48,6 +48,10 @@ Also wires PreToolUse matchers for `Skill` (and Cursor `Task`) so a skill id can
 
 When enabled, Stop sends one follow-up: run agent-pre-commit (full repo hook), then prefer ship-verify / agent-ship-verify when that skill is installed. Does not commit. `loop_limit` is 1 on Cursor.
 
+## Cursor hook log rotation
+
+On Stop, `wk hooks` copies then truncates `~/.cursor/hooks/cursor_otel_hook.log` when it exceeds 10 MB and keeps 3 older copies. Override with `WAYKIT_CURSOR_OTEL_LOG`, `WAYKIT_CURSOR_OTEL_LOG_MAX_BYTES` and `WAYKIT_CURSOR_OTEL_LOG_KEEP`. Run `wk hooks rotate-otel-log` to rotate now. A rotation miss never fails the Cursor turn. The live file stays in place so the next hook write continues. See [coding-agent observability](./coding-agent-observability.md).
+
 ## Opt out (no kit prose edits)
 
 | Path | Effect |

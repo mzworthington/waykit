@@ -1,7 +1,7 @@
 {
   "id": "signoz",
   "name": "SigNoz",
-  "summary": "Official SigNoz MCP for coding-agent tokens, cost, traces, logs, and alerts (stdio binary; Cloud instance URL or self-host).",
+  "summary": "Previous laptop store: official SigNoz MCP for historical agent traces, logs and alerts (stdio binary; Cloud instance URL or self-host). Grafana Cloud is the default viewer.",
   "homepage": "https://signoz.io/docs/ai/signoz-mcp-server/",
   "transport": "stdio",
   "phases": ["telemetry", "debug"],

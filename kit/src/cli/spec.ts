@@ -175,6 +175,11 @@ export const KIT_COMMAND_TREE: Readonly<Record<string, KitCommandNode>> = {
       disable: {}
     }
   },
+  otel: {
+    subs: {
+      probe: {}
+    }
+  },
   hooks: {
     subs: {
       hook: {},
@@ -186,7 +191,8 @@ export const KIT_COMMAND_TREE: Readonly<Record<string, KitCommandNode>> = {
           suggest: { flags: [{ name: '--json' }] },
           apply: { flags: [{ name: '--local' }, { name: '--project' }, { name: '--json' }] }
         }
-      }
+      },
+      'rotate-otel-log': {}
     },
     flags: [{ name: '--with-telemetry' }, { name: '--json' }]
   },

@@ -128,7 +128,7 @@ wk mcp posthog --install
 # SonarQube Cloud (user token + org in env)
 wk mcp sonar --install
 
-# SigNoz (mise-pinned stdio binary; local Docker UI or Cloud instance URL)
+# SigNoz (previous laptop store; mise-pinned stdio binary)
 mise install                  # github:SigNoz/signoz-mcp-server from kit mise.toml
 wk mcp signoz --install
 

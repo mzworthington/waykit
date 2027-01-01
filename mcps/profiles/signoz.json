@@ -1,6 +1,6 @@
 {
   "name": "signoz",
-  "description": "SigNoz MCP for coding-agent tokens, cost, and traces. Kit chunks, GitHub, and memory. URL + API key in env. One profile — do not stack.",
+  "description": "Previous laptop store: SigNoz MCP for agent traces. Grafana Cloud is the default viewer. Kit chunks, GitHub and memory. URL + API key in env. One profile - do not stack.",
   "servers": [
     "kit-knowledge",
     "github",

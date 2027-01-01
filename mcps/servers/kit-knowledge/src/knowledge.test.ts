@@ -127,28 +127,29 @@ describe("kit-knowledge", () => {
     assert.match(sop!.body, /BLOCKED/);
   });
 
-  it("returns coding-agent-observability with community SigNoz docker and no new skill", () => {
+  it("returns coding-agent-observability with Grafana Cloud and no new skill", () => {
     const sop = getSop(kitRoot, "coding-agent-observability");
     assert.ok(sop);
     assert.equal(sop!.id, "coding-agent-observability");
-    assert.match(sop!.body, /foundryctl/);
-    assert.match(sop!.body, /localhost:8080/);
-    assert.match(sop!.body, /SIGNOZ_POSTGRES_PASSWORD/);
-    assert.match(sop!.body, /pours\/deployment\/\.env\.example/);
-    assert.doesNotMatch(sop!.body, /github:mashiro\/otelop/);
+    assert.match(sop!.body, /Grafana Cloud/);
+    assert.match(sop!.body, /wk otel probe/);
+    assert.match(sop!.body, /GRAFANA_CLOUD_API_TOKEN/);
+    assert.match(sop!.body, /localhost:4318/);
+    assert.match(sop!.body, /previous/);
+    assert.match(sop!.body, /SigNoz/);
     assert.match(sop!.body, /wk mcp signoz/);
-    assert.match(sop!.body, /github:SigNoz\/signoz-mcp-server/);
-    assert.match(sop!.body, /Do not add an `agent-signoz` skill/i);
+    assert.match(sop!.body, /Do not add an `agent-grafana` or `agent-signoz` skill/i);
     assert.match(sop!.body, /Do not add OpenObserve/i);
     assert.match(sop!.body, /wk eval/);
     assert.match(sop!.body, /claude_code\.token\.usage/);
     assert.match(sop!.body, /claude_code\.cost\.usage/);
     assert.match(sop!.body, /gen_ai/);
-    assert.match(sop!.body, /ingest\.<region>\.signoz\.cloud/);
-    assert.match(sop!.body, /signoz-ingestion-key/);
+    assert.match(sop!.body, /logPrompts/);
+    assert.match(sop!.body, /ANTIGRAVITY_OTEL/);
     assert.match(sop!.body, /cursor\.conversation\.id/);
     assert.match(sop!.body, /Cloud Agent/);
-    assert.doesNotMatch(sop!.body, /signoz-ingestion-key=[A-Za-z0-9_-]{8,}/);
+    assert.match(sop!.body, /PostHog/);
+    assert.doesNotMatch(sop!.body, /GRAFANA_CLOUD_API_TOKEN=[A-Za-z0-9_-]{8,}/);
     const raw = fs.readFileSync(path.join(kitRoot, "SOPs", "coding-agent-observability.md"), "utf8");
     assert.ok(
       raw.length <= MAX_SOP_CHARS,

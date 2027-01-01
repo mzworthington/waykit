@@ -1,6 +1,6 @@
 # SigNoz MCP
 
-Official SigNoz MCP for querying metrics, logs, traces, and alerts. Use it after hosts export coding-agent **token usage, cost, and `gen_ai.*` traces** over OTLP.
+Official SigNoz MCP for querying metrics, logs, traces and alerts. Grafana Cloud is the default agent viewer. Keep this server for the previous laptop store.
 
 Compose default is `mise exec --cd ~/.agents -- signoz-mcp-server`. Pin: `github:SigNoz/signoz-mcp-server` in kit `mise.toml`. `SIGNOZ_URL` may be a SigNoz Cloud instance or a self-hosted base URL.
 
@@ -56,11 +56,11 @@ Do not put the hosted URL in the kit compose default — stdio + env works for C
 
 ## When to use
 
-- Token / USD / `gen_ai.*` dashboards after a host OTLP export
-- Trace waterfalls for a Claude Code, Copilot, or Cursor-hook session
-- Cursor Cloud Agent traces on SigNoz Cloud (hosted MCP + Cloud ingest)
+- Query the previous laptop SigNoz store after a historical OTLP export
+- Trace waterfalls already stored in SigNoz for a Claude Code, Copilot or Cursor-hook session
+- Cursor Cloud Agent traces already ingested into SigNoz Cloud
 
-Procedure: [coding-agent-observability](../../../SOPs/coding-agent-observability.md). Install the `signoz` profile (`wk mcp signoz --install` or `wk mcp signoz --project`). Do not stack it onto `default`. Restore `wk mcp default --install` (or `--project`) when the session ends. Do not add an `agent-signoz` skill. Product analytics stay on the `posthog` profile. `wk eval` stays the quality gate for routing.
+Procedure: [coding-agent-observability](../../../SOPs/coding-agent-observability.md). Grafana Cloud is the default agent viewer. Keep the `signoz` profile (`wk mcp signoz --install` or `wk mcp signoz --project`) for the previous laptop store. Do not stack it onto `default`. Restore `wk mcp default --install` (or `--project`) when the session ends. Do not add an `agent-signoz` skill. Product analytics stay on the `posthog` profile. `wk eval` stays the quality gate for routing.
 
 ## Risks
 
