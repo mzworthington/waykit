@@ -49,8 +49,8 @@ Ask which host spent tokens in Grafana. Page views and product errors stay in Po
 
 1. Sign in at grafana.com and create a **Free** stack.
 2. Open the OpenTelemetry tile. Record the OTLP endpoint and instance id in operator notes. Put the access policy token in env or dashboard secrets. Never commit the token or paste it into Linear.
-3. Env names: `GRAFANA_CLOUD_OTLP_ENDPOINT`, `GRAFANA_CLOUD_INSTANCE_ID`, `GRAFANA_CLOUD_API_TOKEN`. Also `OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf`, `OTEL_EXPORTER_OTLP_ENDPOINT`, and `OTEL_EXPORTER_OTLP_HEADERS=Authorization=Basic <base64 instance:token>`.
-4. Probe: `wk otel probe`. A missing or wrong token prints a visible failure and writes no secret.
+3. Env names for Grafana Cloud ingest: `GRAFANA_CLOUD_OTLP_ENDPOINT`, `GRAFANA_CLOUD_INSTANCE_ID`, `GRAFANA_CLOUD_API_TOKEN`. Host exporters still use `OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf` and, on a laptop, `OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318`. Cloud Agents set `OTEL_EXPORTER_OTLP_ENDPOINT` to the Grafana Cloud OTLP URL and `OTEL_EXPORTER_OTLP_HEADERS=Authorization=Basic <base64 instance:token>`.
+4. Probe: `wk otel probe` reads the Grafana Cloud env names only. It does not post to the laptop collector. A missing or wrong token prints a visible failure and writes no secret.
 
 Free limits: 50 GB traces, 50 GB logs, 10k series, 14-day retention. Stay on Free unless those limits are proven too small.
 

@@ -17,18 +17,16 @@ export interface GrafanaOtlpProbeResult {
   message: string;
 }
 
-const ENDPOINT_KEYS = ['GRAFANA_CLOUD_OTLP_ENDPOINT', 'OTEL_EXPORTER_OTLP_ENDPOINT'] as const;
-
 export function resolveGrafanaOtlpConfig(
   env: NodeJS.ProcessEnv
 ): GrafanaOtlpConfig | GrafanaOtlpConfigError {
-  const endpoint = firstEnv(env, ENDPOINT_KEYS);
+  const endpoint = env.GRAFANA_CLOUD_OTLP_ENDPOINT?.trim() ?? '';
   const instanceId = env.GRAFANA_CLOUD_INSTANCE_ID?.trim() ?? '';
   const token = env.GRAFANA_CLOUD_API_TOKEN?.trim() ?? '';
   if (!endpoint) {
     return {
       ok: false,
-      reason: 'Missing GRAFANA_CLOUD_OTLP_ENDPOINT (or OTEL_EXPORTER_OTLP_ENDPOINT).'
+      reason: 'Missing GRAFANA_CLOUD_OTLP_ENDPOINT.'
     };
   }
   if (!instanceId) {
@@ -83,14 +81,6 @@ export async function probeGrafanaOtlp(
   };
 }
 
-function firstEnv(env: NodeJS.ProcessEnv, keys: readonly string[]): string {
-  for (const key of keys) {
-    const value = env[key]?.trim();
-    if (value) return value;
-  }
-  return '';
-}
-
 function tracesUrl(endpoint: string): string {
   if (endpoint.endsWith('/v1/traces')) return endpoint;
   return `${endpoint}/v1/traces`;
@@ -121,7 +111,7 @@ function encodeProbeTrace(): Buffer {
     lenDelim(2, lenDelim(1, Buffer.from('waykit-otel-probe', 'utf8')))
   ]);
   const resource = lenDelim(1, resourceAttr);
-  const resourceSpans = Buffer.concat([lenDelim(1, resource), scopeSpans]);
+  const resourceSpans = Buffer.concat([lenDelim(1, resource), lenDelim(2, scopeSpans)]);
   return lenDelim(1, resourceSpans);
 }
 
