@@ -31,6 +31,18 @@ describe('resolveGrafanaOtlpConfig', () => {
     assert.match(config.reason, /GRAFANA_CLOUD_API_TOKEN/);
     assert.doesNotMatch(config.reason, /test-token/);
   });
+
+  it('does not treat the desktop collector endpoint as Grafana Cloud ingest', () => {
+    const config = resolveGrafanaOtlpConfig({
+      OTEL_EXPORTER_OTLP_ENDPOINT: 'http://localhost:4318',
+      GRAFANA_CLOUD_INSTANCE_ID: '123456',
+      GRAFANA_CLOUD_API_TOKEN: 'test-token-value'
+    });
+    assert.equal(config.ok, false);
+    if (config.ok) return;
+    assert.match(config.reason, /GRAFANA_CLOUD_OTLP_ENDPOINT/);
+    assert.doesNotMatch(config.reason, /test-token/);
+  });
 });
 
 describe('buildGrafanaOtlpAuthHeader', () => {
@@ -45,8 +57,8 @@ describe('buildGrafanaOtlpAuthHeader', () => {
 
 describe('probeGrafanaOtlp', () => {
   it('posts a protobuf trace to /v1/traces and reports success', async () => {
-    const seen: { auth?: string; contentType?: string; path?: string; bytes: number } = {
-      bytes: 0
+    const seen: { auth?: string; contentType?: string; path?: string; body: Buffer } = {
+      body: Buffer.alloc(0)
     };
     const server = http.createServer((req, res) => {
       seen.auth = req.headers.authorization;
@@ -55,7 +67,7 @@ describe('probeGrafanaOtlp', () => {
       const chunks: Buffer[] = [];
       req.on('data', (chunk) => chunks.push(chunk as Buffer));
       req.on('end', () => {
-        seen.bytes = Buffer.concat(chunks).length;
+        seen.body = Buffer.concat(chunks);
         res.statusCode = 200;
         res.end();
       });
@@ -73,7 +85,8 @@ describe('probeGrafanaOtlp', () => {
       assert.equal(seen.path, '/otlp/v1/traces');
       assert.equal(seen.contentType, 'application/x-protobuf');
       assert.equal(seen.auth, buildGrafanaOtlpAuthHeader('123456', 'secret-token'));
-      assert.ok(seen.bytes > 0);
+      assert.ok(seen.body.length > 0);
+      assert.equal(readProbeSpanName(seen.body), 'waykit.otel.probe');
       assert.doesNotMatch(result.message, /secret-token/);
     } finally {
       await new Promise<void>((resolve, reject) =>
@@ -106,3 +119,59 @@ describe('probeGrafanaOtlp', () => {
     }
   });
 });
+
+function readProbeSpanName(payload: Buffer): string {
+  const request = lengthDelimitedFields(payload);
+  const resourceSpans = lengthDelimitedFields(requireField(request, 1));
+  const scopeSpans = lengthDelimitedFields(requireField(resourceSpans, 2));
+  const span = lengthDelimitedFields(requireField(scopeSpans, 2));
+  return requireField(span, 5).toString('utf8');
+}
+
+function requireField(fields: Map<number, Buffer>, field: number): Buffer {
+  const value = fields.get(field);
+  assert.ok(value, `missing protobuf field ${field}`);
+  return value;
+}
+
+function lengthDelimitedFields(buf: Buffer): Map<number, Buffer> {
+  const fields = new Map<number, Buffer>();
+  let offset = 0;
+  while (offset < buf.length) {
+    const tag = readVarint(buf, offset);
+    offset = tag.next;
+    const field = tag.value >>> 3;
+    const wire = tag.value & 7;
+    if (wire === 2) {
+      const len = readVarint(buf, offset);
+      offset = len.next;
+      fields.set(field, buf.subarray(offset, offset + len.value));
+      offset += len.value;
+      continue;
+    }
+    if (wire === 1) {
+      offset += 8;
+      continue;
+    }
+    if (wire === 0) {
+      offset = readVarint(buf, offset).next;
+      continue;
+    }
+    throw new Error(`unsupported protobuf wire type ${wire}`);
+  }
+  return fields;
+}
+
+function readVarint(buf: Buffer, offset: number): { value: number; next: number } {
+  let value = 0;
+  let shift = 0;
+  let cursor = offset;
+  while (cursor < buf.length) {
+    const byte = buf[cursor] ?? 0;
+    cursor += 1;
+    value |= (byte & 0x7f) << shift;
+    if ((byte & 0x80) === 0) return { value, next: cursor };
+    shift += 7;
+  }
+  throw new Error('truncated protobuf varint');
+}

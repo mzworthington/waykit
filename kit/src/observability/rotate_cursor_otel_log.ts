@@ -28,10 +28,10 @@ export function rotateCursorOtelLog(
   options: RotateCursorOtelLogOptions = {}
 ): RotateCursorOtelLogResult {
   const env = options.env ?? process.env;
+  const overridePath = env.WAYKIT_CURSOR_OTEL_LOG?.trim() ?? '';
   const logPath =
     options.logPath ??
-    env.WAYKIT_CURSOR_OTEL_LOG?.trim() ??
-    defaultCursorOtelLogPath(options.homeDir);
+    (overridePath || defaultCursorOtelLogPath(options.homeDir));
   const maxBytes = options.maxBytes ?? parsePositiveInt(env.WAYKIT_CURSOR_OTEL_LOG_MAX_BYTES) ?? DEFAULT_OTEL_LOG_MAX_BYTES;
   const keep = options.keep ?? parsePositiveInt(env.WAYKIT_CURSOR_OTEL_LOG_KEEP) ?? DEFAULT_OTEL_LOG_KEEP;
 

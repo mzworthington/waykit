@@ -55,6 +55,24 @@ describe('rotateCursorOtelLog', () => {
     assert.equal(fs.readFileSync(logPath, 'utf8'), 'tiny');
   });
 
+  it('falls back to the default log when the override is blank', () => {
+    const homeDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wk-otel-log-home-'));
+    const logPath = path.join(homeDir, '.cursor', 'hooks', 'cursor_otel_hook.log');
+    fs.mkdirSync(path.dirname(logPath), { recursive: true });
+    fs.writeFileSync(logPath, 'x'.repeat(64), 'utf8');
+    const result = rotateCursorOtelLog({
+      homeDir,
+      env: { WAYKIT_CURSOR_OTEL_LOG: '   ' },
+      maxBytes: 32,
+      keep: 2
+    });
+    assert.equal(result.ok, true);
+    assert.equal(result.rotated, true);
+    assert.equal(result.logPath, logPath);
+    assert.equal(fs.readFileSync(logPath, 'utf8'), '');
+    assert.equal(fs.readFileSync(`${logPath}.1`, 'utf8'), 'x'.repeat(64));
+  });
+
   it('fails soft when rotation is misconfigured', () => {
     const result = rotateCursorOtelLog({
       logPath: path.join(os.tmpdir(), 'missing-dir-wk', 'cursor_otel_hook.log'),
