@@ -9,6 +9,7 @@
 ### 🐛 Bug Fixes
 
 - *(deps)* Patch domutils glob and minimatch advisories
+- *(observability)* Send a valid Grafana probe and isolate log tests (MZW-250) (#192)
 
 ## 2026-12-29
 
