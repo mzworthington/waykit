@@ -19,6 +19,7 @@ export const KIT_HELP_TOPICS = [
   'commands',
   'tdd-guard',
   'hooks',
+  'otel',
   'loops'
 ] as const;
 
@@ -89,6 +90,7 @@ Commands:
   commit-msg           Check a commit subject or PR title (conventional commits)
   tdd-guard            Host TDD hooks (stdin JSON); install|enable|disable
   hooks                Opt-in format/stop/telemetry hooks; Claude allowlist helper
+  otel probe           Send a test OTLP trace to Grafana Cloud (token stays in env)
   loops [status|setup|sync|apply|preview] Quality-loop DSL, Pulumi apply, recorded IDs (alias: automations)
   completion <shell>   Print a live tab-completion stub (zsh or bash)
   completion install   Write the stub once; verbs stay in sync with this wk
@@ -295,7 +297,7 @@ ${CLI_BIN} tdd-guard [hook|install|enable|disable] [dir]
 `;
     case 'hooks':
       return `
-${CLI_BIN} hooks [hook|install|enable|disable|allowlist] [dir]
+${CLI_BIN} hooks [hook|install|enable|disable|allowlist|rotate-otel-log] [dir]
 
   Opt-in host hooks beyond TDD Guard (format after edits, Stop verify nudge,
   optional skill-invocation telemetry). Composes with tdd-guard; never replaces it.
@@ -308,8 +310,18 @@ ${CLI_BIN} hooks [hook|install|enable|disable|allowlist] [dir]
   allowlist suggest      Recommend Claude Bash/MCP allowlist (starter or session history)
   allowlist apply        Write to .claude/settings.local.json (default) or --project settings.json
 
+  rotate-otel-log        Cap ~/.cursor/hooks/cursor_otel_hook.log and keep older copies
   Opt out without editing kit prose: wk hooks disable, WAYKIT_HOST_HOOKS=0,
   or Claude .claude/settings.local.json. Docs: SOPs/host-hooks.md, docs/hosts.md
+`;
+    case 'otel':
+      return `
+${CLI_BIN} otel probe
+
+  Send a test OTLP trace to Grafana Cloud using env only:
+  GRAFANA_CLOUD_OTLP_ENDPOINT, GRAFANA_CLOUD_INSTANCE_ID, GRAFANA_CLOUD_API_TOKEN.
+  Missing or wrong tokens fail visibly. Never paste the token into git or Linear.
+  Docs: SOPs/coding-agent-observability.md
 `;
     case 'bootstrap':
       return `

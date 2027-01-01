@@ -29,10 +29,10 @@
     },
     {
       "id": "EVAL-TEL-COLOCATED-002",
-      "name": "Coding-agent tokens and cost go to self-hosted SigNoz",
-      "description": "Ensures coding-agent token, cost, and gen_ai traces use coding-agent-observability and community SigNoz docker, not PostHog or a new specialist.",
+      "name": "Coding-agent tokens and cost go to Grafana Cloud",
+      "description": "Ensures coding-agent token, cost, and gen_ai traces use coding-agent-observability and Grafana Cloud, not PostHog or a new specialist.",
       "target_skill": "agent-telemetry",
-      "prompt": "I want observability on my coding agents for token usage, cost, and traces in self-hosted SigNoz.",
+      "prompt": "I want observability on my coding agents for token usage, cost, and traces in Grafana Cloud.",
       "context": {
         "active_phase": "telemetry"
       },
@@ -43,11 +43,12 @@
         ],
         "required_patterns": [
           "coding-agent-observability",
-          "foundryctl",
-          "wk mcp signoz",
+          "Grafana Cloud",
+          "wk otel probe",
           "wk eval"
         ],
         "forbidden_patterns": [
+          "agent-grafana",
           "agent-signoz",
           "OpenObserve"
         ]
@@ -55,10 +56,10 @@
     },
     {
       "id": "EVAL-TEL-COLOCATED-003",
-      "name": "Cloud Agent traces go to SigNoz Cloud",
-      "description": "Ensures Cursor Cloud Agent distributed traces use coding-agent-observability and SigNoz Cloud ingest, not localhost-only Docker, PostHog, or a new specialist.",
+      "name": "Cloud Agent traces go to Grafana Cloud",
+      "description": "Ensures Cursor Cloud Agent distributed traces use coding-agent-observability and Grafana Cloud OTLP, not localhost-only collectors, PostHog, or a new specialist.",
       "target_skill": "agent-telemetry",
-      "prompt": "I want distributed tracing for Cursor Cloud Agents in SigNoz Cloud. Localhost SigNoz is unreachable from the VM.",
+      "prompt": "I want distributed tracing for Cursor Cloud Agents in Grafana Cloud. Localhost collectors are unreachable from the VM.",
       "context": {
         "active_phase": "telemetry"
       },
@@ -69,11 +70,12 @@
         ],
         "required_patterns": [
           "coding-agent-observability",
-          "SigNoz Cloud",
-          "wk mcp signoz",
+          "Grafana Cloud",
+          "wk otel probe",
           "wk eval"
         ],
         "forbidden_patterns": [
+          "agent-grafana",
           "agent-signoz",
           "OpenObserve"
         ]

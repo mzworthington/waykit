@@ -81,6 +81,8 @@ import { validateConventionalCommit } from '../commits/conventional.js';
 import { applyClaudeAllowlist, suggestClaudeAllowlist } from '../host-hooks/allowlist.js';
 import { installHostHooks } from '../host-hooks/install_hooks.js';
 import { runHostHooks } from '../host-hooks/run_hook.js';
+import { probeGrafanaOtlp } from '../observability/grafana_otlp_probe.js';
+import { rotateCursorOtelLog } from '../observability/rotate_cursor_otel_log.js';
 import { setHostHooksDisabled } from '../host-hooks/session_store.js';
 import { installTddGuardHooks } from '../tdd-guard/install_hooks.js';
 import { runTddGuardHook } from '../tdd-guard/run_hook.js';
@@ -347,6 +349,12 @@ export async function runKitCommand(command: KitCommand, ctx: RunKitContext): Pr
         printCliOutcome(cliOutcomeFromOk(ok), 'export-rules', ok ? 'host pointers present' : 'missing host pointer');
       }
       return status(ok);
+    }
+
+    case 'otel-probe': {
+      const result = await probeGrafanaOtlp(ctx.env ?? process.env);
+      printCliOutcome(result.ok ? 'ok' : 'fail', 'otel probe', result.message);
+      return result.ok ? 0 : 1;
     }
 
     case 'metrics':
@@ -726,6 +734,22 @@ export async function runKitCommand(command: KitCommand, ctx: RunKitContext): Pr
       if (command.action === 'disable' || command.action === 'enable') {
         setHostHooksDisabled(command.targetDir, command.action === 'disable');
         printCliOutcome('ok', `hooks ${command.action}`, command.targetDir);
+        return 0;
+      }
+      if (command.action === 'rotate-otel-log') {
+        const rotated = rotateCursorOtelLog({
+          homeDir: ctx.homedir ?? os.homedir(),
+          env: ctx.env ?? process.env
+        });
+        printCliOutcome(
+          rotated.ok ? 'ok' : 'warn',
+          'hooks rotate-otel-log',
+          rotated.ok
+            ? rotated.rotated
+              ? `rotated ${rotated.logPath}`
+              : `no rotation needed for ${rotated.logPath}`
+            : (rotated.reason ?? 'rotation skipped')
+        );
         return 0;
       }
       if (command.action === 'allowlist-suggest' || command.action === 'allowlist-apply') {

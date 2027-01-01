@@ -395,6 +395,19 @@ describe('parseKitArgv', () => {
     assert.equal(parseKitArgv(['tdd-guard', 'nope'], opts).kind, 'usage');
   });
 
+  it('parses Grafana OTLP probe and Cursor hook log rotation', () => {
+    assert.deepEqual(parseKitArgv(['otel', 'probe'], opts), { kind: 'otel-probe' });
+    assert.equal(parseKitArgv(['otel'], opts).kind, 'usage');
+    assert.deepEqual(parseKitArgv(['hooks', 'rotate-otel-log'], opts), {
+      kind: 'hooks',
+      action: 'rotate-otel-log',
+      targetDir: path.resolve('/work', '.'),
+      withTelemetry: false,
+      writeLocal: true,
+      json: false
+    });
+  });
+
   it('parses opt-in hooks install, disable, and allowlist', () => {
     assert.deepEqual(parseKitArgv(['hooks', 'install', '--with-telemetry'], opts), {
       kind: 'hooks',

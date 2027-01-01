@@ -79,6 +79,26 @@ describe('runHostHooks stop nudge', () => {
     assert.equal(result.stdout.includes(STOP_VERIFY_NUDGE.slice(0, 20)), true);
   });
 
+  it('rotates a large Cursor hook log on Stop without failing the turn', () => {
+    fs.mkdirSync(path.join(repoDir, 'out'), { recursive: true });
+    const cwd = fs.mkdtempSync(path.join(repoDir, 'out', 'wk-host-stop-rotate-'));
+    const logPath = path.join(cwd, 'cursor_otel_hook.log');
+    fs.writeFileSync(logPath, 'x'.repeat(64), 'utf8');
+    const result = runHostHooks({
+      cwd,
+      env: {
+        WAYKIT_CURSOR_OTEL_LOG: logPath,
+        WAYKIT_CURSOR_OTEL_LOG_MAX_BYTES: '32',
+        WAYKIT_CURSOR_OTEL_LOG_KEEP: '2'
+      },
+      stdin: JSON.stringify({ hook_event_name: 'Stop', loop_count: 0 })
+    });
+    assert.equal(result.exitCode, 0);
+    assert.match(result.stdout, /Stop/);
+    assert.equal(fs.readFileSync(logPath, 'utf8'), '');
+    assert.equal(fs.readFileSync(`${logPath}.1`, 'utf8'), 'x'.repeat(64));
+  });
+
   it('stays quiet on Stop when disabled via env', () => {
     fs.mkdirSync(path.join(repoDir, 'out'), { recursive: true });
     const cwd = fs.mkdtempSync(path.join(repoDir, 'out', 'wk-host-stop-off-'));

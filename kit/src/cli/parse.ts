@@ -108,7 +108,14 @@ export type KitCommand =
     }
   | {
       kind: 'hooks';
-      action: 'hook' | 'install' | 'enable' | 'disable' | 'allowlist-suggest' | 'allowlist-apply';
+      action:
+        | 'hook'
+        | 'install'
+        | 'enable'
+        | 'disable'
+        | 'allowlist-suggest'
+        | 'allowlist-apply'
+        | 'rotate-otel-log';
       targetDir: string;
       withTelemetry: boolean;
       writeLocal: boolean;
@@ -121,6 +128,7 @@ export type KitCommand =
       write: boolean;
       json: boolean;
     }
+  | { kind: 'otel-probe' }
   | { kind: 'job-suggest'; prompt: string; json: boolean }
   | { kind: 'jobs-list'; json: boolean }
   | {
@@ -162,8 +170,9 @@ const SITE_ASSEMBLE_USAGE = cliUsage('site assemble [--out <dir>]');
 const COMMIT_MSG_USAGE = cliUsage('commit-msg [--message <subject>] [file]');
 const TDD_GUARD_USAGE = cliUsage('tdd-guard [hook|install|enable|disable] [dir]');
 const HOOKS_USAGE = cliUsage(
-  'hooks [hook|install|enable|disable|allowlist] [dir] [--with-telemetry] [--local|--project] [--json]'
+  'hooks [hook|install|enable|disable|allowlist|rotate-otel-log] [dir] [--with-telemetry] [--local|--project] [--json]'
 );
+const OTEL_USAGE = cliUsage('otel probe');
 const JOB_USAGE = cliUsage('job suggest "<symptom>" [--json]  |  jobs list [--json]');
 const BOOTSTRAP_USAGE = cliUsage(
   'bootstrap [dir] [--mcp <profile>] [--host cursor|claude|copilot|antigravity|all]'
@@ -258,6 +267,13 @@ export function parseKitArgv(argv: string[], opts: ParseKitArgvOptions): KitComm
         dir: target ? path.resolve(opts.cwd, target) : opts.repoDir,
         check: hasFlag(rest, '--check')
       };
+    }
+
+    case 'otel': {
+      if (rest[0] !== 'probe') {
+        return { kind: 'usage', message: OTEL_USAGE };
+      }
+      return { kind: 'otel-probe' };
     }
 
     case 'metrics':
@@ -545,6 +561,16 @@ export function parseKitArgv(argv: string[], opts: ParseKitArgvOptions): KitComm
           targetDir: path.resolve(opts.cwd, dirArg),
           withTelemetry: hasFlag(rest, '--with-telemetry'),
           writeLocal: !hasFlag(rest, '--project'),
+          json: hasFlag(rest, '--json')
+        };
+      }
+      if (actionArg === 'rotate-otel-log') {
+        return {
+          kind: 'hooks',
+          action: 'rotate-otel-log',
+          targetDir: path.resolve(opts.cwd, firstPositional(rest.slice(1)) ?? '.'),
+          withTelemetry: false,
+          writeLocal: true,
           json: hasFlag(rest, '--json')
         };
       }

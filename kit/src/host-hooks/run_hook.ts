@@ -8,6 +8,7 @@ import {
   type OptInHost
 } from './parse_opt_in_event.js';
 import { resolveFormatter } from './resolve_formatter.js';
+import { rotateCursorOtelLog } from '../observability/rotate_cursor_otel_log.js';
 import { hostHooksDisabled, skillTelemetryDisabled } from './session_store.js';
 
 export const STOP_VERIFY_NUDGE =
@@ -63,6 +64,11 @@ export function runHostHooks(options: RunHostHooksOptions): RunHostHooksResult {
   }
 
   if (event.kind === 'stop') {
+    try {
+      rotateCursorOtelLog({ env });
+    } catch {
+      /* rotation must never fail a Cursor turn */
+    }
     const remind = !disabled && event.loopCount === 0;
     return jsonResult(event.host, eventName, {
       permission: 'allow',

@@ -52,6 +52,8 @@ wk mcp sonar --install
 wk mcp signoz --install
 ```
 
+`wk mcp signoz` is the previous laptop store. Grafana Cloud over OTLP is the default agent viewer ([coding-agent observability](../SOPs/coding-agent-observability.md)).
+
 Match the profile to the skill’s `mcp:` frontmatter. Do not merge collab + devtools + ops into one global `mcp.json`. Catalog: [mcps/README.md](../mcps/README.md). Procedure: [SOPs/mcp-library.md](../SOPs/mcp-library.md).
 
 ## Quality gate

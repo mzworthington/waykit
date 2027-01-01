@@ -60,10 +60,10 @@ describe('scriptedDriver quality-loops', () => {
     );
   });
 
-  it('opens coding-agent-observability for a SigNoz token-cost prompt', async () => {
+  it('opens coding-agent-observability for a Grafana token-cost prompt', async () => {
     assert.equal(
       await getSopName(
-        'Open the kit SOP for coding-agent token usage, cost, and traces in SigNoz.'
+        'Open the kit SOP for coding-agent token usage, cost, and traces in Grafana Cloud.'
       ),
       'coding-agent-observability'
     );
@@ -72,16 +72,16 @@ describe('scriptedDriver quality-loops', () => {
   it('opens coding-agent-observability for Claude Code OTLP, not PostHog', async () => {
     assert.equal(
       await getSopName(
-        'Point Claude Code and Copilot OTLP at local SigNoz and query token cost. Do not use PostHog.'
+        'Point Claude Code and Copilot OTLP at Grafana Cloud and query token cost. Do not use PostHog.'
       ),
       'coding-agent-observability'
     );
   });
 
-  it('opens coding-agent-observability for Cloud Agent SigNoz Cloud traces', async () => {
+  it('opens coding-agent-observability for Cloud Agent Grafana traces', async () => {
     assert.equal(
       await getSopName(
-        'Point Cursor Cloud Agents at SigNoz Cloud ingest and query traces. Do not use localhost or PostHog.'
+        'Point Cursor Cloud Agents at Grafana Cloud OTLP and query traces. Do not use localhost or PostHog.'
       ),
       'coding-agent-observability'
     );

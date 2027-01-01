@@ -23,7 +23,7 @@ mcps/
 │   ├── warp.json             # Warp Factory (OAuth)
 │   ├── posthog.json          # PostHog analytics / flags (OAuth)
 │   ├── sonar.json            # SonarQube Cloud quality gates / issues (token)
-│   ├── signoz.json           # SigNoz tokens / cost / traces (API key)
+│   ├── signoz.json           # Previous laptop store for agent traces (API key)
 │   └── project-example.json  # App-repo example
 ├── servers/<id>/
 │   ├── server.json           # Metadata + Cursor mcpServers fragment
@@ -78,7 +78,7 @@ wk mcp cloudflare-ops --install    # RUM / Worker / DNS diagnosis
 wk mcp warp --install              # Warp Factory (OAuth)
 wk mcp posthog --install           # PostHog analytics / flags (OAuth)
 wk mcp sonar --install             # SonarQube Cloud issues / quality gates
-wk mcp signoz --install            # Coding-agent tokens / cost / traces
+wk mcp signoz --install            # Previous laptop store; Grafana Cloud is the default viewer
 wk mcp project-example --project
 ```
 

@@ -56,7 +56,7 @@ wk commands install
 
 OAuth popups differ (Cursor vs Claude vs VS Code). Stdio servers that need env vars still need those vars in the process that launches the host.
 
-Coding-agent **token / cost / trace** export is host OTLP into community SigNoz Docker (desktop) or SigNoz Cloud ingest (Cloud Agents), not an extra MCP on `default`. Claude Code and Copilot have native exporters; Cursor Enterprise is metrics/logs only (hooks for traces). Procedure: [coding-agent-observability](/SOPs/coding-agent-observability). Profile: `wk mcp signoz --install`.
+Coding-agent **token / cost / trace** export is host OTLP into Grafana Cloud, not an extra MCP on `default`. Desktop hosts use the laptop collector on `:4318`. Cloud Agents use the public Grafana OTLP endpoint. Claude Code and Copilot have native exporters; Cursor Enterprise is metrics/logs only (hooks for traces). Procedure: [coding-agent-observability](/SOPs/coding-agent-observability). Probe: `wk otel probe`. SigNoz remains the previous store (`wk mcp signoz --install`).
 
 Opt-in format / Stop verify / skill telemetry: [host-hooks](/SOPs/host-hooks) (`wk hooks install`). Composes with TDD Guard; disable with `wk hooks disable`, `WAYKIT_HOST_HOOKS=0`, or Claude `settings.local.json`.
 
@@ -74,7 +74,7 @@ Procedure: [host-hooks](/SOPs/host-hooks) § Claude permission allowlist helper.
 
 ## Cloud Agent and Automations
 
-A Cloud Agent or Cursor Automation does **not** read the local `~/.cursor/mcp.json` that `wk mcp --install` writes. Connect GitHub, Linear, PostHog, Cloudflare Observability, and SonarQube on the Cursor dashboard if unattended loops need them. The public build monitor (`https://monitor.mzworthington.co.uk/mcp`) is on kit `default`; connect that URL on the dashboard when a Cloud Agent should read aggregated CI status. For Cloud Agent traces, also connect SigNoz Cloud hosted MCP and point OTLP at Cloud ingest — localhost SigNoz is unreachable. Missing tools → stop **BLOCKED**; do not invent counts. Operator CLI: `wk loops status` / `wk loops setup --write`. [quality-loops](/SOPs/quality-loops). [MCP library](/SOPs/mcp-library). [coding-agent observability](/SOPs/coding-agent-observability).
+A Cloud Agent or Cursor Automation does **not** read the local `~/.cursor/mcp.json` that `wk mcp --install` writes. Connect GitHub, Linear, PostHog, Cloudflare Observability, and SonarQube on the Cursor dashboard if unattended loops need them. The public build monitor (`https://monitor.mzworthington.co.uk/mcp`) is on kit `default`; connect that URL on the dashboard when a Cloud Agent should read aggregated CI status. For Cloud Agent traces, point OTLP at the public Grafana Cloud endpoint. Localhost collectors are unreachable from the VM. Missing tools → stop **BLOCKED**; do not invent counts. Operator CLI: `wk loops status` / `wk loops setup --write`. [quality-loops](/SOPs/quality-loops). [MCP library](/SOPs/mcp-library). [coding-agent observability](/SOPs/coding-agent-observability).
 
 ## EDD vs hosts
 

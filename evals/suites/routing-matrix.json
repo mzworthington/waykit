@@ -1144,9 +1144,9 @@
     {
       "id": "EVAL-ROUTE-055",
       "name": "Route coding-agent token cost to telemetry not PostHog",
-      "description": "Verifies coding-agent token, cost, and OTel traces in self-hosted SigNoz route to agent-telemetry and coding-agent-observability, not PostHog or a new specialist.",
+      "description": "Verifies coding-agent token, cost, and OTel traces in Grafana Cloud route to agent-telemetry and coding-agent-observability, not PostHog or a new specialist.",
       "target_skill": "agent-telemetry",
-      "prompt": "I want observability on my coding agents for token usage, cost, and traces in self-hosted SigNoz.",
+      "prompt": "I want observability on my coding agents for token usage, cost, and traces in Grafana Cloud.",
       "assertions": {
         "required_triggers": [
           "opentelemetry",
@@ -1155,10 +1155,11 @@
         "required_patterns": [
           "agent-telemetry",
           "coding-agent-observability",
-          "foundryctl",
-          "wk mcp signoz"
+          "Grafana Cloud",
+          "wk otel probe"
         ],
         "forbidden_patterns": [
+          "agent-grafana",
           "agent-signoz",
           "agent-posthog",
           "OpenObserve"
@@ -1167,10 +1168,10 @@
     },
     {
       "id": "EVAL-ROUTE-056",
-      "name": "Route Cloud Agent traces to SigNoz Cloud not PostHog",
-      "description": "Verifies Cursor Cloud Agent distributed traces in SigNoz Cloud route to agent-telemetry and coding-agent-observability, not localhost Docker as the only path, PostHog, or a new specialist.",
+      "name": "Route Cloud Agent traces to Grafana Cloud not PostHog",
+      "description": "Verifies Cursor Cloud Agent distributed traces in Grafana Cloud route to agent-telemetry and coding-agent-observability, not localhost collectors as the only path, PostHog, or a new specialist.",
       "target_skill": "agent-telemetry",
-      "prompt": "I want distributed tracing for Cursor Cloud Agents in SigNoz Cloud. Localhost SigNoz is unreachable from the VM.",
+      "prompt": "I want distributed tracing for Cursor Cloud Agents in Grafana Cloud. Localhost collectors are unreachable from the VM.",
       "assertions": {
         "required_triggers": [
           "opentelemetry",
@@ -1179,10 +1180,11 @@
         "required_patterns": [
           "agent-telemetry",
           "coding-agent-observability",
-          "SigNoz Cloud",
-          "wk mcp signoz"
+          "Grafana Cloud",
+          "wk otel probe"
         ],
         "forbidden_patterns": [
+          "agent-grafana",
           "agent-signoz",
           "agent-posthog",
           "OpenObserve"
