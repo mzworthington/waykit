@@ -2,6 +2,10 @@
 
 ## 2027-01-01
 
+### 🚀 Features
+
+- *(observability)* Default agent traces to Grafana Cloud (MZW-249) (#191)
+
 ### 🐛 Bug Fixes
 
 - *(deps)* Patch domutils glob and minimatch advisories
