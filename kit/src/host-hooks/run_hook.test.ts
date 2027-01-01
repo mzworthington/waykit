@@ -71,6 +71,7 @@ describe('runHostHooks stop nudge', () => {
     const cwd = fs.mkdtempSync(path.join(repoDir, 'out', 'wk-host-stop-'));
     const result = runHostHooks({
       cwd,
+      env: { WAYKIT_CURSOR_OTEL_LOG: path.join(cwd, 'cursor_otel_hook.log') },
       stdin: JSON.stringify({ hook_event_name: 'stop', status: 'completed', loop_count: 0 })
     });
     assert.match(result.stdout, /agent-pre-commit/);
@@ -104,7 +105,10 @@ describe('runHostHooks stop nudge', () => {
     const cwd = fs.mkdtempSync(path.join(repoDir, 'out', 'wk-host-stop-off-'));
     const result = runHostHooks({
       cwd,
-      env: { WAYKIT_HOST_HOOKS: '0' },
+      env: {
+        WAYKIT_HOST_HOOKS: '0',
+        WAYKIT_CURSOR_OTEL_LOG: path.join(cwd, 'cursor_otel_hook.log')
+      },
       stdin: JSON.stringify({ hook_event_name: 'Stop', loop_count: 0 })
     });
     assert.doesNotMatch(result.stdout, /ship-verify/);
