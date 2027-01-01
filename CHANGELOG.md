@@ -1,5 +1,11 @@
 # Changelog
 
+## 2027-01-01
+
+### 🐛 Bug Fixes
+
+- *(deps)* Patch domutils glob and minimatch advisories
+
 ## 2026-12-29
 
 ### 🧰 Maintenance & Dependencies
