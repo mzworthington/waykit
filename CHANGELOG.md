@@ -6,6 +6,8 @@
 
 - *(observability)* Default agent traces to Grafana Cloud (MZW-249) (#191)
 - *(observability)* Apply Cursor-first Grafana dashboards and keep the collector alive
+- *(observability)* Add model, token, and chart widgets to agent dashboards
+- *(observability)* Sync Cloud Agent run tokens into Grafana logs
 
 ### 🐛 Bug Fixes
 
