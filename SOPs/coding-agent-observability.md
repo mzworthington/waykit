@@ -62,7 +62,7 @@ Desktop hosts send to `http://localhost:4318`. `wk otel apply` copies collector 
 
 ## Cloud Agents
 
-Do not point Cloud Agents or Automations at localhost. Apply writes `cloud.env` for Cursor dashboard secrets. Enterprise OpenTelemetry Export can use the same Grafana OTLP URL and Basic auth. Correlate with `cursor.conversation.id` (`bc-...`), `cursor.surface=cloud_agent`, and `cursor.entrypoint=automation`. Leave conversation content off. Never commit the secret.
+Do not point Cloud Agents or Automations at localhost. Apply writes `cloud.env` for Cursor dashboard secrets. Enterprise OpenTelemetry Export can use the same Grafana OTLP URL and Basic auth. Without it, `wk otel sync` polls Cloud Agent runs after `usageUuid` and writes tokens. Needs `CURSOR_OTEL_API_TOKEN`. Correlate with `cursor.conversation.id` (`bc-...`), `cursor.surface=cloud_agent`, and `cursor.entrypoint=automation`. Leave conversation content off. Never commit the secret. Grok Bot has no extract API.
 
 ## Export OTLP from hosts
 

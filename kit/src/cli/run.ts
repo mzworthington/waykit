@@ -95,6 +95,11 @@ import {
   probeGrafanaOtlp,
   resolveGrafanaOtlpConfig
 } from '../observability/grafana_otlp_probe.js';
+import {
+  resolveCursorApiBaseUrl,
+  resolveCursorApiKey,
+  syncCloudAgentRuns
+} from '../observability/cloud_agent_sync.js';
 import { rotateCursorOtelLog } from '../observability/rotate_cursor_otel_log.js';
 import { setHostHooksDisabled } from '../host-hooks/session_store.js';
 import { installTddGuardHooks } from '../tdd-guard/install_hooks.js';
@@ -371,6 +376,42 @@ export async function runKitCommand(command: KitCommand, ctx: RunKitContext): Pr
       const result = await probeGrafanaOtlp(env);
       printCliOutcome(result.ok ? 'ok' : 'fail', 'otel probe', result.message);
       return result.ok ? 0 : 1;
+    }
+
+    case 'otel-sync': {
+      const home = ctx.homedir ?? os.homedir();
+      const grafanaDir = path.join(home, '.config', 'waykit', 'grafana');
+      const env = mergeGrafanaApplyEnv(ctx.env ?? process.env, loadGrafanaIngestEnv(grafanaDir));
+      const cursorKey = resolveCursorApiKey(env);
+      if (!cursorKey) {
+        printCliOutcome(
+          'fail',
+          'otel sync',
+          'Missing CURSOR_OTEL_API_TOKEN, CURSOR_API_KEY, or CURSOR_TOKEN.'
+        );
+        return 1;
+      }
+      const ingest = resolveGrafanaOtlpConfig(env);
+      if (!ingest.ok) {
+        printCliOutcome('fail', 'otel sync', ingest.reason);
+        return 1;
+      }
+      const result = await syncCloudAgentRuns({
+        cursorKey: resolveCursorApiKey(env),
+        cursorBaseUrl: resolveCursorApiBaseUrl(env),
+        ingest,
+        ledgerPath: path.join(grafanaDir, 'cloud-agent-sync.json')
+      });
+      if (!result.ok) {
+        printCliOutcome('fail', 'otel sync', result.reason);
+        return 1;
+      }
+      printCliOutcome(
+        'ok',
+        'otel sync',
+        `Exported ${result.exported} Cloud Agent run(s); skipped ${result.skipped}. Conversation content stays off.`
+      );
+      return 0;
     }
 
     case 'otel-collect': {

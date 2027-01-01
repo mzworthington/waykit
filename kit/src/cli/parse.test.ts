@@ -399,6 +399,7 @@ describe('parseKitArgv', () => {
     assert.deepEqual(parseKitArgv(['otel', 'probe'], opts), { kind: 'otel-probe' });
     assert.deepEqual(parseKitArgv(['otel', 'apply'], opts), { kind: 'otel-apply' });
     assert.deepEqual(parseKitArgv(['otel', 'collect'], opts), { kind: 'otel-collect' });
+    assert.deepEqual(parseKitArgv(['otel', 'sync'], opts), { kind: 'otel-sync' });
     assert.equal(parseKitArgv(['otel'], opts).kind, 'usage');
     assert.deepEqual(parseKitArgv(['hooks', 'rotate-otel-log'], opts), {
       kind: 'hooks',

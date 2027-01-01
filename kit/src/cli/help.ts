@@ -90,7 +90,7 @@ Commands:
   commit-msg           Check a commit subject or PR title (conventional commits)
   tdd-guard            Host TDD hooks (stdin JSON); install|enable|disable
   hooks                Opt-in format/stop/telemetry hooks; Claude allowlist helper
-  otel probe|apply|collect  Probe Grafana Cloud OTLP, apply ingest files, or start the laptop collector
+  otel probe|apply|collect|sync  Probe Grafana Cloud OTLP, apply ingest files, start the laptop collector, or sync Cloud Agent runs
   loops [status|setup|sync|apply|preview] Quality-loop DSL, Pulumi apply, recorded IDs (alias: automations)
   completion <shell>   Print a live tab-completion stub (zsh or bash)
   completion install   Write the stub once; verbs stay in sync with this wk
@@ -319,6 +319,7 @@ ${CLI_BIN} hooks [hook|install|enable|disable|allowlist|rotate-otel-log] [dir]
 ${CLI_BIN} otel probe
 ${CLI_BIN} otel apply
 ${CLI_BIN} otel collect
+${CLI_BIN} otel sync
 
   probe: send a test OTLP trace to Grafana Cloud. Reads
   ~/.config/waykit/grafana/ingest.env when the shell has no GRAFANA_CLOUD vars.
@@ -328,6 +329,10 @@ ${CLI_BIN} otel collect
   the collector running after login. Missing or wrong tokens fail visibly.
   collect: start otelcol-contrib with collector.yaml and ingest.env. Do not
   export GRAFANA_CLOUD_* first. The LaunchAgent runs collect.sh in the background.
+  sync: poll Cloud Agent runs from the Cursor API and write token and status
+  logs to Grafana when usage is recorded. Needs CURSOR_OTEL_API_TOKEN,
+  CURSOR_API_KEY, or CURSOR_TOKEN.
+  Conversation content stays off. Repeat runs do not double-count.
   Never paste the token into git or Linear.
   Docs: SOPs/coding-agent-observability.md
 `;

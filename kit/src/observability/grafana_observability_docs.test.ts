@@ -45,6 +45,7 @@ describe('Grafana coding-agent observability notes', () => {
     assert.match(sop, /ANTIGRAVITY_OTEL/);
     assert.match(sop, /Cloud Agent/);
     assert.match(sop, /localhost:4318/);
+    assert.match(sop, /wk otel sync/);
   });
 
   it('documents hook log rotation', () => {
