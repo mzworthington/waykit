@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
@@ -81,7 +82,19 @@ import { validateConventionalCommit } from '../commits/conventional.js';
 import { applyClaudeAllowlist, suggestClaudeAllowlist } from '../host-hooks/allowlist.js';
 import { installHostHooks } from '../host-hooks/install_hooks.js';
 import { runHostHooks } from '../host-hooks/run_hook.js';
-import { probeGrafanaOtlp } from '../observability/grafana_otlp_probe.js';
+import { applyGrafanaObservability } from '../observability/grafana_apply.js';
+import {
+  loadGrafanaIngestEnv,
+  mergeGrafanaApplyEnv,
+  writeGrafanaApplyFiles
+} from '../observability/grafana_files.js';
+import { writeAgentDashboardFiles } from '../observability/grafana_dashboards.js';
+import { enableGrafanaCollectorAtLogin } from '../observability/grafana_launchd.js';
+import { loadHostOtelEnv } from '../observability/grafana_hosts.js';
+import {
+  probeGrafanaOtlp,
+  resolveGrafanaOtlpConfig
+} from '../observability/grafana_otlp_probe.js';
 import { rotateCursorOtelLog } from '../observability/rotate_cursor_otel_log.js';
 import { setHostHooksDisabled } from '../host-hooks/session_store.js';
 import { installTddGuardHooks } from '../tdd-guard/install_hooks.js';
@@ -352,9 +365,105 @@ export async function runKitCommand(command: KitCommand, ctx: RunKitContext): Pr
     }
 
     case 'otel-probe': {
-      const result = await probeGrafanaOtlp(ctx.env ?? process.env);
+      const home = ctx.homedir ?? os.homedir();
+      const grafanaDir = path.join(home, '.config', 'waykit', 'grafana');
+      const env = mergeGrafanaApplyEnv(ctx.env ?? process.env, loadGrafanaIngestEnv(grafanaDir));
+      const result = await probeGrafanaOtlp(env);
       printCliOutcome(result.ok ? 'ok' : 'fail', 'otel probe', result.message);
       return result.ok ? 0 : 1;
+    }
+
+    case 'otel-collect': {
+      const home = ctx.homedir ?? os.homedir();
+      const grafanaDir = path.join(home, '.config', 'waykit', 'grafana');
+      const ingestEnvPath = path.join(grafanaDir, 'ingest.env');
+      if (!fs.existsSync(ingestEnvPath)) {
+        printCliOutcome(
+          'fail',
+          'otel collect',
+          `Missing ${ingestEnvPath}. Run wk otel apply first.`
+        );
+        return 1;
+      }
+      const collectorPath = path.join(grafanaDir, 'collector.yaml');
+      if (!fs.existsSync(collectorPath)) {
+        printCliOutcome(
+          'fail',
+          'otel collect',
+          `Missing ${collectorPath}. Run wk otel apply first.`
+        );
+        return 1;
+      }
+      const env = mergeGrafanaApplyEnv(ctx.env ?? process.env, loadGrafanaIngestEnv(grafanaDir));
+      const config = resolveGrafanaOtlpConfig(env);
+      if (!config.ok) {
+        printCliOutcome('fail', 'otel collect', config.reason);
+        return 1;
+      }
+      const collectorBin = resolveOtelcolContrib(env, home);
+      if (!collectorBin) {
+        printCliOutcome(
+          'fail',
+          'otel collect',
+          'otelcol-contrib is not on PATH or in ~/.local/bin.'
+        );
+        return 1;
+      }
+      const child = spawnSync(collectorBin, ['--config', collectorPath], {
+        env,
+        stdio: 'inherit'
+      });
+      if (child.error) {
+        printCliOutcome('fail', 'otel collect', child.error.message);
+        return 1;
+      }
+      return child.status ?? 1;
+    }
+
+    case 'otel-apply': {
+      const home = ctx.homedir ?? os.homedir();
+      const grafanaDir = path.join(home, '.config', 'waykit', 'grafana');
+      const env = mergeGrafanaApplyEnv(ctx.env ?? process.env, loadGrafanaIngestEnv(grafanaDir));
+      const result = await applyGrafanaObservability(env);
+      if (!result.ok) {
+        printCliOutcome('fail', 'otel apply', result.reason);
+        return 1;
+      }
+      writeAgentDashboardFiles(path.join(repoDir, 'grafana'));
+      const written = writeGrafanaApplyFiles({
+        dir: grafanaDir,
+        collectorYaml: result.collectorYaml,
+        hostEnv: loadHostOtelEnv(),
+        ingestEnv: {
+          GRAFANA_URL: (env.GRAFANA_URL ?? '').trim().replace(/\/$/, ''),
+          GRAFANA_CLOUD_OTLP_ENDPOINT: result.otlpEndpoint,
+          GRAFANA_CLOUD_INSTANCE_ID: result.otlpInstanceId,
+          GRAFANA_CLOUD_API_TOKEN: result.ingestToken
+        }
+      });
+      let loginNote = 'Start the collector with wk otel collect.';
+      if (process.platform === 'darwin') {
+        const uid = typeof process.getuid === 'function' ? process.getuid() : 0;
+        const login = enableGrafanaCollectorAtLogin({
+          homeDir: home,
+          uid,
+          collectScript: written.collectScriptPath,
+          pathEnv: launchdPath(env, home),
+          platform: process.platform,
+          runLaunchctl: (args) => spawnSync('launchctl', args, { encoding: 'utf8' })
+        });
+        if (!login.ok) {
+          printCliOutcome('fail', 'otel apply', login.reason);
+          return 1;
+        }
+        loginNote = `Collector login agent: ${login.plistPath}.`;
+      }
+      printCliOutcome(
+        'ok',
+        'otel apply',
+        `${result.message} Files: ${written.collectorPath}, ${written.hostEnvPath}, ${written.ingestEnvPath}, ${written.cloudEnvPath}. ${loginNote} Cloud Agents and Automations use cloud.env on the Cursor dashboard; do not commit secrets.`
+      );
+      return 0;
     }
 
     case 'metrics':
@@ -802,4 +911,29 @@ export async function runKitCommand(command: KitCommand, ctx: RunKitContext): Pr
       }
     }
   }
+}
+
+function launchdPath(env: NodeJS.ProcessEnv, home: string): string {
+  const parts = [
+    path.join(home, '.local', 'bin'),
+    path.dirname(process.execPath),
+    '/opt/homebrew/bin',
+    '/usr/local/bin',
+    '/usr/bin',
+    '/bin'
+  ];
+  if (env.PATH) parts.push(env.PATH);
+  return [...new Set(parts.filter(Boolean))].join(path.delimiter);
+}
+
+function resolveOtelcolContrib(env: NodeJS.ProcessEnv, home: string): string | undefined {
+  const pathValue = env.PATH ?? '';
+  for (const dir of pathValue.split(path.delimiter)) {
+    if (!dir) continue;
+    const candidate = path.join(dir, 'otelcol-contrib');
+    if (fs.existsSync(candidate)) return candidate;
+  }
+  const localBin = path.join(home, '.local', 'bin', 'otelcol-contrib');
+  if (fs.existsSync(localBin)) return localBin;
+  return undefined;
 }

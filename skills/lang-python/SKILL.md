@@ -101,3 +101,4 @@ Prefer project-existing tools; otherwise these defaults for [agent-tdd](../agent
 | Docstrings that paraphrase the name | Rename; pin *why* in a test |
 | Coverage % as the goal | Behavior catalog cases |
 | Tests that assert source text, private helpers, or restated constants | Assert the public result a caller or reader can observe |
+| YAML, SQL, shell, or another language in a triple-quoted string | A real file the module reads ([CODING_PHILOSOPHY.md](../../CODING_PHILOSOPHY.md) §4) |

@@ -397,6 +397,8 @@ describe('parseKitArgv', () => {
 
   it('parses Grafana OTLP probe and Cursor hook log rotation', () => {
     assert.deepEqual(parseKitArgv(['otel', 'probe'], opts), { kind: 'otel-probe' });
+    assert.deepEqual(parseKitArgv(['otel', 'apply'], opts), { kind: 'otel-apply' });
+    assert.deepEqual(parseKitArgv(['otel', 'collect'], opts), { kind: 'otel-collect' });
     assert.equal(parseKitArgv(['otel'], opts).kind, 'usage');
     assert.deepEqual(parseKitArgv(['hooks', 'rotate-otel-log'], opts), {
       kind: 'hooks',

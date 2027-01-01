@@ -40,7 +40,7 @@ Keep workflow `run:` blocks as orchestration. Put eligibility, manifest parsing,
 - Unit-test the script. Verify runs those tests.
 - `pull_request_target` may check out **only** `github.event.pull_request.base.sha` with `persist-credentials: false`, then run the base-branch script. Never check out the pull request head or merge commit, and never set `allow-unsafe-pr-checkout`.
 - Prefer a tested script even for a one-line version print.
-- Keep `python3 - <<'PY'` and equivalent Node heredocs out of workflow YAML.
+- Keep Python, Node, and other program files as scripts the workflow calls. The same rule applies to YAML, SQL, and other foreign documents in application code ([CODING_PHILOSOPHY.md](../../CODING_PHILOSOPHY.md) §4).
 
 ## Skip re-entry
 

@@ -90,7 +90,7 @@ Commands:
   commit-msg           Check a commit subject or PR title (conventional commits)
   tdd-guard            Host TDD hooks (stdin JSON); install|enable|disable
   hooks                Opt-in format/stop/telemetry hooks; Claude allowlist helper
-  otel probe           Send a test OTLP trace to Grafana Cloud (token stays in env)
+  otel probe|apply|collect  Probe Grafana Cloud OTLP, apply ingest files, or start the laptop collector
   loops [status|setup|sync|apply|preview] Quality-loop DSL, Pulumi apply, recorded IDs (alias: automations)
   completion <shell>   Print a live tab-completion stub (zsh or bash)
   completion install   Write the stub once; verbs stay in sync with this wk
@@ -317,10 +317,18 @@ ${CLI_BIN} hooks [hook|install|enable|disable|allowlist|rotate-otel-log] [dir]
     case 'otel':
       return `
 ${CLI_BIN} otel probe
+${CLI_BIN} otel apply
+${CLI_BIN} otel collect
 
-  Send a test OTLP trace to Grafana Cloud using env only:
-  GRAFANA_CLOUD_OTLP_ENDPOINT, GRAFANA_CLOUD_INSTANCE_ID, GRAFANA_CLOUD_API_TOKEN.
-  Missing or wrong tokens fail visibly. Never paste the token into git or Linear.
+  probe: send a test OTLP trace to Grafana Cloud. Reads
+  ~/.config/waykit/grafana/ingest.env when the shell has no GRAFANA_CLOUD vars.
+  apply: read GRAFANA_URL and GRAFANA_SERVICE_TOKEN, create ingest credentials,
+  write dashboard JSON under grafana/, write collector files under
+  ~/.config/waykit/grafana, and on macOS install a LaunchAgent that keeps
+  the collector running after login. Missing or wrong tokens fail visibly.
+  collect: start otelcol-contrib with collector.yaml and ingest.env. Do not
+  export GRAFANA_CLOUD_* first. The LaunchAgent runs collect.sh in the background.
+  Never paste the token into git or Linear.
   Docs: SOPs/coding-agent-observability.md
 `;
     case 'bootstrap':

@@ -1,0 +1,155 @@
+{
+  "uid": "waykit-agents-health",
+  "title": "Agent health",
+  "tags": [
+    "waykit",
+    "coding-agents"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "refresh": "30s",
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Cursor activity",
+      "type": "table",
+      "datasource": {
+        "type": "tempo",
+        "uid": "grafanacloud-traces"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "tempo",
+            "uid": "grafanacloud-traces"
+          },
+          "queryType": "traceql",
+          "query": "{ resource.service.name = \"cursor-agent\" }",
+          "tableType": "traces",
+          "refId": "A",
+          "limit": 20
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Antigravity activity",
+      "type": "table",
+      "datasource": {
+        "type": "tempo",
+        "uid": "grafanacloud-traces"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "tempo",
+            "uid": "grafanacloud-traces"
+          },
+          "queryType": "traceql",
+          "query": "{ resource.service.name =~ \"antigravity.*\" }",
+          "tableType": "traces",
+          "refId": "A",
+          "limit": 20
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Possible runaway loops",
+      "type": "table",
+      "datasource": {
+        "type": "tempo",
+        "uid": "grafanacloud-traces"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "tempo",
+            "uid": "grafanacloud-traces"
+          },
+          "queryType": "traceql",
+          "query": "{ span.gen_ai.tool.name != \"\" }",
+          "tableType": "traces",
+          "refId": "A",
+          "limit": 20
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Error spans",
+      "type": "table",
+      "datasource": {
+        "type": "tempo",
+        "uid": "grafanacloud-traces"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "tempo",
+            "uid": "grafanacloud-traces"
+          },
+          "queryType": "traceql",
+          "query": "{ status = error }",
+          "tableType": "traces",
+          "refId": "A",
+          "limit": 20
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Weekly token spend",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "grafanacloud-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "grafanacloud-prom"
+          },
+          "expr": "sum(increase(claude_code_token_usage[7d]))",
+          "refId": "A",
+          "legendFormat": "{{type}}"
+        }
+      ]
+    }
+  ]
+}

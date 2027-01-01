@@ -101,6 +101,7 @@ Apply Robert C. Martin's craft principles inside every layer and slice.
 - **Error handling:** Use domain-specific failures at the core; map to HTTP/CLI errors only in adapters. Fail fast with clear messages.
 - **Self-documenting code:** Names carry meaning. Do not add comments that restate a name, type, or control-flow. Prefer renaming or extracting a function over explaining. When *why* cannot live in the code, encode it in a test (the behavior catalog) rather than a comment. Rare exceptions: a one-line pointer at a compiler, runtime, or scanner constraint that names cannot express (`unsafe` `# Safety`, Checkov skip with a ticket id). Do **not** add JSDoc, Javadoc, XML docs, or Python docstrings that paraphrase the signature.
 - **Explicit types:** Never use TypeScript `any`, `as any`, or `as unknown as`. Prefer `unknown` with narrowing, generics, or `satisfies`. Tests use typed fakes/`Partial<T>` - not `as any`. Vitest `expect.any(...)` matchers are not a type `any`. Enforce with `typescript/no-explicit-any`.
+- **Foreign documents stay in their own files:** Keep YAML, JSON, SQL, HCL, env files, and programs in another language as files. The host language reads or copies those files. Lint, test, and review the file itself. Pipeline `run:` steps call tested scripts ([profile-pipeline](./skills/profile-pipeline/SKILL.md)).
 
 ### Minimal change (default)
 

@@ -42,7 +42,7 @@ House stack: **GitHub Actions** + **Environments** + **OIDC**. Implementation no
 3. **Build once** - Canonical artifact is produced on `main`. Promote that artifact; do not rebuild per environment. Config and secrets at **runtime**, never `ENV=prod` at compile time.
 4. **Promote up only** - Lower environments never read higher secrets, state, or data. Artifacts move up; secrets do not copy up.
 5. **Readable** - Named jobs, obvious `needs`. If the Actions graph is unclear, the YAML is too clever.
-6. **Testable scripts** - Workflow YAML orchestrates. Parsers, classifiers, and branching policy live in versioned scripts with unit tests. Do not embed Python, Node, or other program logic in `run:` heredocs (`python3 - <<'PY'`). Short shell glue (`gh`, `jq`, env checks) is fine.
+6. **Testable scripts** - Workflow YAML orchestrates. Parsers, classifiers, and branching policy live in versioned scripts with unit tests. Keep Python, Node, and other program logic in those script files. Short shell glue (`gh`, `jq`, env checks) is fine. The same rule applies outside CI: foreign documents stay in their own files ([CODING_PHILOSOPHY.md](../../CODING_PHILOSOPHY.md) §4).
 
 ## Environments
 

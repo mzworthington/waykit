@@ -68,6 +68,7 @@ Prefer project-existing tools; otherwise these defaults for [agent-tdd](../agent
 | JSDoc that paraphrases the identifier | Rename; pin *why* in a Vitest case |
 | Coverage % as the goal | Behavior catalog cases |
 | Tests that assert source text, private helpers, or restated constants | Assert the public result a caller or reader can observe |
+| YAML, JSON, SQL, or another language in a template string | A real `.yaml` / `.json` / `.sql` file the module reads ([CODING_PHILOSOPHY.md](../../CODING_PHILOSOPHY.md) §4) |
 
 ## Anti-patterns
 
@@ -84,3 +85,4 @@ Prefer project-existing tools; otherwise these defaults for [agent-tdd](../agent
 | JSDoc that paraphrases the identifier | Rename; pin *why* in a Vitest case |
 | Coverage % as the goal | Behavior catalog cases |
 | Tests that assert source text, private helpers, or restated constants | Assert the public result a caller or reader can observe |
+| YAML, JSON, SQL, or another language in a template string | A real `.yaml` / `.json` / `.sql` file the module reads ([CODING_PHILOSOPHY.md](../../CODING_PHILOSOPHY.md) §4) |

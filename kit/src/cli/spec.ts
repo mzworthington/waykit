@@ -177,7 +177,9 @@ export const KIT_COMMAND_TREE: Readonly<Record<string, KitCommandNode>> = {
   },
   otel: {
     subs: {
-      probe: {}
+      probe: {},
+      apply: {},
+      collect: {}
     }
   },
   hooks: {

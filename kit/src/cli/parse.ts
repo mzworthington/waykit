@@ -129,6 +129,8 @@ export type KitCommand =
       json: boolean;
     }
   | { kind: 'otel-probe' }
+  | { kind: 'otel-apply' }
+  | { kind: 'otel-collect' }
   | { kind: 'job-suggest'; prompt: string; json: boolean }
   | { kind: 'jobs-list'; json: boolean }
   | {
@@ -172,7 +174,7 @@ const TDD_GUARD_USAGE = cliUsage('tdd-guard [hook|install|enable|disable] [dir]'
 const HOOKS_USAGE = cliUsage(
   'hooks [hook|install|enable|disable|allowlist|rotate-otel-log] [dir] [--with-telemetry] [--local|--project] [--json]'
 );
-const OTEL_USAGE = cliUsage('otel probe');
+const OTEL_USAGE = cliUsage('otel probe|apply|collect');
 const JOB_USAGE = cliUsage('job suggest "<symptom>" [--json]  |  jobs list [--json]');
 const BOOTSTRAP_USAGE = cliUsage(
   'bootstrap [dir] [--mcp <profile>] [--host cursor|claude|copilot|antigravity|all]'
@@ -270,10 +272,16 @@ export function parseKitArgv(argv: string[], opts: ParseKitArgvOptions): KitComm
     }
 
     case 'otel': {
-      if (rest[0] !== 'probe') {
-        return { kind: 'usage', message: OTEL_USAGE };
+      if (rest[0] === 'probe') {
+        return { kind: 'otel-probe' };
       }
-      return { kind: 'otel-probe' };
+      if (rest[0] === 'apply') {
+        return { kind: 'otel-apply' };
+      }
+      if (rest[0] === 'collect') {
+        return { kind: 'otel-collect' };
+      }
+      return { kind: 'usage', message: OTEL_USAGE };
     }
 
     case 'metrics':

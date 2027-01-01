@@ -75,16 +75,17 @@ When a lasting design choice is **hard to reverse** or **deliberately differs fr
 
 8. **SOLID** - Flag SRP violations (e.g. service mixing business logic and SQL parsing). Flag TypeScript `any` / `as any` / `as unknown as` as clean-code drift ([lang-typescript](../lang-typescript/SKILL.md)).
 9. **Dead code** - Flag unused abstractions and over-engineering. Flag **narrative comments** (JSDoc/inline) that restate names; intent belongs in tests ([CODING_PHILOSOPHY.md](../../CODING_PHILOSOPHY.md) §4).
-10. **Complexity hotspots** - Flag functions/modules exceeding project complexity limits, deep nesting, god files, or duplicate logic clusters. **Crime-scene report:** run [complexity-hotspots](../../SOPs/complexity-hotspots.md) §8 (`git` only: churn × size, temporal coupling, knowledge). Write `handover_crime_scene.md` from [templates/crime-scene-findings.md](../../templates/crime-scene-findings.md). Do not create Linear issues.
+10. **Foreign documents** - Flag YAML, JSON, SQL, HCL, env files, or another language embedded in template strings or heredocs. Those documents belong in their own files ([CODING_PHILOSOPHY.md](../../CODING_PHILOSOPHY.md) §4).
+11. **Complexity hotspots** - Flag functions/modules exceeding project complexity limits, deep nesting, god files, or duplicate logic clusters. **Crime-scene report:** run [complexity-hotspots](../../SOPs/complexity-hotspots.md) §8 (`git` only: churn × size, temporal coupling, knowledge). Write `handover_crime_scene.md` from [templates/crime-scene-findings.md](../../templates/crime-scene-findings.md). Do not create Linear issues.
 
 ### Code volume
 
 See [CODING_PHILOSOPHY.md](../../CODING_PHILOSOPHY.md) §4 (minimal change).
 
-11. **File sprawl** - Flag new files when the change could live in an existing module.
-12. **Single-use helpers** - Flag helpers used once; suggest inlining.
-13. **Premature abstraction** - Flag new types or interfaces with a single consumer.
-14. **Deletion over addition** - In reviews, prefer removing or consolidating code over adding layers.
+12. **File sprawl** - Flag new files when the change could live in an existing module.
+13. **Single-use helpers** - Flag helpers used once; suggest inlining.
+14. **Premature abstraction** - Flag new types or interfaces with a single consumer.
+15. **Deletion over addition** - In reviews, prefer removing or consolidating code over adding layers.
 
 ### Behavior catalog & XFN completeness
 
