@@ -5,6 +5,7 @@
 ### 🚀 Features
 
 - *(observability)* Default agent traces to Grafana Cloud (MZW-249) (#191)
+- *(observability)* Apply Cursor-first Grafana dashboards and keep the collector alive
 
 ### 🐛 Bug Fixes
 
