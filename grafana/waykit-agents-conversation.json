@@ -35,7 +35,8 @@
           },
           "queryType": "traceql",
           "query": "{ span.langsmith.trace.session_id != \"\" || span.gen_ai.conversation.id != \"\" || span.cursor.conversation.id != \"\" }",
-          "tableType": "traces",
+          "tableType": "spans",
+          "metricsQueryType": "range",
           "refId": "A",
           "limit": 20
         }
@@ -68,6 +69,96 @@
           "limit": 20
         }
       ]
+    },
+    {
+      "id": 3,
+      "title": "Cursor session rate",
+      "type": "timeseries",
+      "datasource": {
+        "type": "tempo",
+        "uid": "grafanacloud-traces"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 20,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "tempo",
+            "uid": "grafanacloud-traces"
+          },
+          "queryType": "traceql",
+          "query": "{ span.langsmith.trace.session_id != \"\" } | rate() by (span.langsmith.trace.session_id)",
+          "tableType": "spans",
+          "metricsQueryType": "range",
+          "refId": "A",
+          "limit": 20
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "fillOpacity": 12,
+            "lineWidth": 2
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 4,
+      "title": "Cloud Agent tokens by conversation",
+      "type": "barchart",
+      "datasource": {
+        "type": "loki",
+        "uid": "grafanacloud-logs"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 20,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "grafanacloud-logs"
+          },
+          "expr": "topk(10, sum by (cursor_conversation_id) (sum_over_time({service_name=\"cursor\"} | unwrap gen_ai_usage_input_tokens [$__range])))",
+          "refId": "A",
+          "queryType": "instant"
+        }
+      ],
+      "options": {
+        "orientation": "horizontal",
+        "showValue": "always",
+        "stacking": "none",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
     }
   ]
 }
