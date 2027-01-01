@@ -46,4 +46,13 @@ describe('initCursorPulumiStack', () => {
     assert.match(workspace, /protobufjs:\s*true/);
     assert.doesNotMatch(workspace, /set this to true or false/);
   });
+
+  it('keeps patched glob, minimatch, and js-yaml overrides on the kit stack', () => {
+    const stackDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wk-loops-pulumi-overrides-'));
+    ensureCursorStackBuilds(stackDir);
+    const workspace = fs.readFileSync(path.join(stackDir, 'pnpm-workspace.yaml'), 'utf8');
+    assert.match(workspace, /glob@>=9\.0\.0 <15\.0\.3/);
+    assert.match(workspace, /minimatch@>=11\.0\.0 <11\.0\.25/);
+    assert.match(workspace, /js-yaml@>=4\.0\.0 <4\.3\.3/);
+  });
 });

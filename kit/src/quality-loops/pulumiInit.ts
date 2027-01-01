@@ -46,6 +46,15 @@ allowBuilds:
   '@pulumi/cursor@file:sdks/cursor': true
   esbuild: true
   protobufjs: true
+
+overrides:
+  "glob@>=9.0.0 <15.0.3": '>=15.0.3'
+  'minimatch@10': '>=11.0.25'
+  'minimatch@>=11.0.0 <11.0.25': '>=11.0.25'
+  'cross-spawn@>=7.0.0 <7.1.0': '>=7.1.0'
+  'tar@<8.0.2': '>=8.0.2'
+  'semver@>=7.0.0 <7.8.6': '>=7.8.6'
+  'js-yaml@>=4.0.0 <4.3.3': '>=4.3.3 <5'
 `;
 }
 

@@ -5,12 +5,13 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  glob@>=9.0.0 <14.0.6: '>=14.0.6'
-  minimatch@10: '>=11.0.8'
-  minimatch@>=11.0.0 <11.0.8: '>=11.0.8'
+  glob@>=9.0.0 <15.0.3: '>=15.0.3'
+  minimatch@10: '>=11.0.25'
+  minimatch@>=11.0.0 <11.0.25: '>=11.0.25'
   cross-spawn@>=7.0.0 <7.1.0: '>=7.1.0'
   tar@<8.0.2: '>=8.0.2'
   semver@>=7.0.0 <7.8.6: '>=7.8.6'
+  js-yaml@>=4.0.0 <4.3.3: '>=4.3.3 <5'
 
 pnpmfileChecksum: sha256-MTqZr0CD6EtGWGYPYe+5LmxrZqQidCK/0JOFSn+cszM=
 
@@ -22,8 +23,8 @@ importers:
         specifier: file:sdks/cursor
         version: file:sdks/cursor
       '@pulumi/pulumi':
-        specifier: ^3.278.0
-        version: 3.278.0(typescript@4.9.5)
+        specifier: ^3.283.0
+        version: 3.284.0(typescript@4.9.5)
 
 packages:
 
@@ -195,8 +196,8 @@ packages:
   '@pulumi/cursor@file:sdks/cursor':
     resolution: {directory: sdks/cursor, type: directory}
 
-  '@pulumi/pulumi@3.278.0':
-    resolution: {integrity: sha512-PedUCQG6IciTBYA5MUYeiFbeoqaI/0hlA7rtrjkETk949BZ4bpLejoHmENifAAdBk0+h0oUv+BdVNtlMQ+AhRA==}
+  '@pulumi/pulumi@3.284.0':
+    resolution: {integrity: sha512-1T1qQO7gMeWGeMhV81EB9h92NYoHfgEGDT96f1SZ5Hwfp2mE7aeMQ0Kpv7sEfyABQu2Gc0YY9ANMJW3vcX761g==}
     engines: {node: '>=22'}
     peerDependencies:
       ts-node: '>= 7.0.1 < 12'
@@ -312,8 +313,8 @@ packages:
   isexe@2.0.0:
     resolution: {integrity: sha512-RHxMLp9lnKHGHRng9QFhRCMbYAcVpn69smSGcq3f36xjgVVWThj4qqLbTLlq7Ssj8B+fIQ1EuCEGI2lKsyQeIw==}
 
-  js-yaml@4.3.2:
-    resolution: {integrity: sha512-SFNOvSJ+Dgf/9An904Yx+CgSlIPCkIpao4qo51lpee25TIRejdH3rhR4EZMGoNx3/TP3O+wzWuiTFl4sqbltzA==}
+  js-yaml@4.3.3:
+    resolution: {integrity: sha512-Ba8qCsNXxvfnGJyExbqwstn5IFwq8XC2HkzWmJasttDy0B+wDPhZ6CfwcSpSUcgjChic8VBPQG0yumFhofT0rQ==}
     hasBin: true
 
   lodash.camelcase@4.3.0:
@@ -634,14 +635,14 @@ snapshots:
 
   '@pulumi/cursor@file:sdks/cursor':
     dependencies:
-      '@pulumi/pulumi': 3.278.0(typescript@4.9.5)
+      '@pulumi/pulumi': 3.284.0(typescript@4.9.5)
       '@types/node': 20.19.43
       typescript: 4.9.5
     transitivePeerDependencies:
       - supports-color
       - ts-node
 
-  '@pulumi/pulumi@3.278.0(typescript@4.9.5)':
+  '@pulumi/pulumi@3.284.0(typescript@4.9.5)':
     dependencies:
       '@grpc/grpc-js': 1.14.6
       '@logdna/tail-file': 2.2.0
@@ -660,7 +661,7 @@ snapshots:
       execa: 5.1.1
       google-protobuf: 3.21.4
       ini: 2.0.0
-      js-yaml: 4.3.2
+      js-yaml: 4.3.3
       minimist: 1.2.8
       normalize-package-data: 6.0.2
       require-from-string: 2.0.2
@@ -762,7 +763,7 @@ snapshots:
 
   isexe@2.0.0: {}
 
-  js-yaml@4.3.2:
+  js-yaml@4.3.3:
     dependencies:
       argparse: 2.0.1
 
